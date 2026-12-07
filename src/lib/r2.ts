@@ -29,8 +29,15 @@ function r2() {
 const url = (key: string) => `${r2().base}/${key.split("/").map(encodeURIComponent).join("/")}`;
 
 export async function putObject(key: string, bytes: Uint8Array, type: string) {
-  const res = await r2().aws.fetch(url(key), { method: "PUT", body: new Uint8Array(bytes), headers: { "Content-Type": type } });
-  if (!res.ok) throw new Error(`R2 upload failed (${res.status})`);
+  const body = new Uint8Array(bytes);
+  // Signed here, then sent with the file itself: handed on as a signed Request,
+  // the production server's fetch streams the body without its length, and R2
+  // refuses an upload of unknown length (411).
+  const signed = await r2().aws.sign(url(key), { method: "PUT", body, headers: { "Content-Type": type } });
+  const headers = new Headers(signed.headers);
+  headers.set("Content-Length", String(body.byteLength));
+  const res = await fetch(signed.url, { method: "PUT", headers, body, cache: "no-store" });
+  if (!res.ok) throw new Error(`R2 upload failed (${res.status}): ${(await res.text().catch(() => "")).slice(0, 200)}`);
 }
 
 /** The object's bytes, or null if it isn't there. */
