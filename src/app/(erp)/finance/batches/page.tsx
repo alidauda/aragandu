@@ -3,7 +3,8 @@
 import { useState } from "react";
 
 import { fmtK, fmtN } from "@/lib/erp/derive";
-import { batchEstimates, broilerBatchEstimates } from "@/lib/erp/finance";
+import { batchEstimates, broilerBatchEstimates, fishBatchEstimates } from "@/lib/erp/finance";
+import { fishSpeciesOf } from "@/lib/erp/fish";
 import { useErp } from "@/lib/erp/store";
 import { FinanceTabs } from "@/components/erp/FinanceTabs";
 import { Badge, Card, CardTitle, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
@@ -17,6 +18,16 @@ export default function FinanceBatches() {
   const birdRows = broilerBatchEstimates(S);
   const birdPage = usePaged(birdRows);
   const canEdit = S.canDo("finance", "admin");
+  const fishRows = fishBatchEstimates(S);
+  const fishPage = usePaged(fishRows);
+  const [fishEdit, setFishEdit] = useState<{ batch: string; purchaseCost: string } | null>(null);
+  const saveFish = async () => {
+    const purchaseCost = Number(fishEdit!.purchaseCost);
+    if (!Number.isInteger(purchaseCost) || purchaseCost < 0) return setError("Enter the cost in whole naira.");
+    const r = await S.setFishBatchCost({ batch: fishEdit!.batch, purchaseCost });
+    if (!r.ok) return setError(r.error);
+    setFishEdit(null);
+  };
 
   const [edit, setEdit] = useState<{ batch: string; purchaseCost: string; birdPrice: string; birds?: boolean } | null>(null);
   const [error, setError] = useState("");
@@ -218,8 +229,82 @@ export default function FinanceBatches() {
           </Table>
         </div>
       </Card>
+      <Drawer
+        open={fishEdit !== null}
+        onClose={() => setFishEdit(null)}
+        title={`Cost of ${fishEdit?.batch ?? "stocking"}`}
+        sub="Seen only in Finance"
+        onSubmit={() => void saveFish()}
+        submitLabel="Save"
+      >
+        {fishEdit ? (
+          <TextField label="What the fingerlings cost ₦" type="number" value={fishEdit.purchaseCost} onChange={(v) => setFishEdit({ ...fishEdit, purchaseCost: v })} placeholder="The whole stocking" />
+        ) : null}
+        <FormError message={error} />
+      </Drawer>
+      <Card className="mt-4 overflow-hidden [&_td]:px-2.5 [&_th]:px-2.5">
+        <div className="px-4 pt-3.5">
+          <CardTitle>Fish stockings</CardTitle>
+        </div>
+        <div className="mt-2">
+          <Table pager={fishPage.pager}>
+            <THead>
+              <Th>Stocking</Th>
+              <Th right>Fingerlings</Th>
+              <Th right>Feed</Th>
+              <Th right>Sold</Th>
+              <Th right>Net so far</Th>
+              <Th right />
+            </THead>
+            <tbody>
+              {fishRows.length === 0 ? (
+                <TRow>
+                  <Td colSpan={6} className="text-[#84908f]">
+                    No fish stocked yet.
+                  </Td>
+                </TRow>
+              ) : null}
+              {fishPage.rows.map((b) => (
+                <TRow key={b.batch}>
+                  <Td>
+                    <span className="font-semibold">{b.batch}</span>
+                    {b.status === "closed" ? (
+                      <span className="ml-2">
+                        <Badge label="closed" bg="#ebf0ef" fg="#5d6b6b" />
+                      </span>
+                    ) : null}
+                    <div className="text-[12px] text-[#84908f]">{fishSpeciesOf(b.species).label}</div>
+                  </Td>
+                  <Td right>{b.purchaseCost ? fmtN(b.purchaseCost) : "—"}</Td>
+                  <Td right>{fmtN(b.feedCost)}</Td>
+                  <Td right>{fmtN(b.sales)}</Td>
+                  <Td right className="font-semibold">
+                    <span style={{ color: b.net < 0 ? "#c7402f" : "#016559" }}>{b.net < 0 ? `(${fmtN(-b.net)})` : fmtN(b.net)}</span>
+                    {b.complete ? null : <div className="text-[11.5px] font-normal text-[#9a6a12]">cost missing</div>}
+                  </Td>
+                  <Td right>
+                    {canEdit ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setError("");
+                          setFishEdit({ batch: b.batch, purchaseCost: b.purchaseCost ? String(b.purchaseCost) : "" });
+                        }}
+                        className="text-[13px] font-semibold text-[#055a5b]"
+                      >
+                        Edit
+                      </button>
+                    ) : null}
+                  </Td>
+                </TRow>
+              ))}
+            </tbody>
+          </Table>
+        </div>
+      </Card>
       <Note>
-        Net = eggs + manure + birds sold + birds left at the expected price − purchase − feed − expenses set against the
+        Fish stockings: net so far = fish sold − fingerlings − feed (at the average price of Fish&apos;s feed); fish still in
+        the pond aren&apos;t counted until they&apos;re sold. Net = eggs + manure + birds sold + birds left at the expected price − purchase − feed − expenses set against the
         batch. It adds up each month&apos;s analysis since the batch arrived. Salaries and other shared costs aren&apos;t split
         between batches, so they aren&apos;t in here. Birds sold come from sales invoices linked to the batch. Broilers and
         Brooding batches: feed is costed at the average price of their unit&apos;s feed, processed chicken sold is shared

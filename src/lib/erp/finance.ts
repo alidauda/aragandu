@@ -9,6 +9,7 @@
  * month's average selling price.
  */
 import { BROILER_PRODUCTS, PULLET_PRODUCT, RUMINANT_PRODUCTS } from "./broilers";
+import { FISH_PRODUCTS } from "./fish";
 import { ageOn, feedCostPerCrate, runPositions } from "./derive";
 import { isDivisionBuyer } from "./divisions";
 import type { ErpData } from "./types";
@@ -314,7 +315,7 @@ export function millSummary(d: Pick<ErpData, "runs" | "products" | "feedSales" |
 /** The average cost of a kg of a unit's feed, from everything it received (bought in and from the mill). */
 export function feedCostPerKg(
   d: Pick<ErpData, "broilerFeedDeliveries" | "feedSales" | "products">,
-  unit: "broilers" | "brooding" | "ruminants"
+  unit: "broilers" | "brooding" | "ruminants" | "fish"
 ) {
   const bought = d.broilerFeedDeliveries.filter((x) => x.unit === unit);
   const mill = d.feedSales.filter((s) => s.channel === "internal" && isDivisionBuyer(s.buyer, unit));
@@ -325,10 +326,11 @@ export function feedCostPerKg(
 }
 
 /**
- * Broilers, Brooding and Ruminants for a month: what they sold, the feed they
- * ate at the average cost of their feed (bought in and from the mill), and
- * their expenses (with Broilers' cost of processing). Birds Brooding sends to
- * Layers or Broilers move inside the farm, so they aren't sales.
+ * Broilers, Brooding, Ruminants and Fish for a month: what they sold, the
+ * feed they ate at the average cost of their feed (bought in and from the
+ * mill), and their expenses (with Broilers' cost of processing, and the
+ * fingerlings Fish stocked that month). Birds Brooding sends to Layers or
+ * Broilers move inside the farm, so they aren't sales.
  */
 export function divisionSummary(
   d: Pick<
@@ -340,6 +342,9 @@ export function divisionSummary(
     | "broilerFeedDeliveries"
     | "broilerProcessing"
     | "ruminantFeed"
+    | "fishDaily"
+    | "fishBatches"
+    | "fishBatchCosts"
     | "feedSales"
     | "products"
   >,
@@ -351,17 +356,27 @@ export function divisionSummary(
     { unit: "broilers", label: "Broilers", products: BROILER_PRODUCTS },
     { unit: "brooding", label: "Brooding", products: [PULLET_PRODUCT] },
     { unit: "ruminants", label: "Ruminants", products: RUMINANT_PRODUCTS },
+    { unit: "fish", label: "Fish", products: FISH_PRODUCTS },
   ] as const;
   const rows = units.map((u) => {
     const perKg = feedCostPerKg(d, u.unit);
     const feedKg =
       u.unit === "ruminants"
         ? sum(d.ruminantFeed.filter(inMonth), (f) => f.kg)
+        : u.unit === "fish"
+          ? sum(d.fishDaily.filter(inMonth), (r) => r.feedKg)
         : sum(d.broilerDaily.filter((r) => inMonth(r) && unitOf.get(r.batch) === u.unit), (r) => r.feedKg);
     const sales = sum(d.invoices.filter((v) => inMonth(v) && (u.products as readonly string[]).includes(v.product)), invoiceTotal);
     const expenses =
       sum(d.broilerExpenses.filter((e) => inMonth(e) && e.unit === u.unit), (e) => e.amount) +
-      (u.unit === "broilers" ? sum(d.broilerProcessing.filter(inMonth), (p) => p.cost) : 0);
+      (u.unit === "broilers" ? sum(d.broilerProcessing.filter(inMonth), (p) => p.cost) : 0) +
+      // Fingerlings count in the month they were stocked.
+      (u.unit === "fish"
+        ? sum(
+            d.fishBatches.filter((b) => b.stocked.slice(0, 7) === month),
+            (b) => d.fishBatchCosts.find((c) => c.batch === b.batch)?.purchaseCost ?? 0
+          )
+        : 0);
     const feedCost = feedKg * perKg;
     return { unit: u.unit, label: u.label, sales, feedKg, perKg, feedCost, expenses, net: sales - feedCost - expenses };
   });
@@ -453,5 +468,27 @@ export function broilerBatchEstimates(
       net: income - costs,
       complete: purchaseCost > 0 && (birdsLeft === 0 || birdPrice > 0),
     };
+  });
+}
+
+/**
+ * A fish stocking from start to finish: what its fingerlings cost, its feed
+ * at the average cost of Fish's feed, against what its fish sold for. Fish
+ * still in the pond aren't valued; their weight is shown instead.
+ */
+export function fishBatchEstimates(
+  d: Pick<ErpData, "fishBatches" | "fishBatchCosts" | "fishDaily" | "fishSales" | "invoices" | "broilerFeedDeliveries" | "feedSales" | "products">
+) {
+  const invoice = new Map(d.invoices.map((v) => [v.id, v]));
+  const perKg = feedCostPerKg(d, "fish");
+  return d.fishBatches.map((b) => {
+    const purchaseCost = d.fishBatchCosts.find((c) => c.batch === b.batch)?.purchaseCost ?? 0;
+    const feedKg = sum(d.fishDaily.filter((r) => r.batch === b.batch), (r) => r.feedKg);
+    const sales = sum(d.fishSales.filter((x) => x.batch === b.batch), (x) => {
+      const v = invoice.get(x.invoiceId);
+      return v ? invoiceTotal(v) : 0;
+    });
+    const feedCost = feedKg * perKg;
+    return { batch: b.batch, species: b.species, status: b.st, purchaseCost, feedKg, feedCost, sales, net: sales - purchaseCost - feedCost, complete: purchaseCost > 0 };
   });
 }

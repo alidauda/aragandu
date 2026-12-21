@@ -19,10 +19,10 @@ export type Task = {
   doneToday?: boolean;
 };
 
-const sells = (g: Grants) => (["eggsales", "broilersales", "broodingsales", "ruminantsales"] as const).some((a) => canAct(g, a, "staff")) || canAct(g, "money", "admin");
+const sells = (g: Grants) => (["eggsales", "broilersales", "broodingsales", "ruminantsales", "fishsales"] as const).some((a) => canAct(g, a, "staff")) || canAct(g, "money", "admin");
 
 /** Whether today's daily records are in, for each part that has birds (absent: nothing to record there). */
-export function enteredToday(S: ErpData): { layers?: boolean; broilers?: boolean; brooding?: boolean } {
+export function enteredToday(S: ErpData): { layers?: boolean; broilers?: boolean; brooding?: boolean; fish?: boolean } {
   const birds = (unit: "broilers" | "brooding") => {
     const v = unitView(S, unit);
     return v.broilerBatches.some((b) => b.st === "active") ? v.broilerDaily.some((r) => r.date === S.today) : undefined;
@@ -31,6 +31,7 @@ export function enteredToday(S: ErpData): { layers?: boolean; broilers?: boolean
     layers: S.batches.some((b) => b.st === "active") ? S.prodLog.some((p) => p.date === S.today) : undefined,
     broilers: birds("broilers"),
     brooding: birds("brooding"),
+    fish: S.fishBatches.some((b) => b.st === "active") ? S.fishDaily.some((r) => r.date === S.today) : undefined,
   };
 }
 
@@ -46,6 +47,7 @@ export function tasksFor(S: ErpData): Task[] {
     sells(g) && { key: "receipt", href: "/receipts", icon: "receipt", title: "Add a receipt", short: "Receipt", sub: "Photograph a buyer's payment receipt for an unpaid sale" },
     can("broilers") && { key: "broilers", href: "/birds-daily/broilers", icon: "bird", title: "Broilers daily entry", short: "Broilers", sub: "Feed, water, mortality and weights for each batch", doneToday: done.broilers },
     can("brooding") && { key: "brooding", href: "/birds-daily/brooding", icon: "chick", title: "Brooding daily entry", short: "Brooding", sub: "Feed, water, mortality and weights for each batch", doneToday: done.brooding },
+    can("fish") && { key: "fish", href: "/fish-daily", icon: "fish", title: "Fish daily entry", short: "Fish", sub: "Feed and deaths for each stocking, and water checks", doneToday: done.fish },
   ];
   return all.filter((t): t is Task => !!t);
 }

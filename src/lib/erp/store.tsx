@@ -116,6 +116,19 @@ type ErpState = ErpData & {
   addBroilerFeedDelivery: (x: In<typeof actions.addBroilerFeedDelivery>) => Promise<ActionResult>;
   addBroilerHealth: (x: In<typeof actions.addBroilerHealth>) => Promise<ActionResult>;
   sellBroilers: (x: In<typeof actions.sellBroilers>) => Promise<ActionResult>;
+  addFishPond: (x: In<typeof actions.addFishPond>) => Promise<ActionResult>;
+  updateFishPond: (x: In<typeof actions.updateFishPond>) => Promise<ActionResult>;
+  deleteFishPond: (x: In<typeof actions.deleteFishPond>) => Promise<ActionResult>;
+  addFishBatch: (x: In<typeof actions.addFishBatch>) => Promise<ActionResult>;
+  updateFishBatch: (x: In<typeof actions.updateFishBatch>) => Promise<ActionResult>;
+  closeFishBatch: (x: In<typeof actions.closeFishBatch>) => Promise<ActionResult>;
+  deleteFishBatch: (x: In<typeof actions.deleteFishBatch>) => Promise<ActionResult>;
+  addFishDaily: (x: In<typeof actions.addFishDaily>) => Promise<ActionResult>;
+  addFishWater: (x: In<typeof actions.addFishWater>) => Promise<ActionResult>;
+  addFishSampling: (x: In<typeof actions.addFishSampling>) => Promise<ActionResult>;
+  addFishHealth: (x: In<typeof actions.addFishHealth>) => Promise<ActionResult>;
+  sellFish: (x: In<typeof actions.sellFish>) => Promise<ActionResult>;
+  setFishBatchCost: (x: In<typeof actions.setFishBatchCost>) => Promise<ActionResult>;
   dispatchToLayers: (x: In<typeof actions.dispatchToLayers>) => Promise<ActionResult>;
   addAnimal: (x: In<typeof actions.addAnimal>) => Promise<ActionResult>;
   recordBirth: (x: In<typeof actions.recordBirth>) => Promise<ActionResult>;
@@ -280,6 +293,19 @@ export function ErpProvider({
       addBroilerFeedDelivery: (x) => run(() => actions.addBroilerFeedDelivery(x)),
       addBroilerHealth: (x) => run(() => actions.addBroilerHealth(x)),
       sellBroilers: (x) => run(() => actions.sellBroilers(x)),
+      addFishPond: (x) => run(() => actions.addFishPond(x)),
+      updateFishPond: (x) => run(() => actions.updateFishPond(x)),
+      deleteFishPond: (x) => run(() => actions.deleteFishPond(x)),
+      addFishBatch: (x) => run(() => actions.addFishBatch(x)),
+      updateFishBatch: (x) => run(() => actions.updateFishBatch(x)),
+      closeFishBatch: (x) => run(() => actions.closeFishBatch(x)),
+      deleteFishBatch: (x) => run(() => actions.deleteFishBatch(x)),
+      addFishDaily: (x) => run(() => actions.addFishDaily(x)),
+      addFishWater: (x) => run(() => actions.addFishWater(x)),
+      addFishSampling: (x) => run(() => actions.addFishSampling(x)),
+      addFishHealth: (x) => run(() => actions.addFishHealth(x)),
+      sellFish: (x) => run(() => actions.sellFish(x)),
+      setFishBatchCost: (x) => run(() => actions.setFishBatchCost(x)),
       dispatchToLayers: (x) => run(() => actions.dispatchToLayers(x)),
       addAnimal: (x) => run(() => actions.addAnimal(x)),
       recordBirth: (x) => run(() => actions.recordBirth(x)),

@@ -80,6 +80,7 @@ import { fromPhone } from "@/lib/mobile";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "./finance";
 import { BROILER_PRODUCT, BROILER_PRODUCTS, EXPENSES_BY_UNIT, PARTS, partOf, PULLET_PRODUCT, RUMINANT_PRODUCTS, speciesOf, type Part } from "./broilers";
 import { CRACKED, HENS, MANURE } from "./products";
+import { FISH_PRODUCTS, fishSpeciesOf } from "./fish";
 
 /**
  * Every ERP write. Each one re-checks the staff session (actions are plain
@@ -171,6 +172,20 @@ const ACTION_RULE: Record<string, [Area | null, TeamLevel]> = {
   addBroilerFeedDelivery: [null, "staff"],
   addBroilerHealth: [null, "staff"],
   sellBroilers: [null, "staff"],
+  // Fish
+  addFishPond: ["fish", "staff"],
+  updateFishPond: ["fish", "admin"],
+  deleteFishPond: ["fish", "admin"],
+  addFishBatch: ["fish", "staff"],
+  updateFishBatch: ["fish", "admin"],
+  closeFishBatch: ["fish", "staff"],
+  deleteFishBatch: ["fish", "admin"],
+  addFishDaily: ["fish", "staff"],
+  addFishWater: ["fish", "staff"],
+  addFishSampling: ["fish", "staff"],
+  addFishHealth: ["fish", "staff"],
+  sellFish: ["fishsales", "staff"],
+  setFishBatchCost: ["finance", "admin"],
   // Brooding and Ruminants
   dispatchToLayers: ["brooding", "staff"],
   addAnimal: ["ruminants", "staff"],
@@ -295,6 +310,10 @@ const ENTRY_AREA: Record<string, Area> = {
   animalWeight: "ruminants",
   animalHealth: "ruminants",
   ruminantFeed: "ruminants",
+  fishDaily: "fish",
+  fishWater: "fish",
+  fishSampling: "fish",
+  fishHealth: "fish",
 };
 
 /** How far back staff can record; admins can go further. */
@@ -1357,7 +1376,7 @@ async function layersFeedStock(tx: Tx) {
  * A division's feed on hand by type (a mill product): bought in + sent by
  * the mill − used. Key null holds entries from before types were kept.
  */
-type FeedDivision = "Layers" | "Broilers" | "Brooding" | "Ruminants";
+type FeedDivision = "Layers" | "Broilers" | "Brooding" | "Ruminants" | "Fish";
 async function feedOnHand(tx: Tx, division: FeedDivision) {
   const layers = division === "Layers";
   const unit = division.toLowerCase();
@@ -1369,7 +1388,9 @@ async function feedOnHand(tx: Tx, division: FeedDivision) {
       ? tx.feedUse.groupBy({ by: ["productId"], _sum: { kg: true } }).then((r) => r.map((x) => ({ productId: x.productId, kg: x._sum.kg ?? 0 })))
       : division === "Ruminants"
         ? tx.ruminantFeed.groupBy({ by: ["productId"], _sum: { kg: true } }).then((r) => r.map((x) => ({ productId: x.productId, kg: x._sum.kg ?? 0 })))
-        : tx.broilerDaily
+        : division === "Fish"
+          ? tx.fishDaily.groupBy({ by: ["productId"], _sum: { feedKg: true } }).then((r) => r.map((x) => ({ productId: x.productId, kg: x._sum.feedKg ?? 0 })))
+          : tx.broilerDaily
             .groupBy({ by: ["productId"], where: { batch: { unit } }, _sum: { feedKg: true } })
             .then((r) => r.map((x) => ({ productId: x.productId, kg: x._sum.feedKg ?? 0 }))),
     tx.feedSale.findMany({
@@ -1392,6 +1413,11 @@ async function assertFeedType(tx: Tx, division: FeedDivision, productId: number,
   if (kg > left + 1e-9) {
     const p = await tx.feedProduct.findUnique({ where: { id: productId } });
     if (!p) throw new RuleError("Choose the feed type.");
+    // Fish count feed in kg; the others in bags.
+    if (division === "Fish") {
+      const kgs = (n: number) => `${(Math.round(Math.max(0, n) * 10) / 10).toLocaleString("en-US")} kg`;
+      throw new RuleError(`Only ${kgs(left)} of ${p.name} on hand for Fish — ${kgs(kg)} needed.`);
+    }
     const bagKg = (await tx.settings.findUnique({ where: { id: 1 } }))?.feedBagKg || 25;
     const bags = (n: number) => (Math.round((Math.max(0, n) / bagKg) * 10) / 10).toLocaleString("en-US");
     throw new RuleError(`Only ${bags(left)} bags of ${p.name} on hand for ${division} — ${bags(kg)} needed.`);
@@ -1848,7 +1874,7 @@ async function drawAt(
   qty: number,
   today: string,
   by: string,
-  link: { vaccinationId: number } | { medicationId: number } | { broilerHealthId: number } | { animalHealthId: number }
+  link: { vaccinationId: number } | { medicationId: number } | { broilerHealthId: number } | { animalHealthId: number } | { fishHealthId: number }
 ) {
   if (qty <= 0) return;
   await takeFromLocation(tx, itemId, location, qty);
@@ -2659,6 +2685,10 @@ const ENTRY_KINDS = [
   "animalWeight",
   "animalHealth",
   "ruminantFeed",
+  "fishDaily",
+  "fishWater",
+  "fishSampling",
+  "fishHealth",
 ] as const;
 export type EntryKind = (typeof ENTRY_KINDS)[number];
 
@@ -2678,6 +2708,7 @@ async function entryArea(tx: Tx, kind: EntryKind, removed: object): Promise<Area
   if (kind === "invoice") {
     if (r.product === PULLET_PRODUCT) return "broodingsales";
     if (r.product && RUMINANT_PRODUCTS.includes(r.product)) return "ruminantsales";
+    if (r.product && FISH_PRODUCTS.includes(r.product)) return "fishsales";
     if (r.product && BROILER_PRODUCTS.includes(r.product)) return "broilersales";
     return "eggsales";
   }
@@ -2723,6 +2754,10 @@ async function snapshot(tx: Tx, kind: EntryKind, id: number): Promise<object | n
     case "animalWeight": return tx.animalWeight.findUnique(where);
     case "animalHealth": return tx.animalHealth.findUnique(where);
     case "ruminantFeed": return tx.ruminantFeed.findUnique(where);
+    case "fishDaily": return tx.fishDaily.findUnique(where);
+    case "fishWater": return tx.fishWater.findUnique(where);
+    case "fishSampling": return tx.fishSampling.findUnique(where);
+    case "fishHealth": return tx.fishHealth.findUnique(where);
     case "invoice": return tx.invoice.findUnique({ where: { id }, include: { payments: true } });
   }
 }
@@ -2733,9 +2768,9 @@ async function snapshot(tx: Tx, kind: EntryKind, id: number): Promise<object | n
 const BROILER_FEED_LOCK = 4246;
 
 const birdUnitIn = z.enum(["broilers", "brooding"]).default("broilers");
-const feedUnitIn = z.enum(["broilers", "brooding", "ruminants"]).default("broilers");
-const unitArea = (u: string): Area => (u === "brooding" ? "brooding" : u === "ruminants" ? "ruminants" : "broilers");
-const DIVISION_OF = { broilers: "Broilers", brooding: "Brooding", ruminants: "Ruminants" } as const;
+const feedUnitIn = z.enum(["broilers", "brooding", "ruminants", "fish"]).default("broilers");
+const unitArea = (u: string): Area => (u === "brooding" ? "brooding" : u === "ruminants" ? "ruminants" : u === "fish" ? "fish" : "broilers");
+const DIVISION_OF = { broilers: "Broilers", brooding: "Brooding", ruminants: "Ruminants", fish: "Fish" } as const;
 
 /** Broilers, Brooding and Ruminants share records: each unit is its own team's. */
 function needUnit(grants: Grants, unit: string, level: TeamLevel) {
@@ -2744,7 +2779,7 @@ function needUnit(grants: Grants, unit: string, level: TeamLevel) {
 }
 
 /** A unit's feed on hand, all types together: deliveries + mill transfers − use. */
-async function broilerFeedStock(tx: Tx, unit: "broilers" | "brooding" | "ruminants") {
+async function broilerFeedStock(tx: Tx, unit: "broilers" | "brooding" | "ruminants" | "fish") {
   await tx.$queryRaw`SELECT pg_advisory_xact_lock(${BROILER_FEED_LOCK})::text`;
   const on = await feedOnHand(tx, DIVISION_OF[unit]);
   return [...on.values()].reduce((a, kg) => a + kg, 0);
@@ -3133,6 +3168,332 @@ export const sellBroilers = dated(
         if (v.cust !== null) later(() => mailInvoice(invoiceId));
       })
 );
+
+// ── Fish ────────────────────────────────────────────────────────────────────
+
+/** Locks a stocking and counts its fish now: stocked − deaths − sold. */
+async function fishBatchNow(tx: Tx, code: string) {
+  const rows = await tx.$queryRaw<{ fish: number; status: string; stocked: Date; pondCode: string | null; species: string }[]>`
+    SELECT fish, status::text AS status, stocked, "pondCode", species FROM fish_batches WHERE code = ${code} FOR UPDATE`;
+  const b = rows[0];
+  if (!b) throw new RuleError(`There's no stocking ${code}.`);
+  const [daily, sold] = await Promise.all([
+    tx.fishDaily.aggregate({ where: { batchCode: code }, _sum: { died: true } }),
+    tx.fishSale.aggregate({ where: { batchCode: code }, _sum: { fish: true } }),
+  ]);
+  const out = (daily._sum.died ?? 0) + (sold._sum.fish ?? 0);
+  return { ...b, out, alive: b.fish - out };
+}
+
+/** Room in a pond: what it's stocked for, less the fish of other stockings in it. */
+async function pondRoom(tx: Tx, pond: string, except?: string) {
+  const p = await tx.fishPond.findUnique({ where: { code: pond } });
+  if (!p) throw new RuleError(`There's no pond ${pond}.`);
+  const others = await tx.fishBatch.findMany({
+    where: { pondCode: pond, status: "active", ...(except ? { code: { not: except } } : {}) },
+    select: { code: true },
+  });
+  let fish = 0;
+  for (const o of others) fish += (await fishBatchNow(tx, o.code)).alive;
+  return p.capacity - fish;
+}
+
+const pondFields = {
+  kind: z.enum(["earthen", "concrete", "tank"]).default("earthen"),
+  areaM2: level.default(0),
+  capacity: whole.positive("Enter how many fish it's stocked for."),
+};
+
+export const addFishPond = act("addFishPond", z.object({ code, ...pondFields }), async (p) => {
+  if (await prisma.fishPond.findUnique({ where: { code: p.code } })) throw new RuleError(`There's already a pond ${p.code}.`);
+  await prisma.fishPond.create({ data: { code: p.code, kind: p.kind, areaM2: p.areaM2, capacity: p.capacity } });
+});
+
+/** Rename a pond or change its size; its stockings and water readings follow a new name. */
+export const updateFishPond = act("updateFishPond", z.object({ pond: text, code, ...pondFields }), ({ pond, code: next, ...rest }, { note }) =>
+  prisma.$transaction(async (tx) => {
+    const before = await tx.fishPond.findUnique({ where: { code: pond } });
+    if (!before) throw new RuleError("That pond no longer exists.");
+    if (next !== pond && (await tx.fishPond.findUnique({ where: { code: next } }))) throw new RuleError(`There's already a pond ${next}.`);
+    await tx.fishPond.update({ where: { code: pond }, data: { code: next, ...rest } });
+    noteChange(note, pond, before, { code: next, ...rest });
+  })
+);
+
+export const deleteFishPond = act("deleteFishPond", z.object({ code: text }), ({ code: pond }, { note }) =>
+  prisma.$transaction(async (tx) => {
+    const used = await tx.fishBatch.count({ where: { pondCode: pond } });
+    if (used) throw new RuleError(`${pond} has ${used} stockings — rename it instead, or delete those first.`);
+    if ((await tx.fishPond.deleteMany({ where: { code: pond } })).count === 0) throw new RuleError("That pond no longer exists.");
+    note(pond);
+  })
+);
+
+const fishBatchFields = {
+  species: z.enum(["catfish", "tilapia", "heterotis", "other"]),
+  supplier: text,
+  stocked: isoDate,
+  fish: whole.positive("Enter how many fish were stocked."),
+  /** Grams. */
+  startWeightG: z.number().positive("Enter a fingerling's weight in grams.").max(5000),
+  pond: optText.optional(),
+};
+
+/** Fingerlings (or juveniles) put into a pond: a new stocking. */
+export const addFishBatch = act("addFishBatch", z.object({ batch: code, ...fishBatchFields }), (b, { today }) =>
+  prisma.$transaction(async (tx) => {
+    if (b.stocked > today) throw new RuleError("The stocking date can't be in the future.");
+    if (await tx.fishBatch.findUnique({ where: { code: b.batch } })) throw new RuleError(`There's already a stocking ${b.batch}.`);
+    if (b.pond) {
+      const room = await pondRoom(tx, b.pond);
+      if (b.fish > room) throw new RuleError(`${b.pond} only has room for ${Math.max(0, room).toLocaleString("en-US")} more fish.`);
+    }
+    await tx.fishBatch.create({
+      data: {
+        code: b.batch,
+        species: b.species,
+        supplier: b.supplier,
+        stocked: toDbDate(b.stocked),
+        fish: b.fish,
+        startWeightG: b.startWeightG,
+        pondCode: b.pond || null,
+      },
+    });
+  })
+);
+
+/** Admin corrections; its records follow a new code. */
+export const updateFishBatch = act("updateFishBatch", z.object({ batch: text, code, ...fishBatchFields }), (b, { today, note }) =>
+  prisma.$transaction(async (tx) => {
+    const before = await tx.fishBatch.findUnique({ where: { code: b.batch } });
+    if (!before) throw new RuleError("That stocking no longer exists.");
+    if (b.stocked > today) throw new RuleError("The stocking date can't be in the future.");
+    const now = await fishBatchNow(tx, b.batch);
+    if (b.fish < now.out) throw new RuleError(`${now.out.toLocaleString("en-US")} fish have already died or been sold — it can't be fewer.`);
+    const first = await tx.fishDaily.findFirst({ where: { batchCode: b.batch }, orderBy: { date: "asc" } });
+    if (first && toDbDate(b.stocked) > first.date) throw new RuleError(`It has records from ${fromDbDate(first.date)} — it must have been stocked by then.`);
+    if (b.code !== b.batch && (await tx.fishBatch.findUnique({ where: { code: b.code } }))) throw new RuleError(`There's already a stocking ${b.code}.`);
+    if (b.pond && before.status === "active") {
+      const room = await pondRoom(tx, b.pond, b.batch);
+      if (b.fish - now.out > room) throw new RuleError(`${b.pond} only has room for ${Math.max(0, room).toLocaleString("en-US")} fish.`);
+    }
+    const after = {
+      code: b.code,
+      species: b.species,
+      supplier: b.supplier,
+      stocked: toDbDate(b.stocked),
+      fish: b.fish,
+      startWeightG: b.startWeightG,
+      pondCode: b.pond || null,
+    };
+    await tx.fishBatch.update({ where: { code: b.batch }, data: after });
+    noteChange(note, b.batch, { ...before, stocked: fromDbDate(before.stocked) }, { ...after, stocked: b.stocked });
+  })
+);
+
+/** Every fish has left: harvested and sold, or died. */
+export const closeFishBatch = dated("closeFishBatch", z.object({ batch: text }), ({ batch }, { today }) =>
+  prisma.$transaction(async (tx) => {
+    const now = await fishBatchNow(tx, batch);
+    if (now.status === "closed") throw new RuleError(`${batch} is already closed.`);
+    if (now.alive > 0) throw new RuleError(`${now.alive.toLocaleString("en-US")} fish are still in ${batch} — record their sale or deaths first.`);
+    await tx.fishBatch.update({ where: { code: batch }, data: { status: "closed", closedAt: toDbDate(today) } });
+  })
+);
+
+/** Removes a stocking and its records; refused once fish were sold from it. */
+export const deleteFishBatch = act("deleteFishBatch", z.object({ batch: text }), ({ batch }, { note }) =>
+  prisma.$transaction(async (tx) => {
+    const b = await tx.fishBatch.findUnique({ where: { code: batch } });
+    if (!b) throw new RuleError("That stocking no longer exists.");
+    if (await tx.fishSale.count({ where: { batchCode: batch } })) throw new RuleError(`Fish from ${batch} were sold — delete those invoices first.`);
+    await tx.fishBatch.delete({ where: { code: batch } });
+    note(`${batch} · ${b.fish} fish`, { removed: b });
+  })
+);
+
+/** The day's feed and deaths for each stocking — all saved, or none. */
+export const addFishDaily = dated(
+  "addFishDaily",
+  z.object({
+    rows: z
+      .array(
+        z.object({
+          batch: text,
+          feedKg: level.default(0),
+          /** The feed type, when there's feed. */
+          feedProduct: id.optional(),
+          died: whole.default(0),
+        })
+      )
+      .min(1)
+      .max(200),
+  }),
+  ({ rows }, { today, staffName, note }) =>
+    prisma.$transaction(async (tx) => {
+      const feed = rows.reduce((a, r) => a + r.feedKg, 0);
+      if (feed > 0) {
+        const stock = await broilerFeedStock(tx, "fish");
+        if (feed > stock + 1e-9) throw new RuleError(`Only ${Math.max(0, stock).toLocaleString("en-US", { maximumFractionDigits: 1 })} kg of fish feed on hand.`);
+        const byType = new Map<number, number>();
+        for (const r of rows.filter((r) => r.feedKg > 0)) {
+          if (!r.feedProduct) throw new RuleError(`${r.batch}: choose the feed type.`);
+          byType.set(r.feedProduct, (byType.get(r.feedProduct) ?? 0) + r.feedKg);
+        }
+        for (const [product, kg] of byType) await assertFeedType(tx, "Fish", product, kg);
+      }
+      for (const r of rows) {
+        const now = await fishBatchNow(tx, r.batch);
+        if (now.status !== "active") throw new RuleError(`${r.batch} is closed.`);
+        if (toDbDate(today) < now.stocked) throw new RuleError(`${r.batch} hadn't been stocked by then.`);
+        if (r.died > now.alive) throw new RuleError(`${r.batch} only has ${now.alive.toLocaleString("en-US")} fish.`);
+        if (r.feedKg || r.died) {
+          await tx.fishDaily.create({
+            data: { date: toDbDate(today), batchCode: r.batch, feedKg: r.feedKg, productId: r.feedKg > 0 ? r.feedProduct : null, died: r.died, by: staffName },
+          });
+        }
+      }
+      note(`${rows.length} stockings`, { rows });
+    })
+);
+
+const reading = (max: number) => z.number().nonnegative().max(max).optional();
+
+/** A pond's water checked. Any reading can be left out. */
+export const addFishWater = dated(
+  "addFishWater",
+  z
+    .object({
+      pond: text,
+      tempC: reading(50),
+      ph: reading(14),
+      oxygen: reading(30),
+      ammonia: reading(50),
+      changedPct: whole.max(100).default(0),
+      notes: optText.default(""),
+    })
+    .refine((w) => [w.tempC, w.ph, w.oxygen, w.ammonia].some((x) => x !== undefined) || w.changedPct > 0 || w.notes, "Enter at least one reading."),
+  async (w, { today, staffName }) => {
+    if (!(await prisma.fishPond.findUnique({ where: { code: w.pond } }))) throw new RuleError(`There's no pond ${w.pond}.`);
+    await prisma.fishWater.create({
+      data: {
+        date: toDbDate(today),
+        pondCode: w.pond,
+        tempC: w.tempC ?? null,
+        ph: w.ph ?? null,
+        oxygen: w.oxygen ?? null,
+        ammonia: w.ammonia ?? null,
+        changedPct: w.changedPct,
+        notes: w.notes,
+        by: staffName,
+      },
+    });
+  }
+);
+
+/** A sample netted and weighed: `fish` fish came to `kg` together. */
+export const addFishSampling = dated(
+  "addFishSampling",
+  z.object({ batch: text, fish: whole.positive("Enter the fish weighed."), kg: qty }),
+  ({ batch, fish, kg }, { today, staffName }) =>
+    prisma.$transaction(async (tx) => {
+      const now = await fishBatchNow(tx, batch);
+      if (toDbDate(today) < now.stocked) throw new RuleError(`${batch} hadn't been stocked by then.`);
+      if (fish > now.alive) throw new RuleError(`${batch} only has ${now.alive.toLocaleString("en-US")} fish.`);
+      await tx.fishSampling.create({ data: { date: toDbDate(today), batchCode: batch, fish, kg, by: staffName } });
+    })
+);
+
+export const addFishHealth = dated(
+  "addFishHealth",
+  z.object({
+    batch: text,
+    kind: z.enum(["treatment", "salt", "probiotic"]),
+    product: text,
+    dosage: optText.default(""),
+    notes: optText.default(""),
+    /** Drawn from the Fish store (or the main store): the item and how much. */
+    item: id.optional(),
+    from: z.enum(["unit", "store"]).default("unit"),
+    qty: level.default(0),
+  }),
+  (h, { today, staffName }) =>
+    prisma.$transaction(async (tx) => {
+      const now = await fishBatchNow(tx, h.batch);
+      if (toDbDate(today) < now.stocked) throw new RuleError(`${h.batch} hadn't been stocked by then.`);
+      if (h.item) await usableItem(tx, h.item, today);
+      if (h.item && !(h.qty > 0)) throw new RuleError("Enter how much was used from the store.");
+      const rec = await tx.fishHealth.create({
+        data: {
+          date: toDbDate(today),
+          batchCode: h.batch,
+          kind: h.kind,
+          product: h.product,
+          dosage: h.dosage,
+          notes: h.notes,
+          itemId: h.item ?? null,
+          qty: h.item ? h.qty : 0,
+          by: staffName,
+        },
+      });
+      if (h.item) await drawAt(tx, h.from === "store" ? "store" : "fish", h.item, h.qty, today, staffName, { fishHealthId: rec.id });
+    })
+);
+
+/** Fish harvested and sold, by the kg or by the fish, on an invoice like any other sale. */
+export const sellFish = dated(
+  "sellFish",
+  z
+    .object({
+      batch: text,
+      fish: whole.positive("Enter how many fish were sold."),
+      /** Their weight together. */
+      kg: qty,
+      pricing: z.enum(["kg", "fish"]),
+      price: naira.refine((n) => n > 0, "Enter the price."),
+      cust: id.nullable(),
+      walkIn: optText,
+      paid: z.object({ method, reference: optText }).optional(),
+    })
+    .refine((v) => v.cust !== null || v.walkIn, "Enter the walk-in buyer's name.")
+    .refine((v) => v.pricing === "fish" || Number.isInteger(v.kg), "Weigh to the whole kg when selling by the kg."),
+  (v, { today, staffName, grants, note }) =>
+    prisma
+      .$transaction(async (tx) => {
+        if (v.paid && !canAct(grants, "money", "admin")) throw new RuleError("Only an admin can record a payment.");
+        const now = await fishBatchNow(tx, v.batch);
+        if (now.status !== "active") throw new RuleError(`${v.batch} is closed.`);
+        if (toDbDate(today) < now.stocked) throw new RuleError(`${v.batch} hadn't been stocked by then.`);
+        if (v.fish > now.alive) throw new RuleError(`${v.batch} only has ${now.alive.toLocaleString("en-US")} fish.`);
+        const customer = v.cust !== null ? await tx.customer.findUnique({ where: { id: v.cust } }) : null;
+        if (v.cust !== null && !customer) throw new RuleError("That buyer no longer exists.");
+        if (customer?.archivedAt) throw new RuleError(`${customer.name} has been removed — restore them on Customers first.`);
+        const product = fishSpeciesOf(now.species).one;
+        const inv = await tx.invoice.create({
+          data: {
+            date: toDbDate(today),
+            customerId: customer?.id ?? null,
+            name: customer?.name ?? `${v.walkIn} (walk-in)`,
+            product,
+            qty: v.pricing === "kg" ? v.kg : v.fish,
+            unit: v.pricing === "kg" ? "kg" : "fish",
+            price: v.price,
+          },
+        });
+        await tx.fishSale.create({ data: { date: toDbDate(today), batchCode: v.batch, fish: v.fish, kg: v.kg, invoiceId: inv.id, by: staffName } });
+        if (v.paid) await receivePayment(tx, inv.id, "balance", { ...v.paid, today, by: staffName });
+        note(`INV-${String(inv.id).padStart(5, "0")} · ${v.fish} ${product.toLowerCase()}, ${v.kg} kg${v.paid ? " · paid" : ""}`);
+        return inv.id;
+      })
+      .then((invoiceId) => {
+        if (v.cust !== null) later(() => mailInvoice(invoiceId));
+      })
+);
+
+/** What a stocking's fingerlings cost (Finance). */
+export const setFishBatchCost = act("setFishBatchCost", z.object({ batch: text, purchaseCost: whole }), async ({ batch, purchaseCost }) => {
+  if ((await prisma.fishBatch.updateMany({ where: { code: batch }, data: { purchaseCost } })).count === 0) throw new RuleError("That stocking no longer exists.");
+});
 
 // ── Finance ─────────────────────────────────────────────────────────────────
 
@@ -3718,6 +4079,8 @@ const editInput = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("broilerFeedDelivery"), id, date: isoDate, supplier: text, kg: qty, pricePerKg: rate, product: id.optional() }),
   z.object({ kind: z.literal("broilerDaily"), id, date: isoDate, feedKg: level, product: id.optional(), litres: level, died: whole, culled: whole }),
   z.object({ kind: z.literal("broilerWeighing"), id, date: isoDate, birds: whole.positive(), kg: qty }),
+  z.object({ kind: z.literal("fishDaily"), id, date: isoDate, feedKg: level, product: id.optional(), died: whole }),
+  z.object({ kind: z.literal("fishSampling"), id, date: isoDate, fish: whole.positive(), kg: qty }),
   z.object({ kind: z.literal("ruminantFeed"), id, date: isoDate, kg: qty, product: id.optional() }),
   z.object({ kind: z.literal("animalWeight"), id, date: isoDate, kg: qty }),
   z.object({ kind: z.literal("financeEntry"), id, date: isoDate, category: text, description: text, amount: qty }),
@@ -3815,7 +4178,7 @@ export const editEntry = act("editEntry", editInput, (e, { today, grants, note }
         break;
       }
       case "broilerFeedDelivery": {
-        const row = before as { productId: number | null; unit: "broilers" | "brooding" | "ruminants" };
+        const row = before as { productId: number | null; unit: "broilers" | "brooding" | "ruminants" | "fish" };
         const division = DIVISION_OF[row.unit];
         const product = e.product ?? row.productId;
         await tx.$queryRaw`SELECT pg_advisory_xact_lock(${BROILER_FEED_LOCK})::text`;
@@ -3890,6 +4253,23 @@ export const editEntry = act("editEntry", editInput, (e, { today, grants, note }
         after = { date, birds: e.birds, kg: e.kg };
         await tx.broilerWeighing.update({ where, data: after });
         break;
+      case "fishDaily": {
+        const row = before as { batchCode: string; productId: number | null };
+        const batch = await fishBatchNow(tx, row.batchCode);
+        if (date < batch.stocked) throw new RuleError(`${row.batchCode} hadn't been stocked by then.`);
+        const product = e.feedKg > 0 ? (e.product ?? row.productId) : null;
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(${BROILER_FEED_LOCK})::text`;
+        const was = await feedMargin(tx, "Fish", product);
+        after = { date, feedKg: e.feedKg, productId: product, died: e.died };
+        await tx.fishDaily.update({ where, data: after });
+        if (worse(was, await feedMargin(tx, "Fish", product))) throw short("Fish");
+        if (worse(batch.alive, (await fishBatchNow(tx, row.batchCode)).alive)) throw new RuleError(`${row.batchCode} doesn't have that many fish.`);
+        break;
+      }
+      case "fishSampling":
+        after = { date, fish: e.fish, kg: e.kg };
+        await tx.fishSampling.update({ where, data: after });
+        break;
       case "ruminantFeed": {
         const row = before as { productId: number | null };
         const product = e.product ?? row.productId;
@@ -3913,7 +4293,7 @@ export const editEntry = act("editEntry", editInput, (e, { today, grants, note }
         break;
       }
       case "broilerExpense": {
-        const row = before as { unit: "broilers" | "brooding" | "ruminants" };
+        const row = before as { unit: "broilers" | "brooding" | "ruminants" | "fish" };
         if (!EXPENSES_BY_UNIT[row.unit].some((c) => c.key === e.category)) throw new RuleError("Choose a category.");
         after = { date, category: e.category, description: e.description, amount: e.amount };
         await tx.broilerExpense.update({ where, data: after });
@@ -4021,6 +4401,19 @@ export const deleteEntry = act("deleteEntry",
           return;
         case "ruminantFeed":
           if ((await tx.ruminantFeed.deleteMany({ where: { id } })).count === 0) throw gone();
+          return;
+        case "fishDaily":
+          if ((await tx.fishDaily.deleteMany({ where: { id } })).count === 0) throw gone();
+          return;
+        case "fishWater":
+          if ((await tx.fishWater.deleteMany({ where: { id } })).count === 0) throw gone();
+          return;
+        case "fishSampling":
+          if ((await tx.fishSampling.deleteMany({ where: { id } })).count === 0) throw gone();
+          return;
+        case "fishHealth":
+          // Its draw from the store goes with it, so the stock comes back.
+          if ((await tx.fishHealth.deleteMany({ where: { id } })).count === 0) throw gone();
           return;
         case "animal": {
           const a = removed as { tag: string; status: string };
@@ -4212,6 +4605,10 @@ export const deleteEntry = act("deleteEntry",
           // Animals sold on it go back on the farm.
           await tx.animal.updateMany({ where: { invoiceId: id }, data: { status: "active", leftOn: null, invoiceId: null } });
           // Broilers sold on it go back into their batch (the sale goes with the invoice).
+          // Fish sold on it go back to their pond's stocking.
+          for (const s of await tx.fishSale.findMany({ where: { invoiceId: id } })) {
+            await tx.fishBatch.update({ where: { code: s.batchCode }, data: { status: "active", closedAt: null } });
+          }
           for (const s of await tx.broilerSale.findMany({ where: { invoiceId: id } })) {
             await tx.broilerBatch.update({ where: { code: s.batchCode }, data: { status: "active", closedAt: null } });
           }

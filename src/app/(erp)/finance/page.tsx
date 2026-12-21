@@ -119,7 +119,7 @@ function CostLines({ lines, title, children }: { lines: Summary["farmCosts"]; ti
   );
 }
 
-/** Broilers, Brooding and Ruminants for the month, and the whole farm's net. */
+/** Broilers, Brooding, Ruminants and Fish for the month, and the whole farm's net. */
 function DivisionCard({
   divs,
   farmNet,
@@ -154,7 +154,10 @@ function DivisionCard({
                 <Td right>
                   {fmtN(r.feedCost)}
                   <Sub>
-                    {fmtK(Math.round((r.feedKg / bagKg) * 10) / 10)} bags{r.perKg ? ` at ${fmtN(r.perKg * bagKg)}` : ""}
+                    {/* Fish feed is counted in kg; the others' in bags. */}
+                    {r.unit === "fish"
+                      ? `${fmtK(Math.round(r.feedKg * 10) / 10)} kg${r.perKg ? ` at ${fmtN(r.perKg)}/kg` : ""}`
+                      : `${fmtK(Math.round((r.feedKg / bagKg) * 10) / 10)} bags${r.perKg ? ` at ${fmtN(r.perKg * bagKg)}` : ""}`}
                   </Sub>
                 </Td>
                 <Td right>{fmtKobo(r.expenses)}</Td>

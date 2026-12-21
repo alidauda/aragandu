@@ -13,6 +13,8 @@ import type {
   BroilerWeighing,
   EggMove,
   FeedUse,
+  FishDaily,
+  FishSampling,
   LayersFeedDelivery,
   ManureEntry,
   ProdEntry,
@@ -376,6 +378,50 @@ export function EditWeighing({ w }: { w: BroilerWeighing }) {
         if (!birds) return "Enter the birds weighed.";
         if (kg === null) return "Enter their weight together, in kg.";
         return { kind: "broilerWeighing", id: w.id, date: v.date, birds, kg };
+      }}
+    />
+  );
+}
+
+export function EditFishDaily({ r }: { r: FishDaily }) {
+  const S = useErp();
+  return (
+    <EditButton
+      what={`the ${fmtD(r.date)} ${r.batch} record`}
+      fields={[
+        day(r.date),
+        { key: "kg", label: "Feed (kg)", value: String(r.feedKg) },
+        feedType(S.products, r.product),
+        { key: "died", label: "Deaths", value: String(r.died) },
+      ]}
+      save={(v) => {
+        const died = wholeOf(v.died);
+        const kg = Number(v.kg || 0);
+        if (died === null) return "Deaths are a whole number.";
+        if (!(kg >= 0)) return "Feed can't be negative.";
+        if (!kg && !died) return "Enter at least one figure — or delete the record.";
+        if (kg > 0 && !v.product) return "Choose the feed type.";
+        return { kind: "fishDaily", id: r.id, date: v.date, feedKg: kg, product: productOf(v.product), died };
+      }}
+    />
+  );
+}
+
+export function EditFishSampling({ w }: { w: FishSampling }) {
+  return (
+    <EditButton
+      what={`the ${fmtD(w.date)} ${w.batch} sample`}
+      fields={[
+        day(w.date),
+        { key: "fish", label: "Fish weighed", value: String(w.fish) },
+        { key: "kg", label: "Their weight (kg)", value: String(w.kg) },
+      ]}
+      save={(v) => {
+        const fish = wholeOf(v.fish);
+        const kg = amountOf(v.kg);
+        if (!fish) return "Enter the fish weighed.";
+        if (kg === null) return "Enter their weight together, in kg.";
+        return { kind: "fishSampling", id: w.id, date: v.date, fish, kg };
       }}
     />
   );

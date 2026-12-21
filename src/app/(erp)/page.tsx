@@ -24,6 +24,7 @@ import {
 } from "@/lib/erp/derive";
 import { broilerFeedPosition, broilerStats, fmtKg } from "@/lib/erp/broilers";
 import { divisionSummary, monthlySummary } from "@/lib/erp/finance";
+import { fishFeedPosition, fishStats, latestWater, waterIssues } from "@/lib/erp/fish";
 import type { BirdUnit } from "@/lib/erp/types";
 import { Badge, Card, CardTitle, ForestTile, Kpi, Note, PageHeader } from "@/components/erp/ui";
 
@@ -125,6 +126,15 @@ export default function CentralDashboard() {
     (r) => r.stock
   );
 
+  // ── Fish
+  const fishNow = fishStats(S, S.today).filter((b) => b.status === "active");
+  const fishFeed = fishFeedPosition(S, S.today);
+  const fishSoldKg = sum(S.fishSales.filter((x) => inMonth(x.date)), (x) => x.kg);
+  const badPonds = S.fishPonds.filter((p) => {
+    const w = latestWater(S.fishWater, p.code);
+    return w && w.date >= S.today.slice(0, 8) + "01" && waterIssues(w).some((i) => i.tone === "bad");
+  });
+
   // ── Feed mill
   const ingPos = ingredientPositions(S.ingredients, S.deliveries, S.runs);
   const runPos = runPositions(S.runs, S.products);
@@ -164,6 +174,10 @@ export default function CentralDashboard() {
     ...(can("layers") ? feedLow("Layers", layersFeed.daysCover, layersFeed.stockKg, "/layers/feed") : []),
     ...(can("broilers") ? feedLow("Broilers", broilers.feed.daysCover, broilers.feed.stockKg, "/broilers/feed") : []),
     ...(can("brooding") ? feedLow("Brooding", brooding.feed.daysCover, brooding.feed.stockKg, "/brooding/feed") : []),
+    ...(can("fish") ? feedLow("Fish", fishFeed.daysCover, fishFeed.stockKg, "/fish/feed") : []),
+    ...(can("fish") && badPonds.length
+      ? [{ text: `Water needs attention in ${badPonds.map((p) => p.code).join(", ")}`, href: "/fish/water", tone: "bad" as const }]
+      : []),
     ...(can("layers") && layersFeed.stockKg < 0 ? [{ text: "Layers has used more feed than it received", href: "/layers/feed", tone: "bad" as const }] : []),
     ...(lowIngredients.length ? [{ text: `${lowIngredients.length} ingredients below reorder level at the mill`, href: "/feed/ingredients", tone: "warn" as const }] : []),
     ...(lowInventory.length ? [{ text: `${lowInventory.length} store items low or out`, href: "/inventory", tone: "warn" as const }] : []),
@@ -281,6 +295,22 @@ export default function CentralDashboard() {
               { label: "Born this month", value: fmtK(S.animals.filter((a) => a.source === "born" && inMonth(a.joined)).length), tone: "good" },
               { label: "Died or culled this month", value: fmtK(S.animals.filter((a) => (a.status === "died" || a.status === "culled") && inMonth(a.leftOn)).length) },
               { label: "Sold this month", value: fmtK(S.animals.filter((a) => a.status === "sold" && inMonth(a.leftOn)).length) },
+            ]}
+          />
+        ) : null}
+        {can("fish") ? (
+          <DivisionCard
+            title="Fish"
+            href="/fish"
+            lines={[
+              { label: "Fish in the ponds", value: `${fmtK(sum(fishNow, (b) => b.alive))} in ${fishNow.length} ${fishNow.length === 1 ? "stocking" : "stockings"}` },
+              { label: "Weight in the ponds", value: fmtKg(sum(fishNow, (b) => b.biomassKg), 0) },
+              { label: "Sold this month", value: fmtKg(fishSoldKg, 0) },
+              {
+                label: "Feed",
+                value: `${fmtKg(Math.max(0, fishFeed.stockKg), 0)}${fishFeed.daysCover ? ` · ${fishFeed.daysCover} days` : ""}`,
+                tone: fishFeed.daysCover && fishFeed.daysCover < 7 ? "warn" : undefined,
+              },
             ]}
           />
         ) : null}

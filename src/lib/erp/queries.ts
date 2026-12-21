@@ -13,6 +13,7 @@ import { asGrants, canSee, locationsOf, requestDivisionsOf, runsFarm, type Grant
 import { divisionBuyer } from "@/lib/erp/divisions";
 import type { ErpData } from "@/lib/erp/types";
 import { BROILER_PRODUCTS, birdUnit, feedUnit, PULLET_PRODUCT, RUMINANT_PRODUCTS } from "./broilers";
+import { FISH_PRODUCTS } from "./fish";
 
 export async function getSettings() {
   const s = await prisma.settings.findUnique({ where: { id: 1 } });
@@ -92,6 +93,13 @@ export async function loadErpData(viewer: ErpData["viewer"]): Promise<ErpData> {
     animalWeights,
     animalHealth,
     ruminantFeed,
+    fishPonds,
+    fishBatches,
+    fishDaily,
+    fishWater,
+    fishSamplings,
+    fishSales,
+    fishHealth,
   ] = await Promise.all([
     getSettings(),
     prisma.user.findMany({
@@ -167,6 +175,13 @@ export async function loadErpData(viewer: ErpData["viewer"]): Promise<ErpData> {
     prisma.animalWeight.findMany({ orderBy: [desc, { id: "desc" }] }),
     prisma.animalHealth.findMany({ orderBy: [desc, { id: "desc" }] }),
     prisma.ruminantFeed.findMany({ orderBy: [desc, { id: "desc" }] }),
+    prisma.fishPond.findMany({ orderBy: { code: "asc" } }),
+    prisma.fishBatch.findMany({ orderBy: { stocked: "asc" } }),
+    prisma.fishDaily.findMany({ orderBy: [desc, { id: "desc" }] }),
+    prisma.fishWater.findMany({ orderBy: [desc, { id: "desc" }] }),
+    prisma.fishSampling.findMany({ orderBy: [desc, { id: "desc" }] }),
+    prisma.fishSale.findMany({ orderBy: [desc, { id: "desc" }] }),
+    prisma.fishHealth.findMany({ orderBy: [desc, { id: "desc" }] }),
   ]);
 
   const paidTowards = new Map(orderMoney.map((m) => [m.orderId, m._sum.amount ?? 0]));
@@ -663,6 +678,80 @@ export async function loadErpData(viewer: ErpData["viewer"]): Promise<ErpData> {
       product: f.productId ?? undefined,
       by: f.by,
     })),
+    fishPonds: fishPonds.map((p) => ({
+      code: p.code,
+      kind: (p.kind === "concrete" || p.kind === "tank" ? p.kind : "earthen") as "earthen" | "concrete" | "tank",
+      areaM2: p.areaM2,
+      capacity: p.capacity,
+    })),
+    fishBatches: fishBatches.map((b) => ({
+      batch: b.code,
+      createdAt: b.createdAt?.toISOString(),
+      species: b.species,
+      supplier: b.supplier,
+      stocked: fromDbDate(b.stocked),
+      fish: b.fish,
+      startWeightG: b.startWeightG,
+      pond: b.pondCode ?? undefined,
+      st: b.status === "closed" ? ("closed" as const) : ("active" as const),
+      closedAt: b.closedAt ? fromDbDate(b.closedAt) : undefined,
+    })),
+    fishBatchCosts: fishBatches.map((b) => ({ batch: b.code, purchaseCost: b.purchaseCost })),
+    fishDaily: fishDaily.map((r) => ({
+      id: r.id,
+      createdAt: r.createdAt.toISOString(),
+      date: fromDbDate(r.date),
+      batch: r.batchCode,
+      feedKg: r.feedKg,
+      product: r.productId ?? undefined,
+      died: r.died,
+      by: r.by,
+    })),
+    fishWater: fishWater.map((w) => ({
+      id: w.id,
+      createdAt: w.createdAt.toISOString(),
+      date: fromDbDate(w.date),
+      pond: w.pondCode,
+      tempC: w.tempC ?? undefined,
+      ph: w.ph ?? undefined,
+      oxygen: w.oxygen ?? undefined,
+      ammonia: w.ammonia ?? undefined,
+      changedPct: w.changedPct,
+      notes: w.notes,
+      by: w.by,
+    })),
+    fishSamplings: fishSamplings.map((x) => ({
+      id: x.id,
+      createdAt: x.createdAt.toISOString(),
+      date: fromDbDate(x.date),
+      batch: x.batchCode,
+      fish: x.fish,
+      kg: x.kg,
+      by: x.by,
+    })),
+    fishSales: fishSales.map((x) => ({
+      id: x.id,
+      createdAt: x.createdAt.toISOString(),
+      date: fromDbDate(x.date),
+      batch: x.batchCode,
+      fish: x.fish,
+      kg: x.kg,
+      invoiceId: x.invoiceId,
+      by: x.by,
+    })),
+    fishHealth: fishHealth.map((h) => ({
+      id: h.id,
+      createdAt: h.createdAt.toISOString(),
+      date: fromDbDate(h.date),
+      batch: h.batchCode,
+      kind: (h.kind === "salt" || h.kind === "probiotic" ? h.kind : "treatment") as "treatment" | "salt" | "probiotic",
+      product: h.product,
+      dosage: h.dosage,
+      notes: h.notes,
+      item: h.itemId ?? undefined,
+      qty: h.qty,
+      by: h.by,
+    })),
   });
 }
 
@@ -681,8 +770,11 @@ function scopeData(g: Grants, d: ErpData): ErpData {
   // A unit's records and its sales can be opened apart; either needs its batches or animals.
   const brooding = canSee(g, "brooding") || canSee(g, "broodingsales");
   const ruminants = canSee(g, "ruminants") || canSee(g, "ruminantsales");
+  const fish = canSee(g, "fish") || canSee(g, "fishsales");
+  // Finance counts Fish's sales, feed and costs too.
+  const fishBooks = fish || finance;
   // Broilers and Brooding share records: each sees its own unit's.
-  const unitOk = (u: string) => (u === "brooding" ? brooding : u === "ruminants" ? ruminants : broilers);
+  const unitOk = (u: string) => (u === "brooding" ? brooding : u === "ruminants" ? ruminants : u === "fish" ? fishBooks : broilers);
   const unitOf = new Map(d.broilerBatches.map((b) => [b.batch, b.unit]));
   const batchOk = (r: { batch: string }) => unitOk(unitOf.get(r.batch) ?? "broilers");
   // Broiler staff see their own invoices, and the buyers to sell to.
@@ -692,7 +784,8 @@ function scopeData(g: Grants, d: ErpData): ErpData {
         (v) =>
           (broilers && BROILER_PRODUCTS.includes(v.product)) ||
           (canSee(g, "broodingsales") && v.product === PULLET_PRODUCT) ||
-          (canSee(g, "ruminantsales") && RUMINANT_PRODUCTS.includes(v.product))
+          (canSee(g, "ruminantsales") && RUMINANT_PRODUCTS.includes(v.product)) ||
+          (canSee(g, "fishsales") && FISH_PRODUCTS.includes(v.product))
       );
   const invoiceIds = new Set(invoices.map((v) => v.id));
   const layers = canSee(g, "layers") || finance;
@@ -707,7 +800,7 @@ function scopeData(g: Grants, d: ErpData): ErpData {
   return {
     ...d,
     // Egg buyers, their orders, invoices and money.
-    customers: keep(buyers || broilers || brooding || ruminants, d.customers),
+    customers: keep(buyers || broilers || brooding || ruminants || canSee(g, "fishsales"), d.customers),
     invoices,
     payments: d.payments.filter((p) => invoiceIds.has(p.invoiceId)),
     orders: keep(buyers, d.orders),
@@ -746,6 +839,14 @@ function scopeData(g: Grants, d: ErpData): ErpData {
     animalWeights: keep(ruminants, d.animalWeights),
     animalHealth: keep(ruminants, d.animalHealth),
     ruminantFeed: keep(ruminants, d.ruminantFeed),
+    fishPonds: keep(fishBooks, d.fishPonds),
+    fishBatches: keep(fishBooks, d.fishBatches),
+    fishBatchCosts: keep(finance, d.fishBatchCosts),
+    fishDaily: keep(fishBooks, d.fishDaily),
+    fishWater: keep(fish, d.fishWater),
+    fishSamplings: keep(fishBooks, d.fishSamplings),
+    fishSales: keep(fishBooks, d.fishSales),
+    fishHealth: keep(fish, d.fishHealth),
     // The mill's own books.
     ingredients: keep(mill, d.ingredients),
     deliveries: keep(mill, d.deliveries),

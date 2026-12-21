@@ -4,14 +4,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  BarChart3,
   Beef,
+  BellRing,
   Bird,
   Calculator,
-  BarChart3,
-  BellRing,
   ChevronRight,
-  Feather,
   Egg,
+  Feather,
+  Fish,
   History,
   LayoutGrid,
   LogOut,
@@ -19,11 +20,11 @@ import {
   Package,
   Settings,
   Truck,
-  UserCog,
-  Wallet,
-  Users,
-  Wheat,
   type LucideIcon,
+  UserCog,
+  Users,
+  Wallet,
+  Wheat,
 } from "lucide-react";
 
 import { areaOf, homeOf, roleLabels, type Area } from "@/lib/access";
@@ -109,6 +110,22 @@ const GROUPS: Group[] = [
       { label: "Feed", href: "/ruminants/feed" },
       { label: "Sales", href: "/ruminants/sales" },
       { label: "Expenses", href: "/ruminants/expenses" },
+    ],
+  },
+  {
+    label: "Fish",
+    base: "/fish",
+    icon: Fish,
+    items: [
+      { label: "Overview", href: "/fish" },
+      { label: "Daily entry", href: "/fish/daily" },
+      { label: "Ponds & stockings", href: "/fish/ponds" },
+      { label: "Water quality", href: "/fish/water" },
+      { label: "Sampling", href: "/fish/sampling" },
+      { label: "Feed", href: "/fish/feed" },
+      { label: "Health", href: "/fish/health" },
+      { label: "Sales", href: "/fish/sales" },
+      { label: "Expenses", href: "/fish/expenses" },
     ],
   },
   {

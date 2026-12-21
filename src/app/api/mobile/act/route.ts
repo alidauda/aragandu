@@ -15,6 +15,8 @@ const ACTIONS = {
   addBroilerDaily: actions.addBroilerDaily,
   addEggMove: actions.addEggMove,
   addInvoice: actions.addInvoice,
+  addFishDaily: actions.addFishDaily,
+  addFishWater: actions.addFishWater,
 } as const;
 
 const input = z.object({

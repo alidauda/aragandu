@@ -6,6 +6,7 @@ import { useErp } from "@/lib/erp/store";
 import { ReceiptChip, StaffUpload } from "@/components/erp/Receipts";
 import { receiptsOf, usePayments } from "@/components/erp/PaymentDrawer";
 import { BROILER_PRODUCTS, PULLET_PRODUCT, RUMINANT_PRODUCTS } from "@/lib/erp/broilers";
+import { FISH_PRODUCTS } from "@/lib/erp/fish";
 import { CRACKED, EGGS, HENS, MANURE } from "@/lib/erp/products";
 import { balance, crackedInStore, fmtD, fmtN, receivablesOf, stBadge } from "@/lib/erp/derive";
 import {
@@ -41,7 +42,7 @@ export default function LayersSales() {
   // Broiler sales live on Broilers → Sales.
   // Other divisions' sales live on their own pages.
   const invoices = S.invoices.filter(
-    (v) => !BROILER_PRODUCTS.includes(v.product) && v.product !== PULLET_PRODUCT && !RUMINANT_PRODUCTS.includes(v.product)
+    (v) => !BROILER_PRODUCTS.includes(v.product) && v.product !== PULLET_PRODUCT && !RUMINANT_PRODUCTS.includes(v.product) && !FISH_PRODUCTS.includes(v.product)
   );
   const rows = [...invoices].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 

@@ -4,7 +4,7 @@ import { locationPositions } from "@/lib/erp/derive";
 import { useErp } from "@/lib/erp/store";
 import { FieldRow, SelectField, TextField } from "@/components/erp/Drawer";
 
-const NAME: Record<string, string> = { broilers: "Broilers", brooding: "Brooding", ruminants: "Ruminants", store: "the main store" };
+const NAME: Record<string, string> = { broilers: "Broilers", brooding: "Brooding", ruminants: "Ruminants", fish: "Fish", store: "the main store" };
 
 /**
  * Items a health record can draw from: what's on hand at the unit's own

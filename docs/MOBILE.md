@@ -36,6 +36,7 @@ What can be recorded:
 | Add a receipt | Whoever sells | A photo of a buyer's payment receipt, attached to their unpaid sale for an admin to check |
 | Broilers daily entry | Broilers staff | Feed and its type, water, mortality, culls and sample weights — one card per batch |
 | Brooding daily entry | Brooding staff | The same, for brooding batches |
+| Fish daily entry | Fish staff | Feed (kg) and deaths for each stocking, and a water check (temperature, pH, oxygen, ammonia) for each pond |
 
 A page set to **View only** or **Hidden** for someone on the Team page is the
 same in the app: the entry isn't offered, and the website refuses it anyway.

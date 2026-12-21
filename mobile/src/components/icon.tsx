@@ -16,6 +16,8 @@ const ICONS = {
   receipt: ["doc.text.viewfinder", "receipt-text-outline"],
   bird: ["bird", "bird"],
   chick: ["thermometer.medium", "home-thermometer-outline"],
+  fish: ["fish", "fish"],
+  water: ["drop", "water-outline"],
   feed: ["shippingbox", "sack"],
   store: ["archivebox", "archive-outline"],
   scale: ["scalemass", "scale-balance"],

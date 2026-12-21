@@ -1,6 +1,7 @@
 import { canSee } from "@farm/access";
 import { blockingDebt, finishedPositions, fmtBags, fmtK, fmtN, ingredientPositions, receivablesOf, runPositions } from "@farm/erp/derive";
 import { divisionSummary, monthlySummary } from "@farm/erp/finance";
+import { fishFeedPosition, fishStats, fmtG, latestWater, waterIssues } from "@farm/erp/fish";
 import type { ErpData } from "@farm/erp/types";
 
 import { Card, CardTitle, Tile } from "@/components/card";
@@ -86,6 +87,33 @@ export function MillCard({ S }: { S: ErpData }) {
         <Tile icon="store" label="Finished feed" value={fmtBags(finishedKg, S.feedBagKg)} />
         <Tile icon="clock" label="Requests waiting" value={String(waiting)} tone={waiting ? "warn" : undefined} />
         <Tile icon="alert" label="Ingredients low" value={String(low)} tone={low ? "warn" : undefined} />
+      </View>
+    </Card>
+  );
+}
+
+/** Fish in the ponds: how many, their weight, and the feed and water. */
+export function FishCard({ S }: { S: ErpData }) {
+  const stats = fishStats(S, S.today).filter((b) => b.status === "active");
+  const feed = fishFeedPosition(S, S.today);
+  const fish = stats.reduce((a, b) => a + b.alive, 0);
+  const kg = stats.reduce((a, b) => a + b.biomassKg, 0);
+  const placed = stats.reduce((a, b) => a + b.placed, 0);
+  const died = stats.reduce((a, b) => a + b.died, 0);
+  const badWater = S.fishPonds.filter((p) => {
+    const w = latestWater(S.fishWater, p.code);
+    return w && waterIssues(w).some((i) => i.tone === "bad");
+  });
+  return (
+    <Card>
+      <CardTitle sub={`${stats.length} ${stats.length === 1 ? "stocking" : "stockings"} in ${S.fishPonds.length} ${S.fishPonds.length === 1 ? "pond" : "ponds"}`}>Fish</CardTitle>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+        <Tile icon="fish" label="Fish" value={fmtK(fish)} />
+        <Tile icon="scale" label="Weight in ponds" value={`${fmtK(Math.round(kg))} kg`} />
+        <Tile icon="feed" label="Feed on hand" value={`${fmtK(Math.round(Math.max(0, feed.stockKg)))} kg${feed.daysCover ? ` · ${feed.daysCover}d` : ""}`} tone={feed.daysCover && feed.daysCover < 7 ? "warn" : undefined} />
+        <Tile icon="alert" label="Survival" value={placed ? `${((100 * (placed - died)) / placed).toFixed(1)}%` : "—"} />
+        <Tile icon="water" label="Water" value={badWater.length ? `Check ${badWater.map((p) => p.code).join(", ")}` : "No alarms"} tone={badWater.length ? "warn" : undefined} />
+        {stats[0] ? <Tile icon="scale" label="Average fish" value={fmtG(stats.reduce((a, b) => a + b.weightG * b.alive, 0) / Math.max(1, fish))} /> : null}
       </View>
     </Card>
   );

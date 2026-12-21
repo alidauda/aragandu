@@ -5,6 +5,7 @@
  */
 import { addDays, ageOn } from "./derive";
 import { isDivisionBuyer } from "./divisions";
+import { FISH_PRODUCTS } from "./fish";
 import type { BirdUnit, BroilerBatch, BroilerWeighing, ErpData, FeedUnit } from "./types";
 
 /** How broilers are named on invoices. */
@@ -23,7 +24,7 @@ export const RUMINANT_PRODUCTS: string[] = SPECIES.map((s) => s.one);
 
 /** Reading a unit off the database, tolerating anything unexpected. */
 export const birdUnit = (u: string): BirdUnit => (u === "brooding" ? "brooding" : "broilers");
-export const feedUnit = (u: string): FeedUnit => (u === "brooding" || u === "ruminants" ? u : "broilers");
+export const feedUnit = (u: string): FeedUnit => (u === "brooding" || u === "ruminants" || u === "fish" ? u : "broilers");
 /** What each unit's pages are called and where they live. */
 export const UNIT = {
   broilers: { label: "Broilers", base: "/broilers", product: BROILER_PRODUCT, buyer: "Broilers" },
@@ -64,13 +65,23 @@ export const EXPENSES_BY_UNIT: Record<FeedUnit, readonly { key: string; label: s
     { key: "maintenance", label: "Maintenance" },
     { key: "other", label: "Other" },
   ],
+  fish: [
+    { key: "wages", label: "Salary and wages" },
+    { key: "pumping", label: "Water pumping: fuel and power" },
+    { key: "medication", label: "Medication, salt and lime" },
+    { key: "nets", label: "Nets and harvesting" },
+    { key: "maintenance", label: "Pond maintenance" },
+    { key: "other", label: "Other" },
+  ],
 };
 
 /** Whose sale an invoice is, by what it sold: who may upload and open its receipts. */
-export const saleAreaOf = (product: string): "eggsales" | "broilersales" | "broodingsales" | "ruminantsales" =>
+export const saleAreaOf = (product: string): "eggsales" | "broilersales" | "broodingsales" | "ruminantsales" | "fishsales" =>
   product === PULLET_PRODUCT
     ? "broodingsales"
-    : RUMINANT_PRODUCTS.includes(product)
+    : FISH_PRODUCTS.includes(product)
+      ? "fishsales"
+      : RUMINANT_PRODUCTS.includes(product)
       ? "ruminantsales"
       : product === BROILER_PRODUCT || product.startsWith("Broiler ")
         ? "broilersales"
@@ -88,7 +99,7 @@ export const BROILER_EXPENSES = [
   { key: "other", label: "Other" },
 ] as const;
 export const expenseLabel = (key: string) =>
-  [...BROILER_EXPENSES, ...EXPENSES_BY_UNIT.ruminants].find((c) => c.key === key)?.label ?? key;
+  [...BROILER_EXPENSES, ...EXPENSES_BY_UNIT.ruminants, ...EXPENSES_BY_UNIT.fish].find((c) => c.key === key)?.label ?? key;
 
 export const BROILER_BREEDS = ["Arbor Acres", "Cobb 500", "Ross 308", "Hubbard"];
 /** Brooding raises layer chicks. */

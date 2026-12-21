@@ -52,6 +52,7 @@ const DIVISION_HELP: Record<DivisionScope, string> = {
   broilers: "Batches, daily records, weighing, processing and sales",
   brooding: "Chicks: daily records, weighing, dispatch and sales",
   ruminants: "Goats, sheep and cattle: animals, weights, health, feed and sales",
+  fish: "Fish in ponds: stockings, daily feed and deaths, water quality, sampling, health and sales",
 };
 
 /** How each part of the farm stands for someone: what their roles give, and what's been turned down. */

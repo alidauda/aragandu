@@ -20,12 +20,14 @@ const blank = { category: "wages", description: "", amount: "", batch: "", date:
 /** Broilers' running costs: wages, bedding, medicine, fuel and maintenance. */
 export default function BroilerExpenses() {
   const S = useBirdUnit();
-  // Ruminants keep their expenses here too.
-  const unit: FeedUnit = usePathname().startsWith("/ruminants") ? "ruminants" : S.unit;
-  const label = unit === "ruminants" ? "Ruminants" : S.u.label;
+  // Ruminants and Fish keep their expenses here too.
+  const path = usePathname();
+  const unit: FeedUnit = path.startsWith("/ruminants") ? "ruminants" : path.startsWith("/fish") ? "fish" : S.unit;
+  const label = unit === "ruminants" ? "Ruminants" : unit === "fish" ? "Fish" : S.u.label;
   const all = useErp();
   const expenses = all.broilerExpenses.filter((e) => e.unit === unit);
-  const batches = unit === "ruminants" ? [] : S.broilerBatches.filter((b) => b.st === "active");
+  // A cost is set against a broiler or brooding batch; Ruminants' and Fish's are for the whole unit.
+  const batches = unit === "ruminants" || unit === "fish" ? [] : S.broilerBatches.filter((b) => b.st === "active");
   const [month, setMonth] = useState(S.today.slice(0, 7));
   const rows = expenses.filter((e) => e.date.slice(0, 7) === month);
   const paged = usePaged(rows, month);
@@ -146,7 +148,11 @@ export default function BroilerExpenses() {
           </tbody>
         </Table>
       </Card>
-      <Note>An expense set against a batch counts in that batch&apos;s costs on Analysis, with the cost of processing it.</Note>
+      <Note>
+        {unit === "ruminants" || unit === "fish"
+          ? `These count in ${unit === "fish" ? "Fish's" : "Ruminants'"} costs on Finance, with the feed they used.`
+          : "An expense set against a batch counts in that batch's costs on Analysis, with the cost of processing it."}
+      </Note>
     </>
   );
 }

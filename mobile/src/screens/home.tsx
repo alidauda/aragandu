@@ -17,7 +17,8 @@ import { lastDays, layersSeries } from "@/farm/series";
 import { mine, useFarm } from "@/farm/store";
 import { enteredToday, tasksFor } from "@/farm/tasks";
 import { unitView } from "@/farm/unit";
-import { MillCard, MoneyCard, moneyNow, RuminantsCard } from "@/screens/overview";
+import { FishCard, MillCard, MoneyCard, moneyNow, RuminantsCard } from "@/screens/overview";
+import { latestWater, waterIssues } from "@farm/erp/fish";
 import { color, font, radius, space } from "@/theme";
 
 const onBrand = "rgba(255,255,255,0.72)";
@@ -113,10 +114,18 @@ function alertsFor(S: ErpData, stuck: number): Alert[] {
   // Today's daily records: whoever enters them is sent to the form; whoever only watches, to the trends.
   const tasks = tasksFor(S);
   const entered = enteredToday(S);
-  for (const part of ["layers", "broilers", "brooding"] as const) {
+  for (const part of ["layers", "broilers", "brooding", "fish"] as const) {
     if (canSee(g, part) && entered[part] === false) {
-      out.push({ key: part, tone: "warn", text: `Today's ${part === "layers" ? "Layers" : UNIT[part].label} records aren't in yet`, href: tasks.find((t) => t.key === part)?.href ?? "/trends" });
+      const name = part === "layers" ? "Layers" : part === "fish" ? "Fish" : UNIT[part].label;
+      out.push({ key: part, tone: "warn", text: `Today's ${name} records aren't in yet`, href: tasks.find((t) => t.key === part)?.href ?? "/trends" });
     }
+  }
+  if (canSee(g, "fish")) {
+    const bad = S.fishPonds.filter((p) => {
+      const w = latestWater(S.fishWater, p.code);
+      return w && waterIssues(w).some((i) => i.tone === "bad");
+    });
+    if (bad.length) out.push({ key: "water", tone: "bad", text: `Water needs attention in ${bad.map((p) => p.code).join(", ")}`, href: tasks.find((t) => t.key === "fish")?.href ?? "/trends" });
   }
   if (isFarmWide(g) && canSee(g, "money")) {
     const { onHold } = moneyNow(S);
@@ -255,6 +264,7 @@ export function Home({ S }: { S: ErpData }) {
         {canSee(g, "broilers") ? <BirdsCard S={S} unit="broilers" /> : null}
         {canSee(g, "brooding") ? <BirdsCard S={S} unit="brooding" /> : null}
         {canSee(g, "ruminants") ? <RuminantsCard S={S} /> : null}
+        {canSee(g, "fish") ? <FishCard S={S} /> : null}
         {isFarmWide(g) && canSee(g, "feed") ? <MillCard S={S} /> : null}
       </Grid>
 

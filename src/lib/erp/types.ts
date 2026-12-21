@@ -373,7 +373,7 @@ export type BatchCost = { batch: string; purchaseCost: number; birdPrice: number
 /** Broilers and Brooding run on the same records, each its own unit. */
 export type BirdUnit = "broilers" | "brooding";
 /** Units whose feed and expenses share the broiler records. */
-export type FeedUnit = BirdUnit | "ruminants";
+export type FeedUnit = BirdUnit | "ruminants" | "fish";
 
 export type BroilerHouse = { code: string; unit: BirdUnit; capacity: number };
 
@@ -610,4 +610,67 @@ export type ErpData = {
   animalWeights: AnimalWeight[];
   animalHealth: AnimalHealth[];
   ruminantFeed: RuminantFeed[];
+  fishPonds: FishPond[];
+  fishBatches: FishBatch[];
+  /** What each stocking cost (Finance only). */
+  fishBatchCosts: { batch: string; purchaseCost: number }[];
+  fishDaily: FishDaily[];
+  fishWater: FishWater[];
+  fishSamplings: FishSampling[];
+  fishSales: FishSale[];
+  fishHealth: FishHealth[];
+};
+
+// ── Fish ────────────────────────────────────────────────────────────────────
+
+export type FishPond = { code: string; kind: "earthen" | "concrete" | "tank"; areaM2: number; capacity: number };
+
+export type FishBatch = {
+  batch: string;
+  species: string;
+  supplier: string;
+  stocked: string;
+  fish: number;
+  /** A fingerling's weight when stocked, in grams. */
+  startWeightG: number;
+  pond?: string;
+  st: "active" | "closed";
+  closedAt?: string;
+  createdAt?: string;
+};
+
+export type FishDaily = { id: number; date: string; batch: string; feedKg: number; product?: number; died: number; by: string; createdAt?: string };
+
+export type FishWater = {
+  id: number;
+  date: string;
+  pond: string;
+  tempC?: number;
+  ph?: number;
+  /** Dissolved oxygen, mg/L. */
+  oxygen?: number;
+  /** Ammonia, mg/L. */
+  ammonia?: number;
+  changedPct: number;
+  notes: string;
+  by: string;
+  createdAt?: string;
+};
+
+export type FishSampling = { id: number; date: string; batch: string; fish: number; kg: number; by: string; createdAt?: string };
+
+export type FishSale = { id: number; date: string; batch: string; fish: number; kg: number; invoiceId: number; by: string; createdAt?: string };
+
+export type FishHealth = {
+  id: number;
+  date: string;
+  batch: string;
+  kind: "treatment" | "salt" | "probiotic";
+  product: string;
+  dosage: string;
+  notes: string;
+  item?: number;
+  qty: number;
+  by: string;
+  createdAt?: string;
 };

@@ -242,6 +242,7 @@ model Invoice {
   processedSales ProcessedSale[]
   manure         ManureEntry?
   animals        Animal[]
+  fishSales      FishSale[]
   charges        PaystackCharge[]
   createdAt      DateTime         @default(now())
   proofs         PaymentProof[]
@@ -402,6 +403,7 @@ model FeedProduct {
   broilerDeliveries BroilerFeedDelivery[]
   broilerUse        BroilerDaily[]
   ruminantFeed      RuminantFeed[]
+  fishUse           FishDaily[]
   /// When it was added (null: before this was tracked).
   createdAt         DateTime?             @default(now())
 
@@ -751,6 +753,7 @@ model InvItem {
 
   broilerHealth BroilerHealth[] @relation("BroilerHealthItem")
   animalHealth  AnimalHealth[]  @relation("AnimalHealthItem")
+  fishHealth    FishHealth[]    @relation("FishHealthItem")
 
   @@map("inv_items")
 }
@@ -775,6 +778,8 @@ model InvMove {
   broilerHealth   BroilerHealth? @relation(fields: [broilerHealthId], references: [id], onDelete: Cascade)
   animalHealthId  Int?           @unique
   animalHealth    AnimalHealth?  @relation(fields: [animalHealthId], references: [id], onDelete: Cascade)
+  fishHealthId    Int?           @unique
+  fishHealth      FishHealth?    @relation(fields: [fishHealthId], references: [id], onDelete: Cascade)
   createdAt       DateTime       @default(now())
 
   @@map("inv_moves")
@@ -1034,7 +1039,7 @@ model BroilerSale {
 /// Broiler feed bought in (the mill's transfers come from feed sales).
 model BroilerFeedDelivery {
   id         Int          @id @default(autoincrement())
-  /// "broilers", "brooding" or "ruminants".
+  /// "broilers", "brooding", "ruminants" or "fish".
   unit       String       @default("broilers")
   date       DateTime     @db.Date
   supplier   String
@@ -1111,7 +1116,7 @@ model ProcessedSale {
 /// Broilers' running costs: wages, bedding, medicine, fuel, maintenance.
 model BroilerExpense {
   id          Int           @id @default(autoincrement())
-  /// "broilers", "brooding" or "ruminants".
+  /// "broilers", "brooding", "ruminants" or "fish".
   unit        String        @default("broilers")
   date        DateTime      @db.Date
   category    String
@@ -1231,4 +1236,141 @@ model RuminantFeed {
   createdAt DateTime     @default(now())
 
   @@map("ruminant_feed")
+}
+
+// ── Fish ────────────────────────────────────────────────────────────────────
+// Fish raised in ponds: each stocking of fingerlings is a batch. Feed bought
+// in and running costs share Broilers' tables (unit "fish").
+
+model FishPond {
+  code      String      @id
+  /// "earthen", "concrete" or "tank" (plastic or tarpaulin).
+  kind      String      @default("earthen")
+  /// Water surface in square metres (0: not measured).
+  areaM2    Float       @default(0)
+  /// How many fish it's stocked for.
+  capacity  Int
+  batches   FishBatch[]
+  water     FishWater[]
+  createdAt DateTime?   @default(now())
+
+  @@map("fish_ponds")
+}
+
+model FishBatch {
+  code         String         @id
+  /// catfish, tilapia, heterotis or other.
+  species      String
+  supplier     String
+  stocked      DateTime       @db.Date
+  fish         Int
+  /// A fingerling's weight when stocked, in grams.
+  startWeightG Float          @default(5)
+  /// What the fingerlings cost, in naira (Finance only).
+  purchaseCost Int            @default(0)
+  pondCode     String?
+  pond         FishPond?      @relation(fields: [pondCode], references: [code], onUpdate: Cascade)
+  status       BatchStatus    @default(active)
+  /// When the last fish left (closed batches).
+  closedAt     DateTime?      @db.Date
+  daily        FishDaily[]
+  samplings    FishSampling[]
+  sales        FishSale[]
+  health       FishHealth[]
+  createdAt    DateTime?      @default(now())
+
+  @@map("fish_batches")
+}
+
+/// One day's feed and deaths for a batch.
+model FishDaily {
+  id        Int          @id @default(autoincrement())
+  date      DateTime     @db.Date
+  batchCode String
+  batch     FishBatch    @relation(fields: [batchCode], references: [code], onDelete: Cascade, onUpdate: Cascade)
+  feedKg    Float        @default(0)
+  productId Int?
+  product   FeedProduct? @relation(fields: [productId], references: [id])
+  died      Int          @default(0)
+  by        String
+  createdAt DateTime     @default(now())
+
+  @@index([batchCode])
+  @@map("fish_daily")
+}
+
+/// A pond's water checked: any of the readings, and how much water was changed.
+model FishWater {
+  id         Int      @id @default(autoincrement())
+  date       DateTime @db.Date
+  pondCode   String
+  pond       FishPond @relation(fields: [pondCode], references: [code], onDelete: Cascade, onUpdate: Cascade)
+  tempC      Float?
+  ph         Float?
+  /// Dissolved oxygen, mg/L.
+  oxygen     Float?
+  /// Ammonia, mg/L.
+  ammonia    Float?
+  /// Share of the water changed, in per cent.
+  changedPct Int      @default(0)
+  notes      String   @default("")
+  by         String
+  createdAt  DateTime @default(now())
+
+  @@index([pondCode])
+  @@map("fish_water")
+}
+
+/// A sample weighed: `fish` fish came to `kg` together.
+model FishSampling {
+  id        Int       @id @default(autoincrement())
+  date      DateTime  @db.Date
+  batchCode String
+  batch     FishBatch @relation(fields: [batchCode], references: [code], onDelete: Cascade, onUpdate: Cascade)
+  fish      Int
+  kg        Float
+  by        String
+  createdAt DateTime  @default(now())
+
+  @@index([batchCode])
+  @@map("fish_samplings")
+}
+
+/// Fish harvested and sold on an invoice, with their weight.
+model FishSale {
+  id        Int       @id @default(autoincrement())
+  date      DateTime  @db.Date
+  batchCode String
+  batch     FishBatch @relation(fields: [batchCode], references: [code], onUpdate: Cascade)
+  fish      Int
+  kg        Float
+  invoiceId Int       @unique
+  invoice   Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  by        String
+  createdAt DateTime  @default(now())
+
+  @@map("fish_sales")
+}
+
+/// A treatment given to a batch (salt bath, medication, probiotics…).
+model FishHealth {
+  id        Int       @id @default(autoincrement())
+  date      DateTime  @db.Date
+  batchCode String
+  batch     FishBatch @relation(fields: [batchCode], references: [code], onDelete: Cascade, onUpdate: Cascade)
+  /// "treatment", "salt" or "probiotic".
+  kind      String
+  product   String
+  dosage    String    @default("")
+  notes     String    @default("")
+  /// What was drawn from the Fish store (or the main store), if anything.
+  itemId    Int?
+  item      InvItem?  @relation("FishHealthItem", fields: [itemId], references: [id])
+  qty       Float     @default(0)
+  draw      InvMove?
+  by        String
+  createdAt DateTime  @default(now())
+
+  @@index([batchCode])
+  @@map("fish_health")
 }

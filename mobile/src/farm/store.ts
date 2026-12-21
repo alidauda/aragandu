@@ -16,7 +16,7 @@ import { kept, token as tokenStore } from "./storage";
  */
 
 /** The entries the app can make (the website's actions of the same names). */
-export type EntryName = "addDailyRecords" | "addBroilerDaily" | "addEggMove" | "addInvoice";
+export type EntryName = "addDailyRecords" | "addBroilerDaily" | "addEggMove" | "addInvoice" | "addFishDaily" | "addFishWater";
 
 export type Entry = {
   key: string;

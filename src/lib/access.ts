@@ -10,7 +10,7 @@
  * refuses what they may not do; the client hides the rest of the menu.
  */
 
-export const DIVISION_SCOPES = ["layers", "feed", "broilers", "brooding", "ruminants"] as const;
+export const DIVISION_SCOPES = ["layers", "feed", "broilers", "brooding", "ruminants", "fish"] as const;
 export type DivisionScope = (typeof DIVISION_SCOPES)[number];
 
 export const SCOPE_LABEL: Record<DivisionScope, string> = {
@@ -19,6 +19,7 @@ export const SCOPE_LABEL: Record<DivisionScope, string> = {
   broilers: "Broilers",
   brooding: "Brooding",
   ruminants: "Ruminants",
+  fish: "Fish",
 };
 
 export const FUNCTION_ROLES = ["sales", "accounts", "store", "reports"] as const;
@@ -32,7 +33,7 @@ export const FUNCTION_LABEL: Record<FunctionRole, string> = {
 };
 
 export const FUNCTION_HELP: Record<FunctionRole, string> = {
-  sales: "Sells eggs, birds, processed chicken and feed. Sees buyers, invoices and payments.",
+  sales: "Sells eggs, birds, processed chicken, fish and feed. Sees buyers, invoices and payments.",
   accounts: "Records payments, advances and refunds. Sees Finance, buyers, sales and reports.",
   store: "Inventory only: stock, movements and the asset register.",
   reports: "Reads Reports and Finance. Changes nothing.",
@@ -67,6 +68,8 @@ export const LIMIT_AREAS = [
   "broodingsales",
   "ruminants",
   "ruminantsales",
+  "fish",
+  "fishsales",
   "feed",
   "feedsales",
   "requests",
@@ -88,6 +91,8 @@ export const AREA_LABEL: Record<LimitArea, { name: string; pages: string }> = {
   broodingsales: { name: "Brooding — sales", pages: "Birds sold from brooding" },
   ruminants: { name: "Ruminants — records", pages: "Animals, weights, health, feed" },
   ruminantsales: { name: "Ruminants — sales", pages: "Animals sold" },
+  fish: { name: "Fish — records", pages: "Ponds, stockings, daily entry, water, sampling, feed, health" },
+  fishsales: { name: "Fish — sales", pages: "Fish harvested and sold" },
   feed: { name: "Feed mill — production", pages: "Ingredients, deliveries, runs, products" },
   feedsales: { name: "Feed mill — sales", pages: "Finished feed & sales" },
   requests: { name: "Feed requests", pages: "Asking the mill for feed" },
@@ -132,6 +137,10 @@ export type Area =
   | "ruminants"
   /** Selling ruminants. */
   | "ruminantsales"
+  /** Fish in ponds: stockings, feed, water, sampling, health. */
+  | "fish"
+  /** Selling fish. */
+  | "fishsales"
   | "inventory"
   | "reports"
   | "team"
@@ -166,13 +175,13 @@ function areasOf(g: Grants): Partial<Record<Area, Level>> {
     // Only a Broilers admin records money; broiler staff don't see the egg buyers' books.
     give({ broilers: l, broilersales: l, requests: l, inventory: l, reports: "view", team: lead(l), ...(l === "admin" ? { money: "admin" as const } : {}) });
   }
-  for (const dv of ["brooding", "ruminants"] as const) {
+  for (const dv of ["brooding", "ruminants", "fish"] as const) {
     const l = d[dv];
-    const sales = dv === "brooding" ? "broodingsales" : "ruminantsales";
+    const sales = dv === "brooding" ? "broodingsales" : dv === "ruminants" ? "ruminantsales" : "fishsales";
     if (l) give({ [dv]: l, [sales]: l, requests: l, inventory: l, reports: "view", team: lead(l), ...(l === "admin" ? { money: "admin" as const } : {}) });
   }
   for (const f of g.functions) {
-    if (f === "sales") give({ eggsales: "staff", customers: "staff", feedsales: "staff", broilersales: "staff", money: "view", reports: "view" });
+    if (f === "sales") give({ eggsales: "staff", customers: "staff", feedsales: "staff", broilersales: "staff", fishsales: "staff", money: "view", reports: "view" });
     if (f === "accounts") give({ money: "admin", finance: "admin", eggsales: "view", customers: "view", feedsales: "view", reports: "view" });
     if (f === "store") give({ inventory: "admin" });
     if (f === "reports") give({ reports: "view", finance: "view" });
@@ -248,7 +257,7 @@ export function locationsOf(g: Grants): string[] | null {
 /** Divisions they raise feed requests for — null for any (the mill answers all). */
 export function requestDivisionsOf(g: Grants): string[] | null {
   if (isFarmWide(g) || g.divisions.feed) return null;
-  return (["layers", "broilers", "brooding", "ruminants"] as const).filter((d) => g.divisions[d]);
+  return (["layers", "broilers", "brooding", "ruminants", "fish"] as const).filter((d) => g.divisions[d]);
 }
 
 /** Where someone lands. */
@@ -259,6 +268,7 @@ export function homeOf(g: Grants) {
   if (g.divisions.broilers) return "/broilers";
   if (g.divisions.brooding) return "/brooding";
   if (g.divisions.ruminants) return "/ruminants";
+  if (g.divisions.fish) return "/fish";
   if (g.functions.includes("sales")) return "/layers/sales";
   if (g.functions.includes("accounts")) return "/payments";
   if (g.functions.includes("store")) return "/inventory";
@@ -355,6 +365,8 @@ export function areaOf(pathname: string): Area {
   if (pathname.startsWith("/brooding")) return "brooding";
   if (pathname.startsWith("/ruminants/sales")) return "ruminantsales";
   if (pathname.startsWith("/ruminants")) return "ruminants";
+  if (pathname.startsWith("/fish/sales")) return "fishsales";
+  if (pathname.startsWith("/fish")) return "fish";
   if (pathname.startsWith("/finance")) return "finance";
   if (pathname.startsWith("/inventory")) return "inventory";
   if (pathname.startsWith("/reports") || pathname.startsWith("/report")) return "reports";
