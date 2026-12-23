@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Pressable, TextInput, View } from "react-native";
-import Svg, { Circle, Ellipse, Path } from "react-native-svg";
+import { Pressable, View } from "react-native";
 
 import { fmtKg } from "@farm/erp/broilers";
 import { addDays, feedByType, fmtK, millFeed } from "@farm/erp/derive";
@@ -8,90 +7,22 @@ import { fishFeedPosition, fishSpeciesOf, fishStats, fmtG, latestWater, waterIss
 import type { ErpData } from "@farm/erp/types";
 
 import { Button } from "@/components/button";
-import { Card, CardTitle, Figure } from "@/components/card";
+import { Card } from "@/components/card";
 import { Chips } from "@/components/chips";
-import { DayChips } from "@/components/day-chips";
-import { Field, FieldRow } from "@/components/field";
 import { Grid } from "@/components/grid";
+import { Across, Heading, Note, NumberBox, PageTitle, Pill, show, Stepper, Totals } from "@/components/kit";
 import { Notice } from "@/components/notice";
 import { Text } from "@/components/text";
 import { dayName, farmDay, num } from "@/farm/day";
 import { useFarm } from "@/farm/store";
 import { useSend } from "@/hooks/use-send";
-import { color, family, font, radius, space } from "@/theme";
+import { B, DayHead, LineHead, Quiet } from "@/screens/layers-daily";
+import { color, font, space } from "@/theme";
 
 type Line = { feedType: number; feedKg: string; died: string };
 const blank: Line = { feedType: 0, feedKg: "", died: "" };
 type Water = { tempC: string; ph: string; oxygen: string; ammonia: string; changedPct: string };
 const noWater: Water = { tempC: "", ph: "", oxygen: "", ammonia: "", changedPct: "" };
-/** 2.5 → "2.5", 3 → "3": what goes back in a box. */
-const show = (n: number) => String(Math.round(n * 10) / 10);
-
-/** A fish in a pond. */
-function PondIcon() {
-  return (
-    <View style={{ width: 40, height: 40, borderRadius: 11, borderCurve: "continuous", borderWidth: 1, borderColor: color.line, backgroundColor: color.card, alignItems: "center", justifyContent: "center" }}>
-      <Svg width={26} height={26} viewBox="0 0 32 32" fill="none">
-        <Ellipse cx={16} cy={19} rx={13} ry={8} fill="#DCEFEC" stroke={color.brand} strokeWidth={1.6} />
-        <Path d="M10.5 18.5c2-2.6 5.2-3 8-1.2l2.6-1.6-.6 3 .6 3-2.6-1.6c-2.8 1.8-6 1.4-8-1.6z" fill={color.brand} />
-        <Circle cx={12.4} cy={18.3} r={0.8} fill="#fff" />
-        <Path d="M22 9.5c1.6 0 1.6 2 3.2 2M6.5 12c1.4 0 1.4 1.8 2.8 1.8" stroke={color.brand} strokeWidth={1.4} strokeLinecap="round" />
-      </Svg>
-    </View>
-  );
-}
-
-/** Where a pond's line stands: filled in, needing care, or still to do. */
-function Status({ state }: { state: "done" | "danger" | "todo" }) {
-  if (state === "todo") return <View accessibilityLabel="Not filled in" style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: "#c4cdcc" }} />;
-  const done = state === "done";
-  return (
-    <View accessibilityLabel={done ? "Filled in" : "Water needs attention"} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: done ? color.good : color.bad, alignItems: "center", justifyContent: "center" }}>
-      {done ? (
-        <Svg width={14} height={14} viewBox="0 0 14 14" fill="none">
-          <Path d="M3 7.3l2.6 2.6L11 4.5" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-        </Svg>
-      ) : (
-        <Text style={{ color: "#fff", fontSize: 15, fontWeight: "700", lineHeight: 18 }}>!</Text>
-      )}
-    </View>
-  );
-}
-
-/** A figure with big − and + either side, for wet hands; the middle can still be typed in. */
-function Stepper({ label, value, onChange, step, decimal }: { label: string; value: string; onChange: (v: string) => void; step: number; decimal?: boolean }) {
-  const bump = (by: number) => onChange(show(Math.max(0, num(value) + by)));
-  const key = (sign: "−" | "+", by: number) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${sign === "+" ? "More" : "Less"} ${label.toLowerCase()}`}
-      onPress={() => bump(by)}
-      hitSlop={4}
-      style={({ pressed }) => ({ width: 40, height: 44, borderRadius: 11, borderCurve: "continuous", backgroundColor: pressed ? color.brandSoft : color.bg, alignItems: "center", justifyContent: "center" })}>
-      <Text style={{ fontSize: 22, fontWeight: "500", color: color.ink, lineHeight: 26 }}>{sign}</Text>
-    </Pressable>
-  );
-  return (
-    <View style={{ flex: 1, minWidth: 136, gap: space.xs }}>
-      <Text style={{ fontSize: font.small, color: color.muted }}>{label}</Text>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 2, borderWidth: 1, borderColor: color.line, borderRadius: 14, borderCurve: "continuous", padding: 3, backgroundColor: color.card }}>
-        {key("−", -step)}
-        <TextInput
-          accessibilityLabel={label}
-          value={value}
-          onChangeText={onChange}
-          placeholder="0"
-          placeholderTextColor="#a9b4b3"
-          keyboardType={decimal ? "decimal-pad" : "number-pad"}
-          inputMode={decimal ? "decimal" : "numeric"}
-          selectTextOnFocus
-          style={{ flex: 1, minWidth: 0, textAlign: "center", fontSize: value.length > 4 ? 16 : 20, fontFamily: family["600"], color: color.ink, fontVariant: ["tabular-nums"], paddingVertical: 6 }}
-        />
-        {key("+", step)}
-      </View>
-    </View>
-  );
-}
 
 /** Fish's day: feed and deaths for each stocking (saved together), and a water check for each pond. */
 export function FishDaily({ S }: { S: ErpData }) {
@@ -178,21 +109,18 @@ export function FishDaily({ S }: { S: ErpData }) {
   };
 
   if (rows.length === 0 && S.fishPonds.length === 0) {
-    return (
-      <Card>
-        <CardTitle>No ponds yet</CardTitle>
-        <Text style={{ fontSize: font.body, color: color.body, lineHeight: 22 }}>Add a pond and stock it on the website (Fish → Ponds &amp; stockings), then pull down to reload.</Text>
-      </Card>
-    );
+    return <PageTitle eyebrow="Fish · daily entry" title="No ponds yet" sub="Add a pond and stock it on the website (Fish → Ponds & stockings), then pull down to reload." />;
   }
 
   return (
     <>
-      <View style={{ gap: space.sm }}>
-        <DayChips today={today} value={day} onChange={setDay} />
-        {day !== today ? <Notice tone="warn">{`Recording for ${dayName(day, today)}, not today.`}</Notice> : null}
-        <Figure label="Fish feed on hand" value={`${fmtKg(Math.max(0, feed.stockKg), 0)}${feed.daysCover ? ` · about ${feed.daysCover} days` : ""}`} tone={feed.daysCover && feed.daysCover < 7 ? "warn" : undefined} />
-      </View>
+      <DayHead
+        eyebrow="Fish · daily entry"
+        today={today}
+        day={day}
+        onChange={setDay}
+        sub={<Quiet tone={feed.daysCover && feed.daysCover < 7 ? "warn" : undefined}>{`${fmtKg(Math.max(0, feed.stockKg), 0)} of fish feed on hand${feed.daysCover ? ` · about ${feed.daysCover} days` : ""}`}</Quiet>}
+      />
 
       <Grid>
         {rows.map((r) => {
@@ -204,45 +132,22 @@ export function FishDaily({ S }: { S: ErpData }) {
           const filled = filledIn(r.batch);
           const state = bad && !filled ? "danger" : filled || saved ? "done" : "todo";
           return (
-            <Card key={r.batch} style={bad ? { borderWidth: 1.5, borderColor: "#f3b9c4", padding: 0, gap: 0, overflow: "hidden" } : { padding: 0, gap: 0 }}>
-              <View style={{ padding: space.lg, gap: space.md }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-                  <PondIcon />
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ fontSize: font.body + 1, fontWeight: "700", color: color.ink }}>
-                      {r.pond ?? r.batch} · {fishSpeciesOf(r.species).label}
-                    </Text>
-                    <Text style={{ fontSize: font.small, color: color.muted }}>
-                      {fmtK(r.alive)} fish · {fmtG(r.weightG)} · day {r.days}
-                    </Text>
-                  </View>
-                  <Status state={state} />
-                </View>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.md }}>
-                  <Stepper label={`Feed (kg)${num(l.feedKg) > 0 && typeName(typeOf(r.batch)) ? ` · ${typeName(typeOf(r.batch))}` : ""}`} decimal step={0.5} value={l.feedKg} onChange={(v) => set(r.batch, "feedKg", v)} />
-                  <Stepper label="Found dead" step={1} value={l.died} onChange={(v) => set(r.batch, "died", v)} />
-                </View>
-                {num(l.feedKg) > 0 && types.length > 1 ? <Chips label="Feed type" value={typeOf(r.batch)} onChange={(v) => set(r.batch, "feedType", v)} options={types} /> : null}
-                {saved ? (
-                  <Text style={{ fontSize: font.small, color: color.good, fontWeight: "600" }}>
-                    {`✓ Saved ${fmtKg(saved.kg, 1)} feed${saved.died ? ` · ${saved.died} dead` : ""} — anything entered now is added`}
-                  </Text>
-                ) : !filled && before ? (
-                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm }}>
-                    <Text style={{ fontSize: font.small, color: color.muted, flexShrink: 1 }}>
-                      {`Yesterday ${fmtKg(before.kg, 1)} · ${before.died ? `${before.died} dead` : "no deaths"}`}
-                    </Text>
-                    <Pressable accessibilityRole="button" onPress={() => copyYesterday(r.batch)} hitSlop={8}>
-                      <Text style={{ fontSize: font.small, fontWeight: "700", color: color.brand }}>Same as yesterday</Text>
-                    </Pressable>
-                  </View>
-                ) : null}
-              </View>
-              {bad ? (
-                <View style={{ backgroundColor: color.badSoft, paddingHorizontal: space.lg, paddingVertical: space.sm + 2 }}>
-                  <Text style={{ fontSize: font.small, fontWeight: "600", color: color.bad }}>
-                    {w?.oxygen !== undefined && w.oxygen < 3 ? `Oxygen ${w.oxygen} ${day === today ? "this morning" : "that day"} — feed lightly` : bad.text}
-                  </Text>
+            <Card key={r.batch} style={bad ? { borderColor: color.badLine } : undefined}>
+              <LineHead sticker="pond" title={r.pond ?? r.batch} aside={fishSpeciesOf(r.species).label} sub={`${fmtK(r.alive)} fish · ${fmtG(r.weightG)} · day ${r.days}`} state={state} />
+              <Across gap={space.md}>
+                <Stepper label={`Feed (kg)${num(l.feedKg) > 0 && typeName(typeOf(r.batch)) ? ` · ${typeName(typeOf(r.batch))}` : ""}`} decimal step={0.5} value={l.feedKg} onChange={(v) => set(r.batch, "feedKg", v)} />
+                <Stepper label="Found dead" step={1} value={l.died} onChange={(v) => set(r.batch, "died", v)} minWidth={120} />
+              </Across>
+              {num(l.feedKg) > 0 && types.length > 1 ? <Chips label="Feed type" value={typeOf(r.batch)} onChange={(v) => set(r.batch, "feedType", v)} options={types} /> : null}
+              {bad ? <Note tone="bad">{w?.oxygen !== undefined && w.oxygen < 3 ? `Oxygen ${w.oxygen} ${day === today ? "this morning" : "that day"} — feed lightly` : bad.text}</Note> : null}
+              {saved ? (
+                <Text style={{ fontSize: font.small, lineHeight: 18, color: color.good }}>{`Saved ${fmtKg(saved.kg, 1)} feed${saved.died ? ` · ${saved.died} dead` : ""}. Anything entered now is added.`}</Text>
+              ) : !filled && before ? (
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm }}>
+                  <Text style={{ fontSize: font.small, color: color.muted, flexShrink: 1 }}>{`Yesterday ${fmtKg(before.kg, 1)} · ${before.died ? `${before.died} dead` : "no deaths"}`}</Text>
+                  <Pressable accessibilityRole="button" onPress={() => copyYesterday(r.batch)} hitSlop={8}>
+                    <Text style={{ fontSize: font.small, fontWeight: "600", color: color.brand }}>Same as yesterday</Text>
+                  </Pressable>
                 </View>
               ) : null}
             </Card>
@@ -251,23 +156,28 @@ export function FishDaily({ S }: { S: ErpData }) {
       </Grid>
 
       {rows.length ? (
-        <Card>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: space.md }}>
-            <Text style={{ fontSize: font.body, color: color.body }}>
-              <Text style={{ fontSize: font.figure, fontWeight: "700", color: color.ink }}>{show(totalKg)} kg</Text> feed · {totalDied} dead
-            </Text>
-            <Text style={{ fontSize: font.small, color: color.muted }}>
-              {ready} of {rows.length} {rows.length === 1 ? "pond" : "ponds"}
-            </Text>
-          </View>
+        <>
+          <Totals
+            left={
+              <Text style={{ fontSize: font.small, lineHeight: 18, color: color.body }}>
+                <B>{`${show(totalKg)} kg`}</B>
+                {" feed · "}
+                <B>{totalDied}</B>
+                {" dead"}
+              </Text>
+            }
+            right={`${ready} of ${rows.length} ${rows.length === 1 ? "pond" : "ponds"}`}
+          />
           {daily.message ? <Notice tone={daily.message.tone}>{daily.message.text}</Notice> : null}
           {canCopy.length > 1 ? <Button kind="quiet" label="Same as yesterday for the rest" onPress={() => canCopy.forEach((r) => copyYesterday(r.batch))} /> : null}
           <Button label={day === today ? "Save today's records" : `Save ${dayName(day, today)}'s records`} onPress={save} busy={daily.busy} />
-        </Card>
+        </>
       ) : null}
 
-      <Text style={{ marginTop: space.lg, fontSize: font.title, fontWeight: "700" }}>Water check</Text>
-      <Text style={{ fontSize: font.small, color: color.muted, marginTop: -space.sm }}>Fill in what you measured; leave the rest empty.</Text>
+      <View style={{ marginTop: space.lg, gap: 4 }}>
+        <Heading>Water check</Heading>
+        <Text style={{ fontSize: font.small, color: color.muted, paddingHorizontal: space.xs }}>Fill in what you measured; leave the rest empty.</Text>
+      </View>
       {check.message ? <Notice tone={check.message.tone}>{check.message.text}</Notice> : null}
       <Grid>
         {S.fishPonds.map((p) => {
@@ -277,22 +187,27 @@ export function FishDaily({ S }: { S: ErpData }) {
           const issues = waterIssues({ tempC: w.tempC ? num(w.tempC) : undefined, ph: w.ph ? num(w.ph) : undefined, oxygen: w.oxygen ? num(w.oxygen) : undefined, ammonia: w.ammonia ? num(w.ammonia) : undefined });
           return (
             <Card key={p.code}>
-              <CardTitle sub={last ? `Last checked ${dayName(last.date, today)}` : "Not checked yet"}>{p.code}</CardTitle>
-              <FieldRow>
-                <Field label="Temp (°C)" kind="decimal" value={w.tempC} onChange={(v) => setW("tempC", v)} />
-                <Field label="pH" kind="decimal" value={w.ph} onChange={(v) => setW("ph", v)} />
-              </FieldRow>
-              <FieldRow>
-                <Field label="Oxygen (mg/L)" kind="decimal" value={w.oxygen} onChange={(v) => setW("oxygen", v)} />
-                <Field label="Ammonia (mg/L)" kind="decimal" value={w.ammonia} onChange={(v) => setW("ammonia", v)} />
-              </FieldRow>
-              <Field label="Water changed (%)" value={w.changedPct} onChange={(v) => setW("changedPct", v)} />
+              <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={{ fontSize: font.body, fontWeight: "600", color: color.ink }}>{p.code}</Text>
+                  <Text style={{ fontSize: font.small, color: color.muted }}>{last ? `Last checked ${dayName(last.date, today)}` : "Not checked yet"}</Text>
+                </View>
+              </View>
+              <Across>
+                <NumberBox label="Temp (°C)" decimal value={w.tempC} onChange={(v) => setW("tempC", v)} placeholder="—" />
+                <NumberBox label="pH" decimal value={w.ph} onChange={(v) => setW("ph", v)} placeholder="—" />
+              </Across>
+              <Across>
+                <NumberBox label="Oxygen (mg/L)" decimal value={w.oxygen} onChange={(v) => setW("oxygen", v)} placeholder="—" />
+                <NumberBox label="Ammonia (mg/L)" decimal value={w.ammonia} onChange={(v) => setW("ammonia", v)} placeholder="—" />
+              </Across>
+              <NumberBox label="Water changed (%)" value={w.changedPct} onChange={(v) => setW("changedPct", v)} />
               {issues.length ? (
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }}>
                   {issues.map((i) => (
-                    <View key={i.text} style={{ backgroundColor: i.tone === "bad" ? color.badSoft : color.warnSoft, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 4 }}>
-                      <Text style={{ fontSize: font.small, fontWeight: "600", color: i.tone === "bad" ? color.bad : color.warn }}>{i.text}</Text>
-                    </View>
+                    <Pill key={i.text} tone={i.tone}>
+                      {i.text}
+                    </Pill>
                   ))}
                 </View>
               ) : null}

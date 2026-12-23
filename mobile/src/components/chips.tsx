@@ -23,21 +23,21 @@ export function Chips<T extends string | number>({ label, options, value, onChan
         accessibilityState={{ selected: on }}
         onPress={() => onChange(o.value)}
         style={{
-          minHeight: 42,
+          minHeight: 40,
           paddingHorizontal: space.lg,
-          borderRadius: 21,
+          borderRadius: 20,
           justifyContent: "center",
           borderWidth: 1,
-          borderColor: on ? color.brand : color.line,
-          backgroundColor: on ? color.brand : "#ffffff",
+          borderColor: on ? color.ink : color.lineStrong,
+          backgroundColor: on ? color.ink : color.card,
         }}>
-        <Text style={{ fontSize: font.label, fontWeight: "600", color: on ? "#ffffff" : color.body }}>{o.label}</Text>
+        <Text style={{ fontSize: font.label, fontWeight: on ? "600" : "400", color: on ? "#ffffff" : color.body }}>{o.label}</Text>
       </Pressable>
     );
   });
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ gap: space.xs }}>
-      {label ? <Text style={{ fontSize: font.small, fontWeight: "600", color: color.body }}>{label}</Text> : null}
+      {label ? <Text style={{ fontSize: 12, color: color.muted }}>{label}</Text> : null}
       {scroll ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: space.sm }}>
           {chips}

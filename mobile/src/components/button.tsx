@@ -24,9 +24,9 @@ export function Button({ label, onPress, kind = "primary", busy, disabled }: Pro
       onPress={onPress}
       android_ripple={{ color: filled ? color.brandDark : color.brandSoft }}
       style={({ pressed }) => ({
-        minHeight: 52,
+        minHeight: 54,
         paddingHorizontal: space.lg,
-        borderRadius: radius.md,
+        borderRadius: 14,
         borderCurve: "continuous",
         alignItems: "center",
         justifyContent: "center",
@@ -34,12 +34,12 @@ export function Button({ label, onPress, kind = "primary", busy, disabled }: Pro
         gap: space.sm,
         backgroundColor: filled ? color.brand : color.card,
         borderWidth: filled ? 0 : 1,
-        borderColor: kind === "danger" ? color.bad : color.line,
+        borderColor: kind === "danger" ? color.badLine : color.line,
         opacity: off ? 0.55 : pressed ? 0.85 : 1,
         overflow: "hidden",
       })}>
       {busy ? <ActivityIndicator color={ink} /> : null}
-      <Text style={{ color: ink, fontSize: font.body + 1, fontWeight: "700" }}>{label}</Text>
+      <Text style={{ color: ink, fontSize: font.body + 1, fontWeight: filled ? "600" : "500" }}>{label}</Text>
     </Pressable>
   );
 }

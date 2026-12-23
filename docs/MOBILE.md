@@ -19,12 +19,15 @@ Four tabs along the bottom:
 
 Someone given the **Executive** job on the Team page sees the whole farm and changes nothing. It's made for a phone, a tablet or an iPad:
 
-- **Home** shows the month's money (sales day by day, sold, collected, owed to the farm, profit), then Layers, Broilers, Brooding, Ruminants and the Feed mill, with what needs attention across the farm at the top.
-- **Trends** adds a Money view: sales and payments received, day by day.
+- **Home** leads with the month's profit (sales and costs, six months of profit as a line), then what's owed to the farm, how many of today's records are in, what's worth knowing, and each division's profit adding up to the whole farm. On a tablet the last two sit side by side.
+- **Money** (tap the profit): sales against costs, where sales came from, where costs went, and what's collected. Worked out as the website's Finance page does (`mobile/src/farm/money.ts`).
+- **Owed to the farm**: every buyer with a balance, the biggest first, how long it's been, and who is on debt hold; the total split into under 30, 30–60 and over 60 days.
+- **A division** (tap one): Layers flocks and their laying rate, Broilers and Brooding batches, Fish ponds, the Ruminant herd, with the division's profit.
+- **Trends** adds a Money view: profit each of the last six months, then sales and payments received, day by day.
 - There is no Record tab, and the website refuses any entry from them.
 - Any part can still be hidden from one executive on the Team page (Finance or Payments, say) under "What they will see".
 
-The owner and farm managers get the same overview on Home, with their Record tab as well. On a tablet the cards sit two across.
+The owner and farm managers get the eggs headline, their shortcuts and Record tab, and the same money and divisions under "Across the farm".
 
 What can be recorded:
 
@@ -32,7 +35,7 @@ What can be recorded:
 | --- | --- | --- |
 | Layers daily entry | Layers staff | Crates, pieces, rejects, feed and its type, water, mortality and culls — one card per flock in each house, with the day before's figures as a guide |
 | Sort eggs | Layers staff | Good crates into the store, and what cracked on the way |
-| Record an egg sale | Whoever sells eggs | Crates or cracked eggs, to a walk-in or a registered buyer |
+| Record an egg sale | Whoever sells eggs | Crates or cracked eggs, to a registered buyer, or a walk-in when walk-ins are switched on (website: Settings → Walk-in buyers) |
 | Add a receipt | Whoever sells | A photo of a buyer's payment receipt, attached to their unpaid sale for an admin to check |
 | Broilers daily entry | Broilers staff | Feed and its type, water, mortality, culls and sample weights — one card per batch |
 | Brooding daily entry | Brooding staff | The same, for brooding batches |
@@ -81,7 +84,8 @@ phone for longer than that is refused when it arrives.
     (`mobile_writes`).
   - `proofs` — a receipt's photo: the website's own upload, by token.
   - `sign-out`.
-- Charts are drawn in the app (`mobile/src/components/charts.tsx`) from the same records the website's pages use (`mobile/src/farm/series.ts`). The typeface is Jost, as on the website.
+- Charts are drawn in the app (`mobile/src/components/charts.tsx`) from the same records the website's pages use (`mobile/src/farm/series.ts`).
+- The look follows the Paper file "Argandu Farms — Redesign": white panels on a grey shell, Inter, the farm's teal with its yellow for one bright moment. The pieces are in `mobile/src/theme.ts`, `mobile/src/components/kit.tsx` (titles, lists and rows, pills, steppers, status circles, bars) and `mobile/src/components/sticker.tsx` (the drawn sticker icons: egg, crate, price tag, receipt, chick, brooding, fish, pond, cow, feed).
 - The token is kept in the phone's keychain; the figures and waiting entries
   in the app's own storage.
 

@@ -9,12 +9,14 @@ import type { ErpData } from "@farm/erp/types";
 import { Card, CardTitle, Figure } from "@/components/card";
 import { BarChart, LineChart } from "@/components/charts";
 import { Chips } from "@/components/chips";
+import { PageTitle, Segments } from "@/components/kit";
+import { fmtMoney, fmtShort, monthShort, profitByMonth } from "@/farm/money";
 import { Grid } from "@/components/grid";
 import { Text } from "@/components/text";
 import { dayName } from "@/farm/day";
 import { birdsSeries, lastDays, layersSeries, moneySeries, weightCurve } from "@/farm/series";
 import { unitView } from "@/farm/unit";
-import { color, space } from "@/theme";
+import { color, font, space } from "@/theme";
 
 type Part = "layers" | "broilers" | "brooding" | "money";
 const RANGES = [
@@ -55,11 +57,50 @@ function LayersTrends({ S, days }: { S: ErpData; days: string[] }) {
   );
 }
 
+/** Profit for each of the last six months: teal bars, a pink one for a month at a loss, today's month darkest. */
+function ProfitMonths({ S }: { S: ErpData }) {
+  const months = profitByMonth(S, 6);
+  const top = Math.max(1, ...months.map((m) => Math.abs(m.net)));
+  const total = months.reduce((a, m) => a + m.net, 0);
+  const worst = months.filter((m) => m.net < 0);
+  return (
+    <Card style={{ gap: 16 }}>
+      <View style={{ gap: 4 }}>
+        <Text style={{ fontSize: font.small, color: color.body }}>Profit each month</Text>
+        <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
+          <Text style={{ fontSize: 28, lineHeight: 34, fontWeight: "600", letterSpacing: -0.7, color: total < 0 ? color.bad : color.ink }}>{fmtShort(total)}</Text>
+          <Text style={{ fontSize: font.small, color: color.muted }}>over 6 months</Text>
+        </View>
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10, height: 132 }}>
+        {months.map((m, i) => {
+          const last = i === months.length - 1;
+          return (
+            <View key={m.month} style={{ flex: 1, alignItems: "center", gap: 6 }}>
+              <Text style={{ fontSize: 11, fontWeight: last ? "600" : "400", color: m.net < 0 ? color.bad : last ? color.brand : color.muted }} numberOfLines={1}>
+                {fmtShort(m.net)}
+              </Text>
+              <View style={{ width: "100%", height: Math.max(6, (90 * Math.abs(m.net)) / top), borderRadius: 6, backgroundColor: m.net < 0 ? color.badLine : last ? color.brand : color.chartSoft }} />
+              <Text style={{ fontSize: 12, fontWeight: last ? "600" : "400", color: last ? color.ink : color.body }}>{monthShort(m.month)}</Text>
+            </View>
+          );
+        })}
+      </View>
+      {worst.length === 1 ? (
+        <View style={{ backgroundColor: color.sunken, borderRadius: 10, paddingHorizontal: space.md, paddingVertical: 10 }}>
+          <Text style={{ fontSize: font.small, lineHeight: 18, color: color.body }}>{`${monthShort(worst[0].month)} was the one month at a loss: ${fmtMoney(worst[0].costs)} spent, ${fmtMoney(worst[0].sales)} sold.`}</Text>
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
 function MoneyTrends({ S, days }: { S: ErpData; days: string[] }) {
   const rows = moneySeries(S, days);
   const label = (day: string) => dayName(day, S.today);
   return (
     <Grid>
+      {canSee(S.viewer.grants, "finance") ? <ProfitMonths S={S} /> : null}
       <Card>
         <CardTitle sub="What was sold each day, across the farm">Sales</CardTitle>
         <BarChart points={rows.map((d) => ({ key: d.day, label: label(d.day), value: d.sales || null }))} format={fmtN} />
@@ -131,15 +172,20 @@ export function Trends({ S }: { S: ErpData }) {
   const days = lastDays(S.today, range);
   if (parts.length === 0) {
     return (
-      <Card>
-        <Text style={{ color: color.body, lineHeight: 22 }}>There are no trends for your part of the farm in the app yet.</Text>
-      </Card>
+      <>
+        <PageTitle title="Trends" />
+        <Card>
+          <Text style={{ color: color.body, lineHeight: 22 }}>There are no trends for your part of the farm in the app yet.</Text>
+        </Card>
+      </>
     );
   }
   const shown = parts.includes(part) ? part : parts[0];
+  const name = (p: Part) => (p === "layers" ? "Layers" : p === "money" ? "Money" : UNIT[p].label);
   return (
     <>
-      {parts.length > 1 ? <Chips value={shown} onChange={setPart} options={parts.map((p) => ({ value: p, label: p === "layers" ? "Layers" : p === "money" ? "Money" : UNIT[p].label }))} /> : null}
+      <PageTitle title="Trends" sub={parts.length > 1 ? "How the farm has been doing" : `${name(shown)}, the last ${range} days`} />
+      {parts.length > 1 ? <Segments label="Part of the farm" value={shown} onChange={setPart} options={parts.map((p) => ({ value: p, label: name(p) }))} /> : null}
       <Chips value={range} onChange={setRange} options={RANGES} />
       {shown === "money" ? <MoneyTrends S={S} days={days} /> : shown === "layers" ? <LayersTrends S={S} days={days} /> : <BirdsTrends key={shown} S={S} unit={shown} days={days} />}
     </>

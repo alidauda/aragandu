@@ -1,6 +1,6 @@
 import { WithData } from "@/components/with-data";
-import { Home, HomeHero } from "@/screens/home";
+import { Home } from "@/screens/home";
 
 export default function HomeRoute() {
-  return <WithData hero={(S) => <HomeHero S={S} />}>{(S) => <Home S={S} />}</WithData>;
+  return <WithData bare>{(S) => <Home S={S} />}</WithData>;
 }

@@ -19,13 +19,13 @@ export function Field({ label, value, onChange, kind = "whole", hint, placeholde
   const number = kind === "whole" || kind === "decimal";
   return (
     <View style={{ gap: space.xs }}>
-      <Text style={{ fontSize: font.small, fontWeight: "600", color: color.body }}>{label}</Text>
+      <Text style={{ fontSize: 12, color: color.muted }}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         value={value}
         onChangeText={onChange}
         placeholder={placeholder ?? (number ? "0" : undefined)}
-        placeholderTextColor="#a9b4b3"
+        placeholderTextColor={color.faint}
         keyboardType={kind === "whole" ? "number-pad" : kind === "decimal" ? "decimal-pad" : kind === "email" ? "email-address" : "default"}
         inputMode={kind === "whole" ? "numeric" : kind === "decimal" ? "decimal" : kind === "email" ? "email" : "text"}
         secureTextEntry={kind === "password"}
@@ -33,15 +33,13 @@ export function Field({ label, value, onChange, kind = "whole", hint, placeholde
         autoCorrect={false}
         selectTextOnFocus={number}
         style={{
-          minHeight: 50,
-          borderWidth: 1,
-          borderColor: color.line,
+          minHeight: 52,
           borderRadius: radius.sm,
           borderCurve: "continuous",
-          backgroundColor: "#ffffff",
+          backgroundColor: color.sunken,
           paddingHorizontal: space.md,
           fontSize: font.input,
-          fontFamily: family["500"],
+          fontFamily: family[number ? "600" : "400"],
           color: color.ink,
           fontVariant: number ? ["tabular-nums"] : undefined,
         }}

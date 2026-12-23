@@ -23,18 +23,16 @@ export default function TabsLayout() {
       screenOptions={{
         tabBarActiveTintColor: color.brand,
         tabBarInactiveTintColor: color.muted,
-        tabBarLabelStyle: { fontFamily: family["600"], fontSize: 12 },
-        tabBarStyle: { backgroundColor: color.card, borderTopColor: color.line, height: 72 + bottom, paddingTop: 6, paddingBottom: 10 + bottom },
-        headerStyle: { backgroundColor: color.brand },
-        headerTintColor: "#ffffff",
-        headerTitleStyle: { fontFamily: family["700"], fontSize: 20 },
-        headerShadowVisible: false,
+        tabBarLabelStyle: { fontFamily: family["600"], fontSize: 11 },
+        tabBarStyle: { backgroundColor: color.card, borderTopColor: color.line, height: 68 + bottom, paddingTop: 8, paddingBottom: 8 + bottom },
+        // Each tab shows its own big title in the page.
+        headerShown: false,
         sceneStyle: { backgroundColor: color.bg },
       }}>
-      <Tabs.Screen name="index" options={{ title: "Home", headerShown: false, tabBarIcon: icon("home") }} />
+      <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: icon("home") }} />
       <Tabs.Screen name="record" options={{ title: "Record", tabBarIcon: icon("record"), href: records ? undefined : null }} />
       <Tabs.Screen name="trends" options={{ title: "Trends", tabBarIcon: icon("trends") }} />
-      <Tabs.Screen name="me" options={{ title: "Me", tabBarIcon: icon("me"), tabBarBadge: waiting || undefined, tabBarBadgeStyle: { backgroundColor: color.chart2, color: "#ffffff", fontFamily: family["700"] } }} />
+      <Tabs.Screen name="me" options={{ title: "Me", tabBarIcon: icon("me"), tabBarBadge: waiting || undefined, tabBarBadgeStyle: { backgroundColor: color.warn, color: "#ffffff", fontFamily: family["600"], fontSize: 11 } }} />
     </Tabs>
   );
 }

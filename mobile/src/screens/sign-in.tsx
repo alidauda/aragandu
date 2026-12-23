@@ -8,7 +8,7 @@ import { Field } from "@/components/field";
 import { Notice } from "@/components/notice";
 import { Text } from "@/components/text";
 import { signIn, useFarm } from "@/farm/store";
-import { color, font, lift, radius, space } from "@/theme";
+import { color, font, panel, space } from "@/theme";
 
 /** The same email and password as the website. */
 export function SignIn() {
@@ -32,29 +32,33 @@ export function SignIn() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: color.bg }} behavior="padding">
-      {/* No bounce: pulling the page mustn't show the page colour above the green top. */}
-      <ScrollView keyboardShouldPersistTaps="handled" bounces={false} overScrollMode="never" contentContainerStyle={{ flexGrow: 1 }}>
-        <View style={{ backgroundColor: color.brand, paddingTop: insets.top + 56, paddingBottom: 44, paddingHorizontal: space.xl, alignItems: "center", gap: space.md }}>
-          <Image source={require("@/assets/images/icon.png")} style={{ width: 84, height: 84, borderRadius: 22 }} contentFit="cover" accessibilityLabel="Argandu Farms" />
-          <Text style={{ fontSize: 30, fontWeight: "700", color: "#ffffff" }}>Argandu Farms</Text>
-          <Text style={{ fontSize: font.body, color: "rgba(255,255,255,0.75)", textAlign: "center" }}>The farm's records, in your pocket</Text>
-        </View>
-        <View style={{ flex: 1, backgroundColor: color.brand }}>
-        <View style={{ flex: 1, backgroundColor: color.bg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, borderCurve: "continuous", padding: space.xl, paddingBottom: insets.bottom + space.xl, gap: space.lg }}>
-          <View style={{ gap: space.xs }}>
-            <Text style={{ fontSize: font.title, fontWeight: "700" }}>Sign in</Text>
-            <Text style={{ color: color.body, lineHeight: 22 }}>Use the email and password you use on the farm's website.</Text>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: "center", paddingTop: insets.top + 48, paddingBottom: insets.bottom + space.xl }}>
+        <View style={{ width: "100%", maxWidth: 480, alignSelf: "center", paddingHorizontal: space.lg, gap: space.xl }}>
+          <View style={{ paddingHorizontal: space.sm, gap: space.md }}>
+            {/* The badge, pressed on like a sticker. */}
+            <View style={{ width: 68, height: 68, borderRadius: 18, borderWidth: 3, borderColor: "#ffffff", backgroundColor: "#ffffff", transform: [{ rotate: "-6deg" }], boxShadow: "0 2px 6px rgba(17,24,20,0.18)", overflow: "hidden" }}>
+              <Image source={require("@/assets/images/icon.png")} style={{ width: "100%", height: "100%", borderRadius: 15 }} contentFit="cover" accessibilityLabel="Argandu Farms" />
+            </View>
+            <Text accessibilityRole="header" style={{ fontSize: 30, lineHeight: 36, fontWeight: "600", letterSpacing: -0.6, color: color.ink, marginTop: space.sm }}>
+              Argandu Farms
+            </Text>
+            <Text style={{ fontSize: font.body + 1, lineHeight: 24, color: color.body }}>The farm's records, in your pocket. Works in the pen, at the pond and at the gate, even without signal.</Text>
           </View>
+
           {S.expired ? <Notice tone="warn">Your sign-in ran out. Sign in again to carry on.</Notice> : null}
           {waiting ? <Notice tone="plain">{`${waiting} ${waiting === 1 ? "entry is" : "entries are"} kept on this phone and will be sent once their owner signs in.`}</Notice> : null}
-          <View style={{ backgroundColor: color.card, borderRadius: radius.md, borderCurve: "continuous", padding: space.lg, gap: space.md, boxShadow: lift }}>
+
+          <View style={{ ...panel, padding: 20, gap: space.lg }}>
+            <View style={{ gap: 4 }}>
+              <Text style={{ fontSize: font.title, fontWeight: "600", color: color.ink }}>Sign in</Text>
+              <Text style={{ fontSize: font.small, lineHeight: 18, color: color.muted }}>Use the email and password you use on the farm's website.</Text>
+            </View>
             <Field label="Email" kind="email" value={email} onChange={setEmail} />
             <Field label="Password" kind="password" value={password} onChange={setPassword} />
+            {error ? <Notice tone="bad">{error}</Notice> : null}
+            <Button label="Sign in" onPress={() => void go()} busy={busy} />
+            <Text style={{ fontSize: font.small, color: color.muted, textAlign: "center", lineHeight: 19 }}>Forgot your password? Reset it on the website, or ask an admin.</Text>
           </View>
-          {error ? <Notice tone="bad">{error}</Notice> : null}
-          <Button label="Sign in" onPress={() => void go()} busy={busy} />
-          <Text style={{ fontSize: font.small, color: color.muted, textAlign: "center", lineHeight: 19 }}>Forgot your password? Reset it on the website, or ask an admin.</Text>
-        </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
