@@ -9,7 +9,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 
 /** Pages and endpoints both addresses serve as they are. */
-const SHARED = ["/api", "/invite", "/forgot-password", "/reset-password"];
+const SHARED = ["/api", "/invite", "/forgot-password", "/reset-password", "/privacy"];
 
 const under = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
