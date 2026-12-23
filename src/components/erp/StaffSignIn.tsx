@@ -39,25 +39,25 @@ export function StaffSignIn({ notice }: { notice?: string }) {
   };
 
   const field =
-    "mt-1.5 h-11 w-full rounded-[10px] border border-[#d7ddda] bg-white px-3.5 text-[14.5px] text-[#111814] outline-none transition-shadow focus:border-[#055a5b] focus:ring-[3px] focus:ring-[#e4f0ef]";
+    "mt-1.5 w-full rounded-lg border border-[#d6dfde] bg-white px-3 py-2.5 text-[14px] text-[#0d1d1d] outline-none focus:border-[#055a5b]";
 
   return (
     <AuthFrame>
       <form
         onSubmit={submit}
-        className="w-full max-w-[400px] rounded-[20px] border border-[#e8ecea] bg-white p-8"
+        className="w-full max-w-[400px] rounded-2xl border border-[#e4eaea] bg-white p-8 shadow-[0_24px_60px_-28px_rgba(5,70,71,0.35)]"
       >
         <Logo caption="Farm ERP" />
-        <h1 className="font-display mt-7 text-[26px] text-[#111814]">Sign in</h1>
-        <p className="mt-1 text-[14px] text-[#5e6b66]">Use the staff account the farm set up for you.</p>
+        <h1 className="font-display mt-7 text-[26px] font-bold text-[#0d1d1d]">Sign in</h1>
+        <p className="mt-1 text-[14px] text-[#5d6b6b]">Use the staff account the farm set up for you.</p>
 
         {notice ? (
-          <p className="mt-4 rounded-[10px] bg-[#e2f5ec] px-3 py-2 text-[13px] text-[#0e8a5f]">
+          <p className="mt-4 rounded-lg bg-[#e2f0ed] px-3 py-2 text-[13px] text-[#016559]">
             {notice}
           </p>
         ) : null}
 
-        <label className="mt-6 block text-[12.5px] font-medium text-[#5e6b66]">
+        <label className="mt-6 block text-[12.5px] font-semibold text-[#465657]">
           Email
           <input
             type="email"
@@ -68,7 +68,7 @@ export function StaffSignIn({ notice }: { notice?: string }) {
             className={field}
           />
         </label>
-        <label className="mt-4 block text-[12.5px] font-medium text-[#5e6b66]">
+        <label className="mt-4 block text-[12.5px] font-semibold text-[#465657]">
           Password
           <input
             type="password"
@@ -81,26 +81,22 @@ export function StaffSignIn({ notice }: { notice?: string }) {
         </label>
 
         <div className="mt-2 text-right">
-          <a href="/forgot-password" className="text-[12.5px] font-medium text-[#055a5b] hover:underline">
+          <a href="/forgot-password" className="text-[12.5px] font-semibold text-[#055a5b] hover:underline">
             Forgot password?
           </a>
         </div>
 
-        {error ? <p className="mt-3 text-[13px] text-[#c7264b]">{error}</p> : null}
+        {error ? <p className="mt-3 text-[13px] text-[#c7402f]">{error}</p> : null}
 
         <button
           type="submit"
           disabled={busy}
-          className="mt-6 h-11 w-full rounded-[10px] bg-[#055a5b] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#044a4b] disabled:opacity-50"
+          className="mt-6 w-full rounded-lg bg-[#055a5b] px-4 py-2.5 text-[13.5px] font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {busy ? "Signing in…" : "Sign in"}
         </button>
-        <p className="mt-5 border-t border-[#e8ecea] pt-4 text-center text-[13px] text-[#8d9893]">
-          Buying eggs? Use the{" "}
-          <a href="/portal" className="font-medium text-[#055a5b] hover:underline">
-            buyer portal
-          </a>
-          .
+        <p className="mt-4 text-center text-[12px] text-[#84908f]">
+          Buying eggs? Use the <a href="/portal" className="underline">buyer portal</a>.
         </p>
       </form>
     </AuthFrame>
