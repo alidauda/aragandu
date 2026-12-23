@@ -11,7 +11,7 @@ import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextFiel
 import { drawFrom, StoreDraw, useStoreItems } from "@/components/erp/StoreDraw";
 
 const blank = { animals: [] as number[], kind: "vaccine", product: "", dosage: "", notes: "", date: "", item: "", qty: "" };
-const TONE = { vaccine: ["#e3efee", "#044647"], treatment: ["#fcf2de", "#7a5410"], deworming: ["#ebf0ef", "#5d6b6b"] } as const;
+const TONE = { vaccine: ["#e4f0ef", "#044a4b"], treatment: ["#fcf2de", "#7a5410"], deworming: ["#e8ecea", "#5e6b66"] } as const;
 
 /** Vaccines, treatments and deworming, for one animal or many at once. */
 export default function RuminantHealth() {
@@ -110,7 +110,7 @@ export default function RuminantHealth() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={6} className="text-[#84908f]">
+                <Td colSpan={6} className="text-[#8d9893]">
                   Nothing recorded yet.
                 </Td>
               </TRow>
@@ -125,21 +125,21 @@ export default function RuminantHealth() {
                   </Td>
                   <Td>
                     <span className="font-semibold">{a?.tag ?? "—"}</span>
-                    <div className="text-[12px] text-[#84908f]">{a ? speciesOf(a.species).one : ""}</div>
+                    <div className="text-[12px] text-[#8d9893]">{a ? speciesOf(a.species).one : ""}</div>
                   </Td>
                   <Td>
                     <Badge label={h.kind} bg={TONE[h.kind][0]} fg={TONE[h.kind][1]} />
                   </Td>
                   <Td>
                     {h.product}
-                    {h.notes ? <div className="text-[12px] text-[#84908f]">{h.notes}</div> : null}
+                    {h.notes ? <div className="text-[12px] text-[#8d9893]">{h.notes}</div> : null}
                     {h.item ? (
-                      <div className="text-[12px] text-[#84908f]">
+                      <div className="text-[12px] text-[#8d9893]">
                         {h.qty} {S.invItems.find((i) => i.id === h.item)?.unit ?? ""} from the store
                       </div>
                     ) : null}
                   </Td>
-                  <Td className="text-[#465657]">{h.dosage || "—"}</Td>
+                  <Td className="text-[#5e6b66]">{h.dosage || "—"}</Td>
                   <Td right>
                     <DeleteButton kind="animalHealth" id={h.id} what={`the ${fmtD(h.date)} ${h.product} record for ${a?.tag ?? "this animal"}`} />
                   </Td>

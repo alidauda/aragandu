@@ -55,7 +55,7 @@ export default function BroilerAnalysis() {
             type="button"
             onClick={exportCsv}
             disabled={stats.length === 0}
-            className="rounded-[10px] border border-[#d6dfde] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b] disabled:opacity-50"
+            className="rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b] disabled:opacity-50"
           >
             Download CSV
           </button>
@@ -79,7 +79,7 @@ export default function BroilerAnalysis() {
           <tbody>
             {stats.length === 0 ? (
               <TRow>
-                <Td colSpan={10} className="text-[#84908f]">
+                <Td colSpan={10} className="text-[#8d9893]">
                   No batches yet.
                 </Td>
               </TRow>
@@ -90,10 +90,10 @@ export default function BroilerAnalysis() {
                   <span className="font-semibold">{b.batch}</span>
                   {b.status === "closed" ? (
                     <span className="ml-2">
-                      <Badge label="closed" bg="#ebf0ef" fg="#5d6b6b" />
+                      <Badge label="closed" bg="#e8ecea" fg="#5e6b66" />
                     </span>
                   ) : null}
-                  <div className="text-[12px] text-[#84908f]">
+                  <div className="text-[12px] text-[#8d9893]">
                     {b.breed}
                     {b.house ? ` · ${b.house}` : ""}
                   </div>
@@ -101,25 +101,25 @@ export default function BroilerAnalysis() {
                 <Td right>{b.ageDays === null ? "—" : fmtAge(b.ageDays)}</Td>
                 <Td right>
                   {fmtK(b.placed)}
-                  <div className="text-[11.5px] text-[#84908f]">{fmtK(b.alive)} alive</div>
+                  <div className="text-[11.5px] text-[#8d9893]">{fmtK(b.alive)} alive</div>
                 </Td>
                 <Td right>
                   {pct(b.liveability)}
-                  <div className="text-[11.5px] text-[#84908f]">
+                  <div className="text-[11.5px] text-[#8d9893]">
                     {fmtK(b.died)} died · {fmtK(b.culled)} culled
                   </div>
                 </Td>
                 <Td right>
                   {fmtBags(b.feedKg, S.feedBagKg)}
-                  <div className="text-[11.5px] text-[#84908f]">{b.placed ? fmtKg(b.feedKg / b.placed, 2) : "—"} a bird</div>
+                  <div className="text-[11.5px] text-[#8d9893]">{b.placed ? fmtKg(b.feedKg / b.placed, 2) : "—"} a bird</div>
                 </Td>
                 <Td right>
                   {fmtKg(b.weightKg, 3)}
-                  <div className="text-[11.5px] text-[#84908f]">{b.dailyGain === null ? "" : `${Math.round(b.dailyGain)} g a day`}</div>
+                  <div className="text-[11.5px] text-[#8d9893]">{b.dailyGain === null ? "" : `${Math.round(b.dailyGain)} g a day`}</div>
                 </Td>
                 <Td right>
                   {fmtK(b.soldBirds)}
-                  <div className="text-[11.5px] text-[#84908f]">{fmtKg(b.soldKg, 0)}</div>
+                  <div className="text-[11.5px] text-[#8d9893]">{fmtKg(b.soldKg, 0)}</div>
                 </Td>
                 <Td right className="font-semibold">
                   {b.fcr === null ? "—" : b.fcr.toFixed(2)}
@@ -129,7 +129,7 @@ export default function BroilerAnalysis() {
                 </Td>
                 <Td right>
                   {fmtN(b.costs)}
-                  {b.yieldPct !== null ? <div className="text-[11.5px] text-[#84908f]">{b.yieldPct.toFixed(1)}% yield</div> : null}
+                  {b.yieldPct !== null ? <div className="text-[11.5px] text-[#8d9893]">{b.yieldPct.toFixed(1)}% yield</div> : null}
                 </Td>
               </TRow>
             ))}

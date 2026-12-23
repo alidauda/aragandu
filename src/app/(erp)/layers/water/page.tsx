@@ -27,9 +27,9 @@ import { DayInput } from "@/components/erp/Drawer";
 import { EditWater } from "@/components/erp/EditEntry";
 
 const fieldLabel =
-  "mb-1.5 text-[13px] font-semibold text-[#465657]";
+  "mb-1.5 text-[13px] font-semibold text-[#5e6b66]";
 const fieldInput =
-  "rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
+  "rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
 
 export default function LayersWater() {
   const S = useErp();
@@ -115,11 +115,11 @@ export default function LayersWater() {
           <button
             onClick={record}
             disabled={S.saving}
-            className="rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044647] disabled:opacity-50"
+            className="rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044a4b] disabled:opacity-50"
           >
             Log water
           </button>
-          <div className="ml-auto text-[12.5px] text-[#84908f]">{msg}</div>
+          <div className="ml-auto text-[12.5px] text-[#8d9893]">{msg}</div>
         </Card>
       </Entry>
 
@@ -140,7 +140,7 @@ export default function LayersWater() {
                   <Recorded at={w.createdAt} date={w.date} />
                 </Td>
                 <Td className="font-semibold">{w.house}</Td>
-                <Td className="text-[#465657]">{w.batch ?? "—"}</Td>
+                <Td className="text-[#5e6b66]">{w.batch ?? "—"}</Td>
                 <Td right>{fmtK(w.litres)}</Td>
                 <Td right className="whitespace-nowrap">
                   <EditWater w={w} />

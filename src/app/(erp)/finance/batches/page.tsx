@@ -93,7 +93,7 @@ export default function FinanceBatches() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={10} className="text-[#84908f]">
+                <Td colSpan={10} className="text-[#8d9893]">
                   No batches yet.
                 </Td>
               </TRow>
@@ -104,10 +104,10 @@ export default function FinanceBatches() {
                   <span className="font-semibold">{b.batch}</span>
                   {b.status === "closed" ? (
                     <span className="ml-2">
-                      <Badge label="closed" bg="#ebf0ef" fg="#5d6b6b" />
+                      <Badge label="closed" bg="#e8ecea" fg="#5e6b66" />
                     </span>
                   ) : null}
-                  <div className="text-[12px] text-[#84908f]">{b.breed}</div>
+                  <div className="text-[12px] text-[#8d9893]">{b.breed}</div>
                 </Td>
                 <Td right>{b.purchaseCost ? fmtN(b.purchaseCost) : "—"}</Td>
                 <Td right>{fmtN(b.feedCost)}</Td>
@@ -117,12 +117,12 @@ export default function FinanceBatches() {
                 <Td right>{fmtN(b.birdSales)}</Td>
                 <Td right>
                   {fmtN(b.expectedSale)}
-                  <div className="text-[11.5px] text-[#84908f]">
+                  <div className="text-[11.5px] text-[#8d9893]">
                     {fmtK(b.birdsLeft)} × {fmtN(b.birdPrice)}
                   </div>
                 </Td>
                 <Td right className="font-semibold">
-                  <span style={{ color: b.net < 0 ? "#c7402f" : "#016559" }}>
+                  <span style={{ color: b.net < 0 ? "#c7264b" : "#016559" }}>
                     {b.net < 0 ? `(${fmtN(-b.net)})` : fmtN(b.net)}
                   </span>
                   {b.complete ? null : <div className="text-[11.5px] font-normal text-[#9a6a12]">costs missing</div>}
@@ -170,7 +170,7 @@ export default function FinanceBatches() {
             <tbody>
               {birdRows.length === 0 ? (
                 <TRow>
-                  <Td colSpan={9} className="text-[#84908f]">
+                  <Td colSpan={9} className="text-[#8d9893]">
                     No broiler or brooding batches yet.
                   </Td>
                 </TRow>
@@ -181,10 +181,10 @@ export default function FinanceBatches() {
                     <span className="font-semibold">{b.batch}</span>
                     {b.status === "closed" ? (
                       <span className="ml-2">
-                        <Badge label="closed" bg="#ebf0ef" fg="#5d6b6b" />
+                        <Badge label="closed" bg="#e8ecea" fg="#5e6b66" />
                       </span>
                     ) : null}
-                    <div className="text-[12px] text-[#84908f]">
+                    <div className="text-[12px] text-[#8d9893]">
                       {b.unit === "brooding" ? "Brooding" : "Broilers"} · {b.breed}
                       {b.sentOn ? ` · ${fmtK(b.sentOn)} sent on` : ""}
                     </div>
@@ -196,12 +196,12 @@ export default function FinanceBatches() {
                   <Td right>{b.processedShare ? fmtN(b.processedShare) : "—"}</Td>
                   <Td right>
                     {fmtN(b.expectedSale)}
-                    <div className="text-[11.5px] text-[#84908f]">
+                    <div className="text-[11.5px] text-[#8d9893]">
                       {fmtK(b.birdsLeft)} × {fmtN(b.birdPrice)}
                     </div>
                   </Td>
                   <Td right className="font-semibold">
-                    <span style={{ color: b.net < 0 ? "#c7402f" : "#016559" }}>{b.net < 0 ? `(${fmtN(-b.net)})` : fmtN(b.net)}</span>
+                    <span style={{ color: b.net < 0 ? "#c7264b" : "#016559" }}>{b.net < 0 ? `(${fmtN(-b.net)})` : fmtN(b.net)}</span>
                     {b.complete ? null : <div className="text-[11.5px] font-normal text-[#9a6a12]">costs missing</div>}
                   </Td>
                   <Td right>
@@ -259,7 +259,7 @@ export default function FinanceBatches() {
             <tbody>
               {fishRows.length === 0 ? (
                 <TRow>
-                  <Td colSpan={6} className="text-[#84908f]">
+                  <Td colSpan={6} className="text-[#8d9893]">
                     No fish stocked yet.
                   </Td>
                 </TRow>
@@ -270,16 +270,16 @@ export default function FinanceBatches() {
                     <span className="font-semibold">{b.batch}</span>
                     {b.status === "closed" ? (
                       <span className="ml-2">
-                        <Badge label="closed" bg="#ebf0ef" fg="#5d6b6b" />
+                        <Badge label="closed" bg="#e8ecea" fg="#5e6b66" />
                       </span>
                     ) : null}
-                    <div className="text-[12px] text-[#84908f]">{fishSpeciesOf(b.species).label}</div>
+                    <div className="text-[12px] text-[#8d9893]">{fishSpeciesOf(b.species).label}</div>
                   </Td>
                   <Td right>{b.purchaseCost ? fmtN(b.purchaseCost) : "—"}</Td>
                   <Td right>{fmtN(b.feedCost)}</Td>
                   <Td right>{fmtN(b.sales)}</Td>
                   <Td right className="font-semibold">
-                    <span style={{ color: b.net < 0 ? "#c7402f" : "#016559" }}>{b.net < 0 ? `(${fmtN(-b.net)})` : fmtN(b.net)}</span>
+                    <span style={{ color: b.net < 0 ? "#c7264b" : "#016559" }}>{b.net < 0 ? `(${fmtN(-b.net)})` : fmtN(b.net)}</span>
                     {b.complete ? null : <div className="text-[11.5px] font-normal text-[#9a6a12]">cost missing</div>}
                   </Td>
                   <Td right>

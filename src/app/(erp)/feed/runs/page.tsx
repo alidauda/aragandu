@@ -172,7 +172,7 @@ export default function FeedRuns() {
         </FieldRow>
 
         <div>
-          <div className="mb-1.5 text-[13px] font-semibold text-[#465657]">
+          <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">
             Ingredients charged
           </div>
           <div className="flex flex-col gap-2">
@@ -185,7 +185,7 @@ export default function FeedRuns() {
                     // Switching ingredient brings that ingredient's price.
                     setLine(i, { ing, price: String(latestPrice(+ing) || "") });
                   }}
-                  className="w-full min-w-0 rounded-lg border border-[#d6dfde] bg-white px-2 py-2 text-[13px] outline-none"
+                  className="w-full min-w-0 rounded-lg border border-[#d7ddda] bg-white px-2 py-2 text-[13px] outline-none"
                 >
                   {S.ingredients.map((ing) => (
                     <option key={ing.id} value={String(ing.id)}>
@@ -198,14 +198,14 @@ export default function FeedRuns() {
                   value={l.kg}
                   onChange={(e) => setLine(i, { kg: e.target.value })}
                   placeholder="kg"
-                  className="font-data w-full min-w-0 rounded-lg border border-[#d6dfde] bg-white px-2 py-2 text-[13px] outline-none"
+                  className="font-data w-full min-w-0 rounded-lg border border-[#d7ddda] bg-white px-2 py-2 text-[13px] outline-none"
                 />
                 <input
                   type="number"
                   value={l.price}
                   onChange={(e) => setLine(i, { price: e.target.value })}
                   placeholder="₦/kg"
-                  className="font-data w-full min-w-0 rounded-lg border border-[#d6dfde] bg-white px-2 py-2 text-[13px] outline-none"
+                  className="font-data w-full min-w-0 rounded-lg border border-[#d7ddda] bg-white px-2 py-2 text-[13px] outline-none"
                 />
               </div>
             ))}
@@ -219,7 +219,7 @@ export default function FeedRuns() {
           >
             + Add ingredient line
           </button>
-          <div className="font-data mt-2 text-[11px] text-[#84908f]">
+          <div className="font-data mt-2 text-[11px] text-[#8d9893]">
             {fmtK(chargedPreview)} kg into the mixer · ₦/kg pre-fills from the
             latest delivery
           </div>
@@ -254,7 +254,7 @@ export default function FeedRuns() {
                   <Recorded at={r.createdAt} date={r.date} />
                 </Td>
                 <Td>{r.pname}</Td>
-                <Td className="text-[#465657]">{r.operator}</Td>
+                <Td className="text-[#5e6b66]">{r.operator}</Td>
                 <Td right>{fmtK(r.charged)}</Td>
                 <Td right>{fmtK(r.output)}</Td>
                 <Td

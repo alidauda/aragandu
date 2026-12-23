@@ -101,7 +101,7 @@ export default function BroilerHealth() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={7} className="text-[#84908f]">
+                <Td colSpan={7} className="text-[#8d9893]">
                   Nothing recorded yet.
                 </Td>
               </TRow>
@@ -118,18 +118,18 @@ export default function BroilerHealth() {
                   <Td className="font-semibold">{h.batch}</Td>
                   <Td right>{age === null ? "—" : fmtAge(age)}</Td>
                   <Td>
-                    <Badge label={h.kind} bg={h.kind === "vaccine" ? "#e3efee" : "#fcf2de"} fg={h.kind === "vaccine" ? "#044647" : "#7a5410"} />
+                    <Badge label={h.kind} bg={h.kind === "vaccine" ? "#e4f0ef" : "#fcf2de"} fg={h.kind === "vaccine" ? "#044a4b" : "#7a5410"} />
                   </Td>
                   <Td>
                     {h.product}
-                    {h.notes ? <div className="text-[12px] text-[#84908f]">{h.notes}</div> : null}
+                    {h.notes ? <div className="text-[12px] text-[#8d9893]">{h.notes}</div> : null}
                     {h.item ? (
-                      <div className="text-[12px] text-[#84908f]">
+                      <div className="text-[12px] text-[#8d9893]">
                         {h.qty} {S.invItems.find((i) => i.id === h.item)?.unit ?? ""} from the store
                       </div>
                     ) : null}
                   </Td>
-                  <Td className="text-[#465657]">{h.dosage || "—"}</Td>
+                  <Td className="text-[#5e6b66]">{h.dosage || "—"}</Td>
                   <Td right>
                     <DeleteButton kind="broilerHealth" id={h.id} what={`the ${fmtD(h.date)} ${h.product} record`} />
                   </Td>

@@ -77,7 +77,7 @@ export default function FishSamplingPage() {
               <TextField label="Their weight (kg)" type="number" value={form.kg} onChange={(v) => setForm({ ...form, kg: v })} placeholder="7.5" />
             </FieldRow>
             {Number(form.fish) > 0 && Number(form.kg) > 0 ? (
-              <div className="-mt-1 text-[13px] text-[#465657]">
+              <div className="-mt-1 text-[13px] text-[#5e6b66]">
                 Average <span className="font-semibold">{fmtG((1000 * Number(form.kg)) / Number(form.fish))}</span> a fish
               </div>
             ) : null}
@@ -102,7 +102,7 @@ export default function FishSamplingPage() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={8} className="text-[#84908f]">
+                <Td colSpan={8} className="text-[#8d9893]">
                   Nothing sampled yet.
                 </Td>
               </TRow>

@@ -31,7 +31,7 @@ function CapacityLines({ c }: { c: ReturnType<typeof capacityPositions>[number] 
                 <TRow key={l.ing.id}>
                   <Td
                     className={
-                      l.ing.name === c.bottleneck ? "font-bold text-[#c7402f]" : ""
+                      l.ing.name === c.bottleneck ? "font-bold text-[#c7264b]" : ""
                     }
                   >
                     {l.ing.name}
@@ -64,16 +64,16 @@ export default function FeedCapacity() {
           <Card key={c.product.id} className="overflow-hidden">
             <div className="px-4 pt-3.5">
               <CardTitle>{c.product.name}</CardTitle>
-              <div className="mt-0.5 text-xs text-[#84908f]">
+              <div className="mt-0.5 text-xs text-[#8d9893]">
                 Recipe learned from {c.sourceRun}
               </div>
               <div className="mt-2.5 font-figure text-2xl text-[#055a5b]">
                 {fmtK(c.maxMixKg)} kg{" "}
-                <span className="text-[13px] font-semibold text-[#738080]">
+                <span className="text-[13px] font-semibold text-[#8d9893]">
                   ≈ {fmtK(c.bags)} bags mixable now
                 </span>
               </div>
-              <div className="mt-0.5 text-[12.5px] text-[#c7402f]">
+              <div className="mt-0.5 text-[12.5px] text-[#c7264b]">
                 Bottleneck: {c.bottleneck}
               </div>
             </div>

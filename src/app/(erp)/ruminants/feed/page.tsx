@@ -110,7 +110,7 @@ export default function RuminantFeed() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-3">
-        <Kpi label="Feed stock" value={bags(stock)} color={stock < 0 ? "#c7402f" : "#055a5b"} />
+        <Kpi label="Feed stock" value={bags(stock)} color={stock < 0 ? "#c7264b" : "#055a5b"} />
         <Kpi label="Given today" value={bags(S.ruminantFeed.filter((f) => f.date === S.today).reduce((a, f) => a + f.kg, 0))} color="#9a6a12" />
         <Kpi label="From mill" value={bags(millFeed(S.feedSales, S.products, "ruminants").reduce((a, x) => a + x.kg, 0))} color="#3a8bd6" />
       </div>
@@ -133,7 +133,7 @@ export default function RuminantFeed() {
               <tbody>
                 {S.ruminantFeed.length === 0 ? (
                   <TRow>
-                    <Td colSpan={5} className="text-[#84908f]">
+                    <Td colSpan={5} className="text-[#8d9893]">
                       Nothing given yet.
                     </Td>
                   </TRow>
@@ -148,7 +148,7 @@ export default function RuminantFeed() {
                     <Td>{feedTypeName(S.products, f.product)}</Td>
                     <Td right>
                       {bags(f.kg)}
-                      <div className="text-[11.5px] text-[#84908f]">{fmtK(f.kg)} kg</div>
+                      <div className="text-[11.5px] text-[#8d9893]">{fmtK(f.kg)} kg</div>
                     </Td>
                     <Td right className="whitespace-nowrap">
                       <EditRuminantFeed f={f} />

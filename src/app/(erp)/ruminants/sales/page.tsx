@@ -89,7 +89,7 @@ export default function RuminantSales() {
             {form.cust === "" && S.walkIns ? <TextField label="Walk-in buyer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} /> : null}
             <TextField label="Price a head ₦" type="number" value={form.price} onChange={(v) => setForm({ ...form, price: v })} placeholder="85000" />
             {form.animals.length && Number(form.price) > 0 ? (
-              <div className="-mt-1 text-[13px] text-[#465657]">
+              <div className="-mt-1 text-[13px] text-[#5e6b66]">
                 {form.animals.length} × {fmtN(Number(form.price))} = <span className="font-semibold">{fmtN(form.animals.length * Number(form.price))}</span>
               </div>
             ) : null}
@@ -135,7 +135,7 @@ export default function RuminantSales() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={7} className="text-[#84908f]">
+                <Td colSpan={7} className="text-[#8d9893]">
                   No animals sold yet.
                 </Td>
               </TRow>
@@ -152,7 +152,7 @@ export default function RuminantSales() {
                   <Td className="font-semibold">{v.name}</Td>
                   <Td>
                     {v.qty} {v.product.toLowerCase()}
-                    <div className="max-w-[260px] truncate text-[12px] text-[#84908f]">{tags.join(", ")}</div>
+                    <div className="max-w-[260px] truncate text-[12px] text-[#8d9893]">{tags.join(", ")}</div>
                   </Td>
                   <Td right>{fmtN(v.price)}</Td>
                   <Td right className="font-semibold">

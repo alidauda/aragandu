@@ -147,7 +147,7 @@ export default function BroilerBatches() {
               value={form.chickWeight}
               onChange={(v) => setForm({ ...form, chickWeight: v })}
             />
-            <div className="-mt-2 text-[12px] text-[#84908f]">Used to work out the weight the batch has gained, for FCR. Day-old chicks weigh about 40 g.</div>
+            <div className="-mt-2 text-[12px] text-[#8d9893]">Used to work out the weight the batch has gained, for FCR. Day-old chicks weigh about 40 g.</div>
           </>
         ) : null}
         <FormError message={error} />
@@ -185,7 +185,7 @@ export default function BroilerBatches() {
           <tbody>
             {batches.length === 0 ? (
               <TRow>
-                <Td colSpan={8} className="text-[#84908f]">
+                <Td colSpan={8} className="text-[#8d9893]">
                   No batches yet.
                 </Td>
               </TRow>
@@ -197,7 +197,7 @@ export default function BroilerBatches() {
                 <TRow key={b.batch}>
                   <Td>
                     <span className="font-semibold">{b.batch}</span>
-                    <div className="text-[12px] text-[#84908f]">{b.breed}</div>
+                    <div className="text-[12px] text-[#8d9893]">{b.breed}</div>
                   </Td>
                   <Td>{b.house ?? "—"}</Td>
                   <Td>{fmtD(b.received)}</Td>
@@ -206,9 +206,9 @@ export default function BroilerBatches() {
                   <Td right>{fmtK(n)}</Td>
                   <Td>
                     {b.st === "active" ? (
-                      <Badge label="growing" bg="#e3efee" fg="#044647" />
+                      <Badge label="growing" bg="#e4f0ef" fg="#044a4b" />
                     ) : (
-                      <Badge label={`closed ${b.closedAt ? fmtD(b.closedAt) : ""}`} bg="#ebf0ef" fg="#5d6b6b" />
+                      <Badge label={`closed ${b.closedAt ? fmtD(b.closedAt) : ""}`} bg="#e8ecea" fg="#5e6b66" />
                     )}
                   </Td>
                   <Td right className="whitespace-nowrap">
@@ -243,7 +243,7 @@ export default function BroilerBatches() {
                           )
                             void S.deleteBroilerBatch({ batch: b.batch });
                         }}
-                        className={`${small} text-[#c7402f] opacity-70 hover:opacity-100`}
+                        className={`${small} text-[#c7264b] opacity-70 hover:opacity-100`}
                       >
                         Delete
                       </button>
@@ -280,7 +280,7 @@ export default function BroilerBatches() {
             <tbody>
               {S.broilerHouses.length === 0 ? (
                 <TRow>
-                  <Td colSpan={4} className="text-[#84908f]">
+                  <Td colSpan={4} className="text-[#8d9893]">
                     No broiler houses yet — add one before placing a batch.
                   </Td>
                 </TRow>
@@ -309,7 +309,7 @@ export default function BroilerBatches() {
                             if (await confirmDialog({ title: `Delete ${h.code}?`, confirmLabel: "Delete", danger: true }))
                               void S.deleteBroilerHouse({ code: h.code });
                           }}
-                          className={`${small} text-[#c7402f] opacity-70 hover:opacity-100`}
+                          className={`${small} text-[#c7264b] opacity-70 hover:opacity-100`}
                         >
                           Delete
                         </button>

@@ -23,7 +23,7 @@ import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextFiel
 import { EditBirdOut } from "@/components/erp/EditEntry";
 
 const REASON = {
-  died: { label: "died", bg: "#fbeae7", fg: "#c7402f" },
+  died: { label: "died", bg: "#fde8ec", fg: "#c7264b" },
   culled: { label: "culled", bg: "#fcf2de", fg: "#9a6a12" },
   sold: { label: "sold", bg: "#e2f0ed", fg: "#016559" },
 } as const;
@@ -130,7 +130,7 @@ export default function LayersMortality() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Kpi label="Died · this month" value={fmtK(sum(thisMonth, "died"))} color="#c7402f" />
+        <Kpi label="Died · this month" value={fmtK(sum(thisMonth, "died"))} color="#c7264b" />
         <Kpi label="Culled · this month" value={fmtK(sum(thisMonth, "culled"))} color="#9a6a12" />
         <Kpi
           label="Mortality · this month"
@@ -154,7 +154,7 @@ export default function LayersMortality() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={7} className="text-[#84908f]">
+                <Td colSpan={7} className="text-[#8d9893]">
                   No birds out recorded yet.
                 </Td>
               </TRow>
@@ -173,7 +173,7 @@ export default function LayersMortality() {
                 <Td right className="font-semibold">
                   {fmtK(o.birds)}
                 </Td>
-                <Td className="text-[#465657]">{o.by}</Td>
+                <Td className="text-[#5e6b66]">{o.by}</Td>
                 <Td right className="whitespace-nowrap">
                   <EditBirdOut o={o} />
                   {o.reason !== "sold" ? (

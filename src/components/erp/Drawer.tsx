@@ -57,11 +57,11 @@ export function Drawer({
       <button
         aria-label="Close"
         onClick={close}
-        className="absolute inset-0 cursor-default bg-[#0d1d1d]/25 backdrop-blur-[1px]"
+        className="absolute inset-0 cursor-default bg-[#111814]/25 backdrop-blur-[1px]"
       />
       <div className="relative m-2 flex h-[calc(100%-16px)] w-[440px] max-w-[94vw] flex-col overflow-y-auto overflow-x-hidden rounded-2xl bg-white px-6 py-6 shadow-[0_24px_60px_-20px_rgba(5,70,71,0.35)]">
-        <div className="font-display text-[20px] font-bold text-[#0d1d1d]">{title}</div>
-        {sub ? <div className="mt-1 text-[13.5px] text-[#5d6b6b]">{sub}</div> : null}
+        <div className="font-display text-[20px] font-bold text-[#111814]">{title}</div>
+        {sub ? <div className="mt-1 text-[13.5px] text-[#5e6b66]">{sub}</div> : null}
         <form
           className="mt-5 flex flex-1 flex-col gap-4"
           onSubmit={(e) => {
@@ -78,14 +78,14 @@ export function Drawer({
               type="button"
               onClick={close}
               disabled={saving}
-              className="flex-1 rounded-[10px] border border-[#d6dfde] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#465657] hover:bg-[#f2f6f5]"
+              className="flex-1 rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#5e6b66] hover:bg-[#f3f5f4]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 rounded-[10px] bg-[#055a5b] px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044647] disabled:opacity-50"
+              className="flex-1 rounded-[10px] bg-[#055a5b] px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044a4b] disabled:opacity-50"
             >
               {saving ? "Saving…" : submitLabel}
             </button>
@@ -97,9 +97,9 @@ export function Drawer({
   );
 }
 
-const labelCls = "mb-1.5 text-[13px] font-semibold text-[#465657]";
+const labelCls = "mb-1.5 text-[13px] font-semibold text-[#5e6b66]";
 const inputCls =
-  "w-full min-w-0 rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2.5 text-[14px] text-[#0d1d1d] outline-none transition-colors focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
+  "w-full min-w-0 rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 text-[14px] text-[#111814] outline-none transition-colors focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
 
 export function TextField({
   label,
@@ -239,7 +239,7 @@ export function NewButton({
   return (
     <button
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#055a5b] px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044647]"
+      className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#055a5b] px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044a4b]"
     >
       {children}
     </button>
@@ -262,7 +262,7 @@ export function SecondButton({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-[10px] border border-[#d6dfde] bg-white font-semibold text-[#055a5b] ${
+      className={`rounded-[10px] border border-[#d7ddda] bg-white font-semibold text-[#055a5b] ${
         small ? "px-3 py-1.5 text-[13px]" : "px-4 py-2.5 text-[14px]"
       }`}
     >
@@ -274,6 +274,6 @@ export function SecondButton({
 /** A form's own validation message, shown inside the drawer. */
 export function FormError({ message }: { message: string }) {
   return message ? (
-    <div className="rounded-[10px] bg-[#fbeae7] px-3 py-2 text-[13px] text-[#a8372a]">{message}</div>
+    <div className="rounded-[10px] bg-[#fde8ec] px-3 py-2 text-[13px] text-[#a8372a]">{message}</div>
   ) : null;
 }

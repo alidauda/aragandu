@@ -34,7 +34,7 @@ export default function FinanceMill() {
           label="Margin"
           value={money(m.totals.margin)}
           sub={`on ${fmtN(m.totals.value)} of bags`}
-          color={m.totals.margin < 0 ? "#c7402f" : "#016559"}
+          color={m.totals.margin < 0 ? "#c7264b" : "#016559"}
         />
       </div>
 
@@ -53,7 +53,7 @@ export default function FinanceMill() {
           <tbody>
             {m.products.length === 0 ? (
               <TRow>
-                <Td colSpan={8} className="text-[#84908f]">
+                <Td colSpan={8} className="text-[#8d9893]">
                   No production runs or feed sales in this month.
                 </Td>
               </TRow>
@@ -62,7 +62,7 @@ export default function FinanceMill() {
               <TRow key={p.id}>
                 <Td>
                   <span className="font-semibold">{p.name}</span>
-                  <div className="text-[12px] text-[#84908f]">{p.bagKg} kg bag</div>
+                  <div className="text-[12px] text-[#8d9893]">{p.bagKg} kg bag</div>
                 </Td>
                 <Td right>{fmtK(p.bags)}</Td>
                 <Td right>{fmtN(p.ingredients)}</Td>
@@ -71,7 +71,7 @@ export default function FinanceMill() {
                 <Td right>{fmtN(p.sellPrice)}</Td>
                 <Td right>{fmtN(p.value)}</Td>
                 <Td right className="font-semibold">
-                  <span style={{ color: p.margin < 0 ? "#c7402f" : "#016559" }}>{money(p.margin)}</span>
+                  <span style={{ color: p.margin < 0 ? "#c7264b" : "#016559" }}>{money(p.margin)}</span>
                 </Td>
               </TRow>
             ))}
@@ -92,7 +92,7 @@ export default function FinanceMill() {
             <tbody>
               {m.lines.length === 0 ? (
                 <TRow>
-                  <Td colSpan={2} className="text-[#84908f]">
+                  <Td colSpan={2} className="text-[#8d9893]">
                     None entered for this month.
                   </Td>
                 </TRow>

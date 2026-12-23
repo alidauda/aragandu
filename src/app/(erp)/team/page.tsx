@@ -119,25 +119,25 @@ function RolesEditor({ value, onChange: save }: { value: Roles; onChange: (r: Ro
     ...DIVISION_SCOPES.filter((d) => value.divisions[d] === "admin").map((d) => SCOPE_LABEL[d].replace(" (chicken)", "")),
   ];
 
-  const tile = (on: boolean) => `rounded-xl border px-3 py-2.5 ${on ? "border-[#055a5b] bg-[#f3f8f7]" : "border-[#e4eaea]"}`;
+  const tile = (on: boolean) => `rounded-xl border px-3 py-2.5 ${on ? "border-[#055a5b] bg-[#f3f8f7]" : "border-[#e8ecea]"}`;
   const box = "mt-0.5 size-4 shrink-0 accent-[#055a5b]";
   // Staff or admin, once a division (or the whole farm) is ticked.
   const levels = (name: string, current: TeamLevel, can: (l: TeamLevel) => boolean, set: (l: TeamLevel) => void) => (
     <div className="ml-[26px] mt-2 flex flex-col gap-1.5">
       {(["staff", "admin"] as const).map((l) =>
         l === current || can(l) ? (
-          <label key={l} className="flex cursor-pointer items-start gap-2 text-[12.5px] text-[#465657]">
+          <label key={l} className="flex cursor-pointer items-start gap-2 text-[12.5px] text-[#5e6b66]">
             <input type="radio" name={`level-${name}`} checked={current === l} onChange={() => set(l)} className="mt-0.5 accent-[#055a5b]" />
             <span>
-              <span className="font-semibold text-[#0d1d1d]">{l === "admin" ? "Admin" : "Staff"}</span> — {LEVEL_HELP[l]}
+              <span className="font-semibold text-[#111814]">{l === "admin" ? "Admin" : "Staff"}</span> — {LEVEL_HELP[l]}
             </span>
           </label>
         ) : null
       )}
     </div>
   );
-  const heading = "font-sub text-[15px] text-[#0d1d1d]";
-  const hint = "text-[12.5px] text-[#5d6b6b]";
+  const heading = "font-sub text-[15px] text-[#111814]";
+  const hint = "text-[12.5px] text-[#5e6b66]";
 
   return (
     <div className="flex flex-col gap-5">
@@ -154,7 +154,7 @@ function RolesEditor({ value, onChange: save }: { value: Roles; onChange: (r: Ro
                 className={box}
               />
               <span>
-                <span className="block font-sub text-[14px] text-[#0d1d1d]">Farm manager</span>
+                <span className="block font-sub text-[14px] text-[#111814]">Farm manager</span>
                 <span className={`block ${hint}`}>
                   Runs the whole farm: sees every page, and can correct, delete, record payments and manage people.
                 </span>
@@ -172,7 +172,7 @@ function RolesEditor({ value, onChange: save }: { value: Roles; onChange: (r: Ro
                 className={box}
               />
               <span>
-                <span className="block font-sub text-[14px] text-[#0d1d1d]">Executive</span>
+                <span className="block font-sub text-[14px] text-[#111814]">Executive</span>
                 <span className={`block ${hint}`}>
                   Sees the whole farm — every division, sales and money — and changes nothing. Made for the phone app.
                 </span>
@@ -195,7 +195,7 @@ function RolesEditor({ value, onChange: save }: { value: Roles; onChange: (r: Ro
                 <label className="flex cursor-pointer items-start gap-2.5">
                   <input type="checkbox" checked={on} onChange={() => onChange(withFunction(f))} className={box} />
                   <span>
-                    <span className="block font-sub text-[14px] text-[#0d1d1d]">{FUNCTION_LABEL[f]}</span>
+                    <span className="block font-sub text-[14px] text-[#111814]">{FUNCTION_LABEL[f]}</span>
                     <span className={`block ${hint}`}>{FUNCTION_HELP[f]}</span>
                   </span>
                 </label>
@@ -219,7 +219,7 @@ function RolesEditor({ value, onChange: save }: { value: Roles; onChange: (r: Ro
                     className={box}
                   />
                   <span>
-                    <span className="block font-sub text-[14px] text-[#0d1d1d]">{SCOPE_LABEL[d].replace(" (chicken)", "")}</span>
+                    <span className="block font-sub text-[14px] text-[#111814]">{SCOPE_LABEL[d].replace(" (chicken)", "")}</span>
                     {current ? <span className={`block ${hint}`}>{DIVISION_HELP[d]}</span> : null}
                   </span>
                 </label>
@@ -241,18 +241,18 @@ function RolesEditor({ value, onChange: save }: { value: Roles; onChange: (r: Ro
             <div className={`mb-2 ${hint}`}>
               This is their whole menu. For each part, choose whether they can make entries, only view, or not see it.
             </div>
-            <div className="rounded-xl border border-[#e4eaea] px-3 py-1">
+            <div className="rounded-xl border border-[#e8ecea] px-3 py-1">
               {canSee(g, "dashboard") ? (
                 <div className="flex items-center gap-2.5 border-b border-[#f0f3f3] py-2 text-[13.5px]">
-                  <span className="font-semibold text-[#0d1d1d]">Dashboard</span>
-                  <span className="text-[#5d6b6b]">— the whole farm at a glance</span>
+                  <span className="font-semibold text-[#111814]">Dashboard</span>
+                  <span className="text-[#5e6b66]">— the whole farm at a glance</span>
                 </div>
               ) : null}
               {parts.map((p) => (
                 <div key={p.area} className="flex items-center justify-between gap-3 border-b border-[#f0f3f3] py-2 text-[13.5px] last:border-0">
                   <span className="min-w-0">
-                    <span className={p.limit === "none" ? "text-[#84908f] line-through" : "font-semibold text-[#0d1d1d]"}>{p.name}</span>
-                    {p.pages ? <span className="block text-[12px] text-[#84908f]">{p.pages}</span> : null}
+                    <span className={p.limit === "none" ? "text-[#8d9893] line-through" : "font-semibold text-[#111814]"}>{p.name}</span>
+                    {p.pages ? <span className="block text-[12px] text-[#8d9893]">{p.pages}</span> : null}
                   </span>
                   <select
                     aria-label={`Access to ${p.name}`}
@@ -260,10 +260,10 @@ function RolesEditor({ value, onChange: save }: { value: Roles; onChange: (r: Ro
                     onChange={(e) => setLimit(p.area, (e.target.value || null) as Limit | null)}
                     className={`shrink-0 rounded-lg border px-2 py-1.5 text-[12.5px] font-semibold ${
                       p.limit === "none"
-                        ? "border-[#f0cfc9] bg-[#fbeae7] text-[#b3473a]"
+                        ? "border-[#f0cfc9] bg-[#fde8ec] text-[#b3473a]"
                         : p.limit === "view" || !p.canEnter
                           ? "border-[#f0dfb8] bg-[#fdf8ec] text-[#7a5410]"
-                          : "border-[#c5dcd9] bg-[#f3f8f7] text-[#044647]"
+                          : "border-[#c5dcd9] bg-[#f3f8f7] text-[#044a4b]"
                     }`}
                   >
                     {/* What their roles give comes first; the rest turn it down. */}
@@ -274,7 +274,7 @@ function RolesEditor({ value, onChange: save }: { value: Roles; onChange: (r: Ro
                 </div>
               ))}
               {canSee(g, "settings") ? (
-                <div className="py-2 text-[13.5px] font-semibold text-[#0d1d1d]">Activity, Email log, Settings</div>
+                <div className="py-2 text-[13.5px] font-semibold text-[#111814]">Activity, Email log, Settings</div>
               ) : null}
             </div>
             {inCharge.length ? (
@@ -288,7 +288,7 @@ function RolesEditor({ value, onChange: save }: { value: Roles; onChange: (r: Ro
       </div>
 
       {!S.viewer.owner ? (
-        <div className="rounded-lg bg-[#f4f6f5] px-3 py-2 text-[12.5px] text-[#5d6b6b]">
+        <div className="rounded-lg bg-[#f3f5f4] px-3 py-2 text-[12.5px] text-[#5e6b66]">
           {S.farmWide
             ? "Only the owner can make someone an admin or a farm manager."
             : "You can add staff to the divisions you run. The owner gives admin and farm-wide access."}
@@ -300,7 +300,7 @@ function RolesEditor({ value, onChange: save }: { value: Roles; onChange: (r: Ro
 
 function RoleBadges({ g }: { g: Grants }) {
   const labels = roleLabels(g).filter((l) => l !== "Owner");
-  if (labels.length === 0) return <span className="text-[13px] text-[#84908f]">No roles</span>;
+  if (labels.length === 0) return <span className="text-[13px] text-[#8d9893]">No roles</span>;
   return (
     <span className="flex flex-wrap gap-1">
       {labels.map((l) => {
@@ -314,7 +314,7 @@ function RoleBadges({ g }: { g: Grants }) {
           />
         );
       })}
-      <span className="basis-full text-[12px] text-[#84908f]">{seesLine(g)}</span>
+      <span className="basis-full text-[12px] text-[#8d9893]">{seesLine(g)}</span>
     </span>
   );
 }
@@ -464,20 +464,20 @@ export default function Team() {
                 return (
                   <TRow key={m.id}>
                     <Td className="font-semibold">
-                      <span className={m.disabled ? "text-[#84908f] line-through" : ""}>{m.name}</span>
+                      <span className={m.disabled ? "text-[#8d9893] line-through" : ""}>{m.name}</span>
                       {m.owner ? (
-                        <span className="ml-2 rounded-full bg-[#0d1d1d] px-2 py-0.5 text-[11px] font-semibold text-white">
+                        <span className="ml-2 rounded-full bg-[#111814] px-2 py-0.5 text-[11px] font-semibold text-white">
                           Owner
                         </span>
                       ) : null}
-                      {me2 ? <span className="ml-2 text-[12px] font-normal text-[#84908f]">you</span> : null}
+                      {me2 ? <span className="ml-2 text-[12px] font-normal text-[#8d9893]">you</span> : null}
                       {m.disabled ? (
-                        <span className="ml-2 text-[12px] font-normal text-[#c7402f]">access removed</span>
+                        <span className="ml-2 text-[12px] font-normal text-[#c7264b]">access removed</span>
                       ) : null}
                     </Td>
-                    <Td className="text-[#465657]">{m.email}</Td>
+                    <Td className="text-[#5e6b66]">{m.email}</Td>
                     <Td className="!whitespace-normal">
-                      {m.owner ? <span className="text-[13px] text-[#465657]">Everything</span> : <RoleBadges g={m.grants} />}
+                      {m.owner ? <span className="text-[13px] text-[#5e6b66]">Everything</span> : <RoleBadges g={m.grants} />}
                     </Td>
                     <Td>{fmtD(m.since)}</Td>
                     <Td right className="whitespace-nowrap">
@@ -488,7 +488,7 @@ export default function Team() {
                             setEditError("");
                           }}
                           disabled={S.saving}
-                          className="mr-1.5 rounded-lg border border-[#d6dfde] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b]"
+                          className="mr-1.5 rounded-lg border border-[#d7ddda] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b]"
                         >
                           Change access
                         </button>
@@ -498,7 +498,7 @@ export default function Team() {
                           onClick={() => toggleAccess(m.id, m.name, !m.disabled)}
                           disabled={S.saving}
                           className={`rounded-lg border bg-white px-3 py-1.5 text-[12.5px] font-semibold ${
-                            m.disabled ? "border-[#d6dfde] text-[#055a5b]" : "border-[#f0cfc9] text-[#b3473a]"
+                            m.disabled ? "border-[#d7ddda] text-[#055a5b]" : "border-[#f0cfc9] text-[#b3473a]"
                           }`}
                         >
                           {m.disabled ? "Restore access" : "Remove access"}
@@ -525,7 +525,7 @@ export default function Team() {
         </div>
         <div className="mt-2">
           {S.invites.length === 0 ? (
-            <div className="px-4 pb-4 text-[13px] text-[#84908f]">No open invites. Buyers are invited from the Customers page.</div>
+            <div className="px-4 pb-4 text-[13px] text-[#8d9893]">No open invites. Buyers are invited from the Customers page.</div>
           ) : (
             <Table pager={invitePage.pager}>
               <THead>
@@ -539,7 +539,7 @@ export default function Team() {
                 {invitePage.rows.map((i) => (
                   <TRow key={i.id}>
                     <Td className="font-semibold">{i.email}</Td>
-                    <Td className="text-[#465657]">{i.role === "customer" ? customerName(i.customerId) : i.name}</Td>
+                    <Td className="text-[#5e6b66]">{i.role === "customer" ? customerName(i.customerId) : i.name}</Td>
                     <Td className="!whitespace-normal">
                       {i.grants ? <RoleBadges g={i.grants} /> : <Badge label="buyer portal" bg="#e8f1fb" fg="#3a8bd6" />}
                     </Td>

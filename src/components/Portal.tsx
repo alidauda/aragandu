@@ -54,11 +54,11 @@ export function PortalLogin() {
     <AuthFrame variant="poultry">
       <form
         onSubmit={submit}
-        className="w-full max-w-[400px] rounded-2xl border border-[#e4eaea] bg-white p-8 shadow-[0_24px_60px_-28px_rgba(5,70,71,0.35)]"
+        className="w-full max-w-[400px] rounded-2xl border border-[#e8ecea] bg-white p-8 shadow-[0_24px_60px_-28px_rgba(5,70,71,0.35)]"
       >
         <Logo tone="poultry" division="POULTRY" caption="Buyer portal" />
-        <h1 className="font-display mt-7 text-[26px] font-bold text-[#0d1d1d]">Sign in</h1>
-        <p className="mt-1 text-sm text-[#5d6b6b]">
+        <h1 className="font-display mt-7 text-[26px] font-bold text-[#111814]">Sign in</h1>
+        <p className="mt-1 text-sm text-[#5e6b66]">
           Use the account the farm created for you.
         </p>
 
@@ -68,25 +68,25 @@ export function PortalLogin() {
           </p>
         ) : null}
 
-        <label className="mt-6 block text-sm font-medium text-[#465657]">
+        <label className="mt-6 block text-sm font-medium text-[#5e6b66]">
           Email
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-[10px] border border-[#d6dfde] px-3 py-2 text-[#0d1d1d] outline-none focus:border-[#055a5b] focus:ring-1 focus:ring-[#055a5b]/30"
+            className="mt-1 w-full rounded-[10px] border border-[#d7ddda] px-3 py-2 text-[#111814] outline-none focus:border-[#055a5b] focus:ring-1 focus:ring-[#055a5b]/30"
             placeholder="you@business.com"
           />
         </label>
-        <label className="mt-4 block text-sm font-medium text-[#465657]">
+        <label className="mt-4 block text-sm font-medium text-[#5e6b66]">
           Password
           <input
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-[10px] border border-[#d6dfde] px-3 py-2 text-[#0d1d1d] outline-none focus:border-[#055a5b] focus:ring-1 focus:ring-[#055a5b]/30"
+            className="mt-1 w-full rounded-[10px] border border-[#d7ddda] px-3 py-2 text-[#111814] outline-none focus:border-[#055a5b] focus:ring-1 focus:ring-[#055a5b]/30"
           />
         </label>
 
@@ -101,7 +101,7 @@ export function PortalLogin() {
         <button
           type="submit"
           disabled={busy}
-          className="mt-6 w-full rounded-[10px] bg-[#055a5b] px-4 py-2.5 font-semibold text-white transition hover:bg-[#044647] disabled:opacity-50"
+          className="mt-6 w-full rounded-[10px] bg-[#055a5b] px-4 py-2.5 font-semibold text-white transition hover:bg-[#044a4b] disabled:opacity-50"
         >
           {busy ? "Signing in…" : "Sign in"}
         </button>
@@ -128,15 +128,15 @@ export function PasswordDialog({ onClose }: { onClose: () => void }) {
   };
 
   const input =
-    "mt-1 w-full rounded-[10px] border border-[#d6dfde] px-3 py-2 text-[#0d1d1d] outline-none focus:border-[#055a5b] focus:ring-1 focus:ring-[#055a5b]/30";
+    "mt-1 w-full rounded-[10px] border border-[#d7ddda] px-3 py-2 text-[#111814] outline-none focus:border-[#055a5b] focus:ring-1 focus:ring-[#055a5b]/30";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d1d1d]/30 p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111814]/30 p-6">
       <form
         onSubmit={submit}
-        className="w-full max-w-sm rounded-2xl border border-[#e4eaea] bg-white p-6 shadow-lg"
+        className="w-full max-w-sm rounded-2xl border border-[#e8ecea] bg-white p-6 shadow-lg"
       >
-        <h2 className="text-base font-bold text-[#0d1d1d]">Change password</h2>
+        <h2 className="text-base font-bold text-[#111814]">Change password</h2>
         {done ? (
           <p className="mt-3 text-sm text-[#016559]">Password changed.</p>
         ) : (
@@ -148,7 +148,7 @@ export function PasswordDialog({ onClose }: { onClose: () => void }) {
                 ["confirm", "Confirm new password"],
               ] as const
             ).map(([key, label]) => (
-              <label key={key} className="mt-4 block text-sm font-medium text-[#465657]">
+              <label key={key} className="mt-4 block text-sm font-medium text-[#5e6b66]">
                 {label}
                 <input
                   type="password"
@@ -168,7 +168,7 @@ export function PasswordDialog({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="flex-1 rounded-[10px] border border-[#d6dfde] px-4 py-2 font-semibold text-[#465657]"
+            className="flex-1 rounded-[10px] border border-[#d7ddda] px-4 py-2 font-semibold text-[#5e6b66]"
           >
             {done ? "Close" : "Cancel"}
           </button>
@@ -191,14 +191,14 @@ export function PasswordDialog({ onClose }: { onClose: () => void }) {
 export function NotABuyer() {
   const signOut = useSignOut();
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#f4f6f5] p-6 text-center">
-      <p className="max-w-md text-[#5d6b6b]">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#f3f5f4] p-6 text-center">
+      <p className="max-w-md text-[#5e6b66]">
         This portal is for verified buyers. Staff should sign in to the ERP at /login —
         ask the farm to set your account up as a buyer if that&apos;s wrong.
       </p>
       <button
         onClick={() => void signOut()}
-        className="rounded-[10px] border border-[#d6dfde] px-4 py-2 font-semibold text-[#465657]"
+        className="rounded-[10px] border border-[#d7ddda] px-4 py-2 font-semibold text-[#5e6b66]"
       >
         Sign out
       </button>

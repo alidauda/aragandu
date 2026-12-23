@@ -52,7 +52,7 @@ export function ResetLink({ userId, email }: { userId: string; email: string }) 
       >
         {url ? (
           <div className="flex flex-col gap-2.5">
-            <div className="text-[13px] text-[#465657]">
+            <div className="text-[13px] text-[#5e6b66]">
               Opening it lets them choose a new password. It works once and expires in 1 hour. Anyone with the
               link can set the password, so send it only to them.
             </div>
@@ -61,7 +61,7 @@ export function ResetLink({ userId, email }: { userId: string; email: string }) 
                 readOnly
                 value={url}
                 onFocus={(e) => e.currentTarget.select()}
-                className="font-data min-w-0 flex-1 rounded-lg border border-[#d6dfde] bg-[#f4f6f5] px-3 py-2 text-[12px] text-[#0d1d1d]"
+                className="font-data min-w-0 flex-1 rounded-lg border border-[#d7ddda] bg-[#f3f5f4] px-3 py-2 text-[12px] text-[#111814]"
               />
               <button
                 type="button"
@@ -73,7 +73,7 @@ export function ResetLink({ userId, email }: { userId: string; email: string }) 
             </div>
           </div>
         ) : error ? null : (
-          <div className="text-[13px] text-[#84908f]">Making the link…</div>
+          <div className="text-[13px] text-[#8d9893]">Making the link…</div>
         )}
         <FormError message={error} />
       </Drawer>
@@ -147,7 +147,7 @@ export function SetPassword({ userId, email }: { userId: string; email: string }
               value={pw.confirm}
               onChange={(v) => setPw({ ...pw, confirm: v })}
             />
-            <div className="-mt-1 text-[12px] text-[#84908f]">
+            <div className="-mt-1 text-[12px] text-[#8d9893]">
               Prefer <span className="font-semibold">reset link</span> when you can — they choose their own
               password and you never know it.
             </div>

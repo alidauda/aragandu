@@ -24,7 +24,7 @@ export default async function BuyerInvoicePage(props: PageProps<"/portal/invoice
       invoice={invoice}
       actions={
         <>
-          <a href={`${await portalBase()}/payments`} className="rounded-[10px] border border-[#d6dfde] bg-white px-4 py-2 text-sm font-semibold text-[#465657]">
+          <a href={`${await portalBase()}/payments`} className="rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2 text-sm font-semibold text-[#5e6b66]">
             ← Back
           </a>
           <PrintButton />

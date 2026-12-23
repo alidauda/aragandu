@@ -4,31 +4,42 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  BarChart3,
-  Beef,
+  Archive,
   BellRing,
-  Bird,
-  Calculator,
+  ChartColumn,
+  ChartLine,
   ChevronRight,
+  Droplets,
   Egg,
-  Feather,
-  Fish,
-  History,
+  Factory,
+  FlaskConical,
+  Gauge,
+  HeartPulse,
+  Inbox,
+  Layers,
   LayoutGrid,
   LogOut,
-  Mail,
+  NotebookPen,
   Package,
-  Settings,
+  PackageCheck,
+  PawPrint,
+  ReceiptText,
+  Scale,
+  ShoppingBag,
+  Sprout,
+  Stethoscope,
+  Tag,
   Truck,
   type LucideIcon,
-  UserCog,
-  Users,
-  Wallet,
+  WalletMinimal,
+  Warehouse,
+  WavesHorizontal,
   Wheat,
 } from "lucide-react";
 
 import { areaOf, homeOf, roleLabels, type Area } from "@/lib/access";
 import { BrandBadge } from "@/components/Logo";
+import { Sticker, type StickerName } from "@/components/erp/Stickers";
 import { authClient } from "@/lib/auth-client";
 import { useErp } from "@/lib/erp/store";
 
@@ -37,16 +48,52 @@ import { useErp } from "@/lib/erp/store";
  * groups, field-green for where you are and for work that's waiting.
  */
 
-type Leaf = { label: string; href: string; icon?: LucideIcon };
-type Group = { label: string; base: string; icon: LucideIcon; items: Leaf[] };
+type Leaf = { label: string; href: string; sticker?: StickerName };
+type Group = { label: string; base: string; sticker: StickerName; items: Leaf[] };
 
-const TOP: Leaf = { label: "Dashboard", href: "/", icon: LayoutGrid };
+const TOP: Leaf = { label: "Dashboard", href: "/", sticker: "dashboard" };
+
+/** A small line icon for each kind of page inside a division. */
+const PAGE_ICON: Record<string, LucideIcon> = {
+  Overview: LayoutGrid,
+  "Daily entry": NotebookPen,
+  Production: Egg,
+  Mortality: HeartPulse,
+  Manure: Sprout,
+  "Flock analysis": ChartLine,
+  "Egg inventory": Archive,
+  "Egg orders": ShoppingBag,
+  "Sales & invoices": ReceiptText,
+  Batches: Layers,
+  Houses: Warehouse,
+  Feed: Wheat,
+  Health: Stethoscope,
+  Water: Droplets,
+  Weighing: Scale,
+  Weights: Scale,
+  Processing: Factory,
+  Sales: Tag,
+  Expenses: WalletMinimal,
+  Analysis: ChartColumn,
+  Dispatch: Truck,
+  Animals: PawPrint,
+  "Ponds & stockings": WavesHorizontal,
+  "Water quality": Droplets,
+  Sampling: FlaskConical,
+  Ingredients: Wheat,
+  Deliveries: Truck,
+  "Production runs": Factory,
+  Products: Package,
+  Capacity: Gauge,
+  "Finished & sales": PackageCheck,
+  Requests: Inbox,
+};
 
 const GROUPS: Group[] = [
   {
     label: "Layers",
     base: "/layers",
-    icon: Egg,
+    sticker: "egg",
     items: [
       { label: "Overview", href: "/layers" },
       { label: "Daily entry", href: "/layers/daily" },
@@ -67,7 +114,7 @@ const GROUPS: Group[] = [
   {
     label: "Broilers",
     base: "/broilers",
-    icon: Bird,
+    sticker: "chick",
     items: [
       { label: "Overview", href: "/broilers" },
       { label: "Daily entry", href: "/broilers/daily" },
@@ -84,7 +131,7 @@ const GROUPS: Group[] = [
   {
     label: "Brooding",
     base: "/brooding",
-    icon: Feather,
+    sticker: "brooding",
     items: [
       { label: "Overview", href: "/brooding" },
       { label: "Daily entry", href: "/brooding/daily" },
@@ -101,7 +148,7 @@ const GROUPS: Group[] = [
   {
     label: "Ruminants",
     base: "/ruminants",
-    icon: Beef,
+    sticker: "cow",
     items: [
       { label: "Overview", href: "/ruminants" },
       { label: "Animals", href: "/ruminants/animals" },
@@ -115,7 +162,7 @@ const GROUPS: Group[] = [
   {
     label: "Fish",
     base: "/fish",
-    icon: Fish,
+    sticker: "fish",
     items: [
       { label: "Overview", href: "/fish" },
       { label: "Daily entry", href: "/fish/daily" },
@@ -131,7 +178,7 @@ const GROUPS: Group[] = [
   {
     label: "Feed mill",
     base: "/feed",
-    icon: Wheat,
+    sticker: "feed",
     items: [
       { label: "Overview", href: "/feed" },
       { label: "Ingredients", href: "/feed/ingredients" },
@@ -146,19 +193,19 @@ const GROUPS: Group[] = [
 ];
 
 const BOTTOM: Leaf[] = [
-  { label: "Inventory", href: "/inventory", icon: Package },
-  { label: "Customers", href: "/customers", icon: Users },
-  { label: "Payments", href: "/payments", icon: Wallet },
-  { label: "Finance", href: "/finance", icon: Calculator },
-  { label: "Reports", href: "/reports", icon: BarChart3 },
-  { label: "Team", href: "/team", icon: UserCog },
+  { label: "Inventory", href: "/inventory", sticker: "inventory" },
+  { label: "Customers", href: "/customers", sticker: "customers" },
+  { label: "Payments", href: "/payments", sticker: "payments" },
+  { label: "Finance", href: "/finance", sticker: "finance" },
+  { label: "Reports", href: "/reports", sticker: "reports" },
+  { label: "Team", href: "/team", sticker: "team" },
 ];
 
 /** Admin-only links. */
 const ADMIN: Leaf[] = [
-  { label: "Activity", href: "/activity", icon: History },
-  { label: "Email log", href: "/emails", icon: Mail },
-  { label: "Settings", href: "/settings", icon: Settings },
+  { label: "Activity", href: "/activity", sticker: "activity" },
+  { label: "Email log", href: "/emails", sticker: "email" },
+  { label: "Settings", href: "/settings", sticker: "settings" },
 ];
 
 /** Every page, for the top bar's search. */
@@ -197,38 +244,33 @@ function usePending(href: string) {
 }
 
 /** For a division that asks the mill for feed but doesn't run it. */
-const REQUESTS: Leaf = { label: "Feed requests", href: "/feed/requests", icon: Truck };
+const REQUESTS: Leaf = { label: "Feed requests", href: "/feed/requests", sticker: "truck" };
 
 function Count({ n }: { n: number }) {
   if (n <= 0) return null;
   return (
-    <span className="ml-auto min-w-5 rounded-full bg-[#055a5b] px-1.5 text-center text-[11px] font-bold leading-5 text-white">
+    <span className="ml-auto min-w-5 rounded-full bg-[#055a5b] px-1.5 text-center text-[11px] font-semibold leading-5 text-white">
       {n}
     </span>
   );
 }
 
 const itemCls = (active: boolean) =>
-  `relative flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14.5px] transition-colors ${
-    active
-      ? "bg-[#e3efee] font-semibold text-[#044647]"
-      : "font-medium text-[#465657] hover:bg-[#f4f6f5] hover:text-[#0d1d1d]"
+  `relative flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[14px] transition-colors ${
+    active ? "bg-[#eaeeec] font-medium text-[#111814]" : "text-[#5e6b66] hover:bg-[#eef1ef] hover:text-[#111814]"
   }`;
 
-/** The field-green tick on the active row's left edge. */
-const ActiveBar = () => (
-  <span className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#055a5b]" />
-);
+/** Kept so the active row still reads at a glance on the grey shell. */
+const ActiveBar = () => null;
 
 function LeafLink({ item }: { item: Leaf }) {
   const pathname = usePathname();
   const active = pathname === item.href;
   const pending = usePending(item.href);
-  const Icon = item.icon;
   return (
     <Link href={item.href} className={itemCls(active)} aria-current={active ? "page" : undefined}>
       {active ? <ActiveBar /> : null}
-      {Icon ? <Icon size={19} strokeWidth={1.9} className="shrink-0" /> : null}
+      {item.sticker ? <Sticker name={item.sticker} size={22} /> : null}
       {item.label}
       <Count n={pending} />
     </Link>
@@ -239,16 +281,16 @@ function SubLink({ item }: { item: Leaf }) {
   const pathname = usePathname();
   const active = pathname === item.href;
   const pending = usePending(item.href);
+  const Icon = PAGE_ICON[item.label];
   return (
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center rounded-lg px-3 py-[7px] text-[13.5px] transition-colors ${
-        active
-          ? "bg-[#e3efee] font-semibold text-[#044647]"
-          : "text-[#5d6b6b] hover:bg-[#f4f6f5] hover:text-[#0d1d1d]"
+      className={`flex items-center gap-2.5 rounded-lg px-2.5 py-[6px] text-[13.5px] transition-colors ${
+        active ? "bg-[#eaeeec] font-medium text-[#111814]" : "text-[#5e6b66] hover:bg-[#eef1ef] hover:text-[#111814]"
       }`}
     >
+      {Icon ? <Icon size={15} strokeWidth={1.8} className={`shrink-0 ${active ? "text-[#055a5b]" : "text-[#8d9893]"}`} /> : null}
       {item.label}
       <Count n={pending} />
     </Link>
@@ -269,8 +311,6 @@ function DivisionGroup({ group }: { group: Group }) {
   // Open when you're inside it; still user-toggleable either way.
   const [open, setOpen] = useState(inside);
   const expanded = open || inside;
-  const Icon = group.icon;
-
   return (
     <div>
       <button
@@ -279,24 +319,18 @@ function DivisionGroup({ group }: { group: Group }) {
         className={itemCls(inside && !expanded) + " w-full"}
       >
         {inside && !expanded ? <ActiveBar /> : null}
-        {/* Each division's own colour (brand guidelines): poultry red, feed-mill slate. */}
-        <Icon
-          size={19}
-          strokeWidth={1.9}
-          className="shrink-0"
-          style={{ color: group.base === "/layers" ? "#d62f2f" : group.base === "/feed" ? "#3b465c" : undefined }}
-        />
-        <span className={inside ? "font-semibold text-[#0d1d1d]" : ""}>{group.label}</span>
+        <Sticker name={group.sticker} size={22} />
+        <span className={inside ? "font-medium text-[#111814]" : ""}>{group.label}</span>
         {!expanded ? <Count n={waiting} /> : null}
         <ChevronRight
           size={16}
-          className={`text-[#84908f] transition-transform ${expanded ? "rotate-90" : ""} ${
+          className={`text-[#8d9893] transition-transform ${expanded ? "rotate-90" : ""} ${
             !expanded && waiting > 0 ? "" : "ml-auto"
           }`}
         />
       </button>
       {expanded ? (
-        <div className="mb-1 ml-[22px] mt-0.5 flex flex-col gap-px border-l border-[#e4eaea] pl-3">
+        <div className="mb-1.5 ml-[21px] mt-0.5 flex flex-col gap-px border-l border-[#e3e8e6] pl-2.5">
           {group.items.map((it) => (
             <SubLink key={it.href} item={it} />
           ))}
@@ -307,7 +341,7 @@ function DivisionGroup({ group }: { group: Group }) {
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <div className="mb-1 mt-5 px-3 text-[12.5px] font-medium text-[#84908f]">{children}</div>;
+  return <div className="mb-1 mt-5 px-2.5 text-[12px] text-[#8d9893]">{children}</div>;
 }
 
 /** Lets the browser pop a notification when a new egg order arrives. */
@@ -320,7 +354,7 @@ function AlertsToggle() {
   return (
     <button
       onClick={() => void Notification.requestPermission().then(setPerm)}
-      className="mb-2 flex w-full items-center gap-2.5 rounded-[10px] bg-[#f4f6f5] px-3 py-2.5 text-left text-[13px] font-medium text-[#465657] hover:text-[#0d1d1d]"
+      className="mb-2 flex w-full items-center gap-2.5 rounded-[10px] border border-[#e8ecea] bg-white px-3 py-2.5 text-left text-[13px] font-medium text-[#5e6b66] hover:text-[#111814]"
     >
       <BellRing size={17} className="shrink-0 text-[#055a5b]" />
       Alert me about new orders
@@ -360,15 +394,15 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         <button
           aria-label="Close menu"
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-[#0d1d1d]/30 lg:hidden"
+          className="fixed inset-0 z-40 bg-[#111814]/30 lg:hidden"
         />
       ) : null}
       <nav
-        className={`fixed inset-y-0 left-0 z-50 flex w-[264px] shrink-0 flex-col overflow-y-auto border-r border-[#e4eaea] bg-white px-5 pb-5 transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[256px] shrink-0 flex-col overflow-y-auto bg-[#f7f8f7] px-3.5 pb-4 transition-transform lg:static lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <Link href={homeOf(grants)} className="flex h-[72px] shrink-0 items-center gap-3 border-b border-[#ebf0ef]">
+        <Link href={homeOf(grants)} className="flex h-[64px] shrink-0 items-center gap-3 px-2.5 pt-3">
           {/* A one-division member gets their division's badge; the primary mark otherwise. */}
           {badge === "layers" ? (
             <BrandBadge tone="poultry" division="POULTRY" height={34} />
@@ -377,10 +411,10 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           ) : (
             <BrandBadge height={34} />
           )}
-          <span className="font-sub text-[13.5px] leading-tight text-[#5d6b6b]">{caption}</span>
+          <span className="text-[13px] leading-tight text-[#8d9893]">{caption}</span>
         </Link>
 
-        <div className="mt-5 flex flex-col gap-0.5">
+        <div className="mt-4 flex flex-col gap-0.5">
           {farmWide ? <LeafLink item={TOP} /> : null}
           {groups.length ? <SectionLabel>Divisions</SectionLabel> : null}
           {groups.map((g) => (
@@ -400,7 +434,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         <div className="mt-auto pt-6">
           {can("layers") ? <AlertsToggle /> : null}
           <button onClick={() => void signOut()} className={itemCls(false) + " w-full"}>
-            <LogOut size={19} strokeWidth={1.9} className="shrink-0" />
+            <LogOut size={18} strokeWidth={1.8} className="shrink-0 text-[#8d9893]" />
             Sign out
           </button>
         </div>

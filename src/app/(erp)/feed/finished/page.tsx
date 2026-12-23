@@ -102,7 +102,7 @@ export default function FeedFinished() {
           options={S.products.map((p) => ({ label: p.name, value: String(p.id) }))}
         />
         {product ? (
-          <div className="-mt-2 text-[12px] text-[#84908f]">
+          <div className="-mt-2 text-[12px] text-[#8d9893]">
             {fmtK(Math.max(0, inStock))} bags in stock
           </div>
         ) : null}
@@ -156,14 +156,14 @@ export default function FeedFinished() {
         {finPos.map((f) => (
           <Card key={f.id} className="px-5 py-4">
             <div className="text-[14.5px] font-bold">{f.name}</div>
-            <div className="text-xs text-[#84908f]">
+            <div className="text-xs text-[#8d9893]">
               {f.sku} · {f.bag} kg bags
             </div>
             <div className="mt-2.5 font-figure text-2xl text-[#055a5b]">
               {fmtK(Math.max(0, f.bags))}{" "}
-              <span className="text-[13px] font-semibold text-[#738080]">bags</span>
+              <span className="text-[13px] font-semibold text-[#8d9893]">bags</span>
             </div>
-            <div className="mt-0.5 text-[12.5px] text-[#5d6b6b]">
+            <div className="mt-0.5 text-[12.5px] text-[#5e6b66]">
               {fmtK(f.produced)} kg produced · {fmtK(f.soldBags)} bags sold
             </div>
           </Card>
@@ -200,8 +200,8 @@ export default function FeedFinished() {
                   <Td>
                     <Badge
                       label={s.channel}
-                      bg={s.channel === "internal" ? "#ebf0ef" : "#e8f1fb"}
-                      fg={s.channel === "internal" ? "#465657" : "#2f6fb0"}
+                      bg={s.channel === "internal" ? "#e8ecea" : "#e8f1fb"}
+                      fg={s.channel === "internal" ? "#5e6b66" : "#2f6fb0"}
                     />
                   </Td>
                   <Td right>{s.bags}</Td>

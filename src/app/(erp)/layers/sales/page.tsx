@@ -201,7 +201,7 @@ export default function LayersSales() {
           />
         </FieldRow>
         {eggs ? (
-          <div className="rounded-[10px] bg-[#f2f6f5] px-3 py-2.5 text-[13.5px] text-[#465657]">
+          <div className="rounded-[10px] bg-[#f3f5f4] px-3 py-2.5 text-[13.5px] text-[#5e6b66]">
             {form.otherPrice ? (
               <TextField
                 label="Price per crate ₦ (admin)"
@@ -212,7 +212,7 @@ export default function LayersSales() {
             ) : (
               <>
                 {buyer?.price ? `At ${buyer.name}'s own price, ` : "At the crate price, "}
-                <span className="font-semibold text-[#0d1d1d]">
+                <span className="font-semibold text-[#111814]">
                   {(buyer?.price ?? S.cratePrice) > 0 ? fmtN(buyer?.price ?? S.cratePrice) : "not set yet"}
                 </span>
                 .
@@ -228,7 +228,7 @@ export default function LayersSales() {
               </>
             )}
             {buyer ? (
-              <div className="mt-1 text-[12.5px] text-[#84908f]">
+              <div className="mt-1 text-[12.5px] text-[#8d9893]">
                 {buyer.name}: {buyer.alloc} crates a week
                 {buyer.credit > 0 ? ` · ${fmtN(buyer.credit)} credit is applied automatically` : ""}
               </div>
@@ -246,7 +246,7 @@ export default function LayersSales() {
           </FieldRow>
         ) : form.product === CRACKED ? (
           <FieldRow>
-            <div className="self-end pb-2.5 text-[13.5px] text-[#465657]">
+            <div className="self-end pb-2.5 text-[13.5px] text-[#5e6b66]">
               <span className="font-semibold">{crackedCrates}</span> crates of cracked eggs in store
             </div>
             <TextField label="Price per crate ₦" type="number" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
@@ -280,7 +280,7 @@ export default function LayersSales() {
         ) : null}
         <DayField label="Sale date" value={form.date} onChange={(v) => setForm({ ...form, date: v })} />
         {money ? (
-          <label className="flex items-center gap-2 text-[13.5px] text-[#465657]">
+          <label className="flex items-center gap-2 text-[13.5px] text-[#5e6b66]">
             <input
               type="checkbox"
               checked={form.paidNow}
@@ -318,7 +318,7 @@ export default function LayersSales() {
         <Card className="mb-4 px-5 py-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>Cash to confirm</CardTitle>
-            <span className="text-[13px] text-[#84908f]">
+            <span className="text-[13px] text-[#8d9893]">
               {fmtN(cashDue.reduce((a, v) => a + balance(v), 0))} from walk-in sales
             </span>
           </div>
@@ -326,7 +326,7 @@ export default function LayersSales() {
             {cashDue.map((v) => (
               <div
                 key={v.id}
-                className="flex flex-wrap items-center justify-between gap-2 border-t border-[#ebf0ef] py-2.5 text-[14px]"
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e8ecea] py-2.5 text-[14px]"
               >
                 <span>
                   {fmtD(v.date)} · <span className="font-semibold">{v.name}</span> · {v.qty}{" "}
@@ -343,7 +343,7 @@ export default function LayersSales() {
                       Confirm cash
                     </button>
                   ) : (
-                    <span className="text-[12.5px] text-[#84908f]">awaiting an admin</span>
+                    <span className="text-[12.5px] text-[#8d9893]">awaiting an admin</span>
                   )}
                 </span>
               </div>
@@ -449,7 +449,7 @@ export default function LayersSales() {
           </tbody>
         </Table>
       </Card>
-      <div className="mt-3 flex flex-wrap gap-5 text-[13.5px] text-[#465657]">
+      <div className="mt-3 flex flex-wrap gap-5 text-[13.5px] text-[#5e6b66]">
         <div>
           Owed to the farm: <span className="font-bold text-[#b57a12]">{fmtN(receivables)}</span>
         </div>

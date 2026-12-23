@@ -46,14 +46,14 @@ export default async function PortalPayments(props: PageProps<"/portal/payments"
           label="Overdue"
           value={naira.format(overdue)}
           sub={overdue > 0 ? "From previous weeks — pauses ordering" : "Nothing overdue"}
-          color={overdue > 0 ? "#c7402f" : "#0d1d1d"}
+          color={overdue > 0 ? "#c7264b" : "#111814"}
         />
         <Kpi label="Paid this month" value={naira.format(paidThisMonth)} sub="Money received by the farm" color="#016559" />
         <Kpi
           label="Credit"
           value={naira.format(Math.max(0, d.credit))}
           sub="Used on your next invoice"
-          color={d.credit > 0 ? "#016559" : "#0d1d1d"}
+          color={d.credit > 0 ? "#016559" : "#111814"}
         />
       </div>
 

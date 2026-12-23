@@ -11,12 +11,12 @@ import { confirmDialog } from "@/components/Dialogs";
 import { Badge, Card, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SecondButton, SelectField, TextField } from "@/components/erp/Drawer";
 
-const input = "rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2 text-[14px] outline-none focus:border-[#055a5b]";
+const input = "rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2 text-[14px] outline-none focus:border-[#055a5b]";
 const small = "rounded-md px-1.5 text-[12.5px] font-semibold";
 const STATUS: Record<Animal["status"], { bg: string; fg: string; label: string }> = {
-  active: { bg: "#e3efee", fg: "#044647", label: "on farm" },
+  active: { bg: "#e4f0ef", fg: "#044a4b", label: "on farm" },
   sold: { bg: "#e2f0ed", fg: "#016559", label: "sold" },
-  died: { bg: "#fbeae7", fg: "#c7402f", label: "died" },
+  died: { bg: "#fde8ec", fg: "#c7264b", label: "died" },
   culled: { bg: "#fcf2de", fg: "#9a6a12", label: "culled" },
 };
 const blankAnimal = { id: 0, tag: "", species: "goat", sex: "female", breed: "", born: "", pen: "", purchaseCost: "", notes: "", date: "" };
@@ -185,7 +185,7 @@ export default function RuminantAnimals() {
                 Add another
               </button>
               {birth.young.length > 1 ? (
-                <button type="button" onClick={() => setBirth({ ...birth, young: birth.young.slice(0, -1) })} className="text-[#c7402f] underline">
+                <button type="button" onClick={() => setBirth({ ...birth, young: birth.young.slice(0, -1) })} className="text-[#c7264b] underline">
                   Remove last
                 </button>
               ) : null}
@@ -218,14 +218,14 @@ export default function RuminantAnimals() {
       <Drawer open={viewing !== undefined} onClose={() => setViewId(null)} title={viewing ? `${viewing.tag} · ${speciesOf(viewing.species).one}` : ""} sub={viewing ? `${viewing.sex}, ${animalAge(viewing.born, S.today)} old` : ""} onSubmit={() => setViewId(null)} submitLabel="Done">
         {viewing ? (
           <div className="flex flex-col gap-3 text-[13.5px]">
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-[#f4f6f5] px-4 py-3">
-              <span className="text-[#738080]">Breed</span>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-[#f3f5f4] px-4 py-3">
+              <span className="text-[#8d9893]">Breed</span>
               <span>{viewing.breed || "—"}</span>
-              <span className="text-[#738080]">Pen</span>
+              <span className="text-[#8d9893]">Pen</span>
               <span>{viewing.pen || "—"}</span>
-              <span className="text-[#738080]">{viewing.source === "born" ? "Born here to" : "Bought"}</span>
+              <span className="text-[#8d9893]">{viewing.source === "born" ? "Born here to" : "Bought"}</span>
               <span>{viewing.source === "born" ? viewing.dam : `${fmtD(viewing.joined)}${viewing.purchaseCost ? ` · ${fmtN(viewing.purchaseCost)}` : ""}`}</span>
-              <span className="text-[#738080]">Status</span>
+              <span className="text-[#8d9893]">Status</span>
               <span>
                 {STATUS[viewing.status].label}
                 {viewing.leftOn ? ` ${fmtD(viewing.leftOn)}` : ""}
@@ -233,33 +233,33 @@ export default function RuminantAnimals() {
               </span>
             </div>
             <div>
-              <div className="mb-1 font-semibold text-[#465657]">Weights</div>
-              {weightsOf(viewing, S.animalWeights).length === 0 ? <div className="text-[#84908f]">Not weighed yet.</div> : null}
+              <div className="mb-1 font-semibold text-[#5e6b66]">Weights</div>
+              {weightsOf(viewing, S.animalWeights).length === 0 ? <div className="text-[#8d9893]">Not weighed yet.</div> : null}
               {weightsOf(viewing, S.animalWeights).slice(0, 8).map((w) => (
-                <div key={w.id} className="flex justify-between border-t border-[#ebf0ef] py-1.5">
+                <div key={w.id} className="flex justify-between border-t border-[#e8ecea] py-1.5">
                   <span>{fmtD(w.date)}</span>
                   <span className="font-semibold">{w.kg} kg</span>
                 </div>
               ))}
             </div>
             <div>
-              <div className="mb-1 font-semibold text-[#465657]">Health</div>
-              {S.animalHealth.filter((h) => h.animal === viewing.id).length === 0 ? <div className="text-[#84908f]">Nothing recorded.</div> : null}
+              <div className="mb-1 font-semibold text-[#5e6b66]">Health</div>
+              {S.animalHealth.filter((h) => h.animal === viewing.id).length === 0 ? <div className="text-[#8d9893]">Nothing recorded.</div> : null}
               {S.animalHealth
                 .filter((h) => h.animal === viewing.id)
                 .slice(0, 8)
                 .map((h) => (
-                  <div key={h.id} className="flex justify-between border-t border-[#ebf0ef] py-1.5">
+                  <div key={h.id} className="flex justify-between border-t border-[#e8ecea] py-1.5">
                     <span>
                       {fmtD(h.date)} · {h.product}
                     </span>
-                    <span className="text-[#84908f]">{h.kind}</span>
+                    <span className="text-[#8d9893]">{h.kind}</span>
                   </div>
                 ))}
             </div>
             {S.animals.some((a) => a.dam === viewing.tag) ? (
               <div>
-                <div className="mb-1 font-semibold text-[#465657]">Young</div>
+                <div className="mb-1 font-semibold text-[#5e6b66]">Young</div>
                 <div>{S.animals.filter((a) => a.dam === viewing.tag).map((a) => a.tag).join(", ")}</div>
               </div>
             ) : null}
@@ -300,7 +300,7 @@ export default function RuminantAnimals() {
           <tbody>
             {shown.length === 0 ? (
               <TRow>
-                <Td colSpan={7} className="text-[#84908f]">
+                <Td colSpan={7} className="text-[#8d9893]">
                   {S.animals.length ? "No animals match." : "No animals yet — add them, or record a birth."}
                 </Td>
               </TRow>
@@ -313,7 +313,7 @@ export default function RuminantAnimals() {
                 <TRow key={a.id}>
                   <Td>
                     <span className="font-semibold">{a.tag}</span>
-                    <div className="text-[12px] text-[#84908f]">
+                    <div className="text-[12px] text-[#8d9893]">
                       {speciesOf(a.species).one}
                       {a.breed ? ` · ${a.breed}` : ""}
                       {a.dam ? ` · of ${a.dam}` : ""}
@@ -324,7 +324,7 @@ export default function RuminantAnimals() {
                   <Td>{a.pen || "—"}</Td>
                   <Td right>
                     {kg !== undefined ? `${kg} kg` : "—"}
-                    {gain !== null ? <div className="text-[11.5px] text-[#84908f]">{Math.round(gain)} g a day</div> : null}
+                    {gain !== null ? <div className="text-[11.5px] text-[#8d9893]">{Math.round(gain)} g a day</div> : null}
                   </Td>
                   <Td>
                     <Badge label={st.label} bg={st.bg} fg={st.fg} />
@@ -375,7 +375,7 @@ export default function RuminantAnimals() {
                           if (await confirmDialog({ title: `Delete ${a.tag}?`, body: "Its weights and health records go with it.", confirmLabel: "Delete", danger: true }))
                             void S.deleteEntry("animal", a.id);
                         }}
-                        className={`${small} text-[#c7402f] opacity-70 hover:opacity-100`}
+                        className={`${small} text-[#c7264b] opacity-70 hover:opacity-100`}
                       >
                         Delete
                       </button>

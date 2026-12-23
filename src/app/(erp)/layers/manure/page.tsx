@@ -109,7 +109,7 @@ export default function LayersManure() {
               <TextField label="Walk-in buyer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} />
             ) : null}
             {Number(form.bags) > 0 && Number(form.price) > 0 ? (
-              <div className="-mt-1 text-[13px] text-[#465657]">
+              <div className="-mt-1 text-[13px] text-[#5e6b66]">
                 <span className="font-semibold">{fmtN(Number(form.bags) * Number(form.price))}</span> on the invoice — payments are recorded on Sales &amp; invoices.
               </div>
             ) : null}
@@ -149,7 +149,7 @@ export default function LayersManure() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={7} className="text-[#84908f]">
+                <Td colSpan={7} className="text-[#8d9893]">
                   No manure recorded yet.
                 </Td>
               </TRow>
@@ -164,16 +164,16 @@ export default function LayersManure() {
                 <Td>
                   <Badge
                     label={m.kind === "sold" ? "sold" : "collected"}
-                    bg={m.kind === "sold" ? "#e3efee" : "#ebf0ef"}
-                    fg={m.kind === "sold" ? "#044647" : "#5d6b6b"}
+                    bg={m.kind === "sold" ? "#e4f0ef" : "#e8ecea"}
+                    fg={m.kind === "sold" ? "#044a4b" : "#5e6b66"}
                   />
                 </Td>
                 <Td right>{fmtK(m.bags)}</Td>
                 <Td right>{m.kind === "sold" ? fmtN(m.amount) : "—"}</Td>
-                <Td className="text-[#465657]">{m.buyer || "—"}</Td>
+                <Td className="text-[#5e6b66]">{m.buyer || "—"}</Td>
                 <Td right className="whitespace-nowrap">
                   {m.invoiceId ? (
-                    <span className="text-[12px] text-[#84908f]">on INV-{String(m.invoiceId).padStart(5, "0")}</span>
+                    <span className="text-[12px] text-[#8d9893]">on INV-{String(m.invoiceId).padStart(5, "0")}</span>
                   ) : (
                     <>
                       <EditManure m={m} />

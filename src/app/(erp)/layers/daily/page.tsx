@@ -8,8 +8,8 @@ import { Entry, Card, Note, PageHeader, usePaged, useStackLabels } from "@/compo
 import { DayInput } from "@/components/erp/Drawer";
 
 const fieldInput =
-  "w-full min-w-[72px] rounded-[10px] border border-[#d6dfde] bg-white px-2.5 py-2 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15 disabled:bg-[#f4f6f5]";
-const head = "px-2 pb-1.5 text-left text-[12.5px] font-semibold text-[#738080]";
+  "w-full min-w-[72px] rounded-[10px] border border-[#d7ddda] bg-white px-2.5 py-2 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15 disabled:bg-[#f3f5f4]";
+const head = "px-2 pb-1.5 text-left text-[12.5px] font-semibold text-[#8d9893]";
 
 /** A line as typed: feed in bags, eggs in crates and loose pieces. */
 type Line = { crates: string; pieces: string; rejects: string; feedType: string; feedBags: string; died: string; culled: string; litres: string };
@@ -23,7 +23,7 @@ const FIELDS: { key: keyof Line; label: string; step?: string; housed?: boolean 
   { key: "litres", label: "Water (litres)", housed: true },
 ];
 const blank: Line = { crates: "", pieces: "", rejects: "", feedType: "", feedBags: "", died: "", culled: "", litres: "" };
-const typeSelect = "w-full min-w-[120px] rounded-[10px] border border-[#d6dfde] bg-white px-2 py-2 text-[14px] outline-none focus:border-[#055a5b] disabled:bg-[#f4f6f5]";
+const typeSelect = "w-full min-w-[120px] rounded-[10px] border border-[#d7ddda] bg-white px-2 py-2 text-[14px] outline-none focus:border-[#055a5b] disabled:bg-[#f3f5f4]";
 const num = (v: string | undefined) => (v && v.trim() ? Number(v) : 0);
 
 /**
@@ -129,20 +129,20 @@ export default function LayersDaily() {
 
       <Card className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3.5">
         <label className="flex items-center gap-2.5">
-          <span className="text-[13px] font-semibold text-[#465657]">Day</span>
+          <span className="text-[13px] font-semibold text-[#5e6b66]">Day</span>
           <DayInput value={day} onChange={setDay} className={`${fieldInput} w-auto`} />
         </label>
         {date !== S.today ? (
           <span className="text-[13px] font-semibold text-[#9a6a12]">Recording for {fmtD(date)}, not today</span>
         ) : null}
-        <span className="ml-auto text-[13px] text-[#465657]">
+        <span className="ml-auto text-[13px] text-[#5e6b66]">
           Feed on hand: <span className="font-semibold">{fmtBags(Math.max(0, feed.stockKg), bagKg)}</span>
-          {feed.daysCover ? <span className="text-[#84908f]"> · about {feed.daysCover} days</span> : null}
+          {feed.daysCover ? <span className="text-[#8d9893]"> · about {feed.daysCover} days</span> : null}
         </span>
       </Card>
 
       {held.size ? (
-        <div className="mb-4 rounded-2xl border border-[#f0cfc9] bg-[#fbeae7] px-4 py-3 text-[14px] text-[#8a2f22]">
+        <div className="mb-4 rounded-2xl border border-[#f0cfc9] bg-[#fde8ec] px-4 py-3 text-[14px] text-[#a3203f]">
           Drug withdrawal on {fmtD(date)}: {[...held].map(([h]) => h).join(", ")} — good eggs from{" "}
           {held.size > 1 ? "these houses" : "this house"} are recorded as withheld.
         </div>
@@ -151,7 +151,7 @@ export default function LayersDaily() {
       <Entry>
         <Card className="mb-4 overflow-x-auto px-4 py-4">
           {rows.length === 0 ? (
-            <p className="text-[13.5px] text-[#84908f]">No active flocks. Add one on Batches.</p>
+            <p className="text-[13.5px] text-[#8d9893]">No active flocks. Add one on Batches.</p>
           ) : (
             <table ref={table} className="stack-table w-full border-collapse">
               <thead>
@@ -167,10 +167,10 @@ export default function LayersDaily() {
               </thead>
               <tbody>
                 {paged.rows.map((r) => (
-                  <tr key={r.key} className="border-t border-[#ebf0ef]">
+                  <tr key={r.key} className="border-t border-[#e8ecea]">
                     <td className="px-2 py-2 whitespace-nowrap">
                       <div className="font-semibold">{r.batch}</div>
-                      <div className="text-[12px] text-[#84908f]">
+                      <div className="text-[12px] text-[#8d9893]">
                         {r.house || "not in a house"} · {fmtK(r.birds)} birds
                       </div>
                     </td>
@@ -217,7 +217,7 @@ export default function LayersDaily() {
         </Card>
 
         {totals.eggs || totals.kg || totals.died || totals.culled || totals.litres ? (
-          <p className="mb-3 text-[13.5px] text-[#465657]">
+          <p className="mb-3 text-[13.5px] text-[#5e6b66]">
             Day&apos;s total: <span className="font-semibold">{fmtEggs(totals.eggs, S.eggsPerCrate)}</span> ·{" "}
             <span className="font-semibold">{fmtBags(totals.kg, bagKg)}</span> of feed ·{" "}
             <span className="font-semibold">{totals.died}</span> died · <span className="font-semibold">{totals.culled}</span>{" "}
@@ -229,12 +229,12 @@ export default function LayersDaily() {
           <button
             onClick={() => void save()}
             disabled={S.saving}
-            className="font-sub rounded-[10px] bg-[#055a5b] px-6 py-3 text-[15px] text-white transition-colors hover:bg-[#044647] disabled:opacity-50"
+            className="font-sub rounded-[10px] bg-[#055a5b] px-6 py-3 text-[15px] text-white transition-colors hover:bg-[#044a4b] disabled:opacity-50"
           >
             {S.saving ? "Saving…" : date === S.today ? "Save today's records" : `Save records for ${fmtD(date)}`}
           </button>
           {msg ? (
-            <span className={`text-[13.5px] font-semibold ${msg.ok ? "text-[#016559]" : "text-[#c7402f]"}`}>{msg.text}</span>
+            <span className={`text-[13.5px] font-semibold ${msg.ok ? "text-[#016559]" : "text-[#c7264b]"}`}>{msg.text}</span>
           ) : null}
         </div>
       </Entry>

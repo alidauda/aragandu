@@ -112,7 +112,7 @@ export default function FeedRequests() {
           onChange={(v) => setForm({ ...form, product: v })}
           options={S.products.map((p) => ({ label: p.name, value: String(p.id) }))}
         />
-        <p className="text-[12.5px] text-[#84908f]">Requested by {S.viewer.name}.</p>
+        <p className="text-[12.5px] text-[#8d9893]">Requested by {S.viewer.name}.</p>
         <FormError message={error} />
       </Drawer>
       <Card className="overflow-hidden">
@@ -140,11 +140,11 @@ export default function FeedRequests() {
                     {S.products.find((p) => p.id === q.product)!.name}
                   </Td>
                   <Td right>{q.bags}</Td>
-                  <Td className="text-[#465657]">{q.by}</Td>
+                  <Td className="text-[#5e6b66]">{q.by}</Td>
                   <Td>
                     <Badge label={q.status} bg={b.bg} fg={b.fg} />
                     {fulfilledOn(q.id) ? (
-                      <div className="mt-0.5 text-[11.5px] text-[#84908f]">on {fmtD(fulfilledOn(q.id)!)}</div>
+                      <div className="mt-0.5 text-[11.5px] text-[#8d9893]">on {fmtD(fulfilledOn(q.id)!)}</div>
                     ) : null}
                   </Td>
                   <Td right>

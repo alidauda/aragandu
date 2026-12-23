@@ -204,13 +204,13 @@ export default function LayersOrders() {
           <div />
         </FieldRow>
         {formCust && (formCust.price ?? S.cratePrice) > 0 ? (
-          <div className="text-[13px] text-[#465657]">
+          <div className="text-[13px] text-[#5e6b66]">
             {formCust.price ? `${formCust.name}'s own price` : "Crate price"}:{" "}
             <span className="font-semibold">{fmtN(formCust.price ?? S.cratePrice)}</span>
             {Number(form.crates) > 0 ? ` · total ${fmtN(Number(form.crates) * (formCust.price ?? S.cratePrice))}` : ""}
           </div>
         ) : null}
-        {orderError ? <div className="text-[12.5px] text-[#c7402f]">{orderError}</div> : null}
+        {orderError ? <div className="text-[12.5px] text-[#c7264b]">{orderError}</div> : null}
       </Drawer>
       <Drawer
         open={priceOpen}
@@ -228,7 +228,7 @@ export default function LayersOrders() {
           placeholder={String(S.cratePrice)}
         />
         {priceError ? (
-          <div className="text-[12.5px] text-[#c7402f]">{priceError}</div>
+          <div className="text-[12.5px] text-[#c7264b]">{priceError}</div>
         ) : null}
       </Drawer>
       <Drawer
@@ -246,15 +246,15 @@ export default function LayersOrders() {
         submitLabel={payOrder && payAmount > 0 && payAmount < payBalance ? "Record part-payment" : "Record payment"}
       >
         {payOrder ? (
-          <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#f4f6f5] px-3.5 py-3 text-[13px]">
+          <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#f3f5f4] px-3.5 py-3 text-[13px]">
             {[
               ["Order total", fmtN(totalOf(payOrder))],
               ["Paid so far", fmtN(totalOf(payOrder) - payBalance)],
               ["Balance", fmtN(payBalance)],
             ].map(([k, v]) => (
               <div key={k}>
-                <div className="text-[12px] text-[#738080]">{k}</div>
-                <div className="font-semibold text-[#0d1d1d]">{v}</div>
+                <div className="text-[12px] text-[#8d9893]">{k}</div>
+                <div className="font-semibold text-[#111814]">{v}</div>
               </div>
             ))}
           </div>
@@ -294,7 +294,7 @@ export default function LayersOrders() {
         </FieldRow>
         <DayField label="Received on" value={pay.date} onChange={(v) => setPay({ ...pay, date: v })} />
         {payOrder ? <ReceiptList proofs={proofsFor(S.proofs, { orderId: payOrder.id })} /> : null}
-        <div className="text-[12.5px] text-[#5d6b6b]">
+        <div className="text-[12.5px] text-[#5e6b66]">
           Enter only what&apos;s actually in the farm&apos;s account. The buyer sees what&apos;s paid and what&apos;s left.
         </div>
         <FormError message={payError} />
@@ -321,7 +321,7 @@ export default function LayersOrders() {
           </div>
         ) : null}
         {fulfilOrder && Number(fulfilQty) > 0 && Number(fulfilQty) < fulfilOrder.crates ? (
-          <div className="text-[13px] text-[#465657]">
+          <div className="text-[13px] text-[#5e6b66]">
             The other {fulfilOrder.crates - Number(fulfilQty)} crates stay pending as their own order.
           </div>
         ) : null}
@@ -330,7 +330,7 @@ export default function LayersOrders() {
       <Card className="overflow-hidden">
         <div className="flex items-center justify-between px-4 pt-3.5">
           <CardTitle>Orders</CardTitle>
-          <div className="text-[12.5px] text-[#84908f]">
+          <div className="text-[12.5px] text-[#8d9893]">
             {S.cratePrice > 0 ? (
               <>
                 Crate price: {fmtN(S.cratePrice)}
@@ -339,7 +339,7 @@ export default function LayersOrders() {
                   : ""}
               </>
             ) : (
-              <span className="font-semibold text-[#c7402f]">
+              <span className="font-semibold text-[#c7264b]">
                 No crate price set — orders can&apos;t be fulfilled
               </span>
             )}
@@ -371,7 +371,7 @@ export default function LayersOrders() {
             <tbody>
               {rows.length === 0 ? (
                 <TRow>
-                  <Td colSpan={7} className="text-[#84908f]">
+                  <Td colSpan={7} className="text-[#8d9893]">
                     No orders yet. Buyers order from the portal, or use “Order for buyer”.
                   </Td>
                 </TRow>
@@ -391,19 +391,19 @@ export default function LayersOrders() {
                     <Td>
                       <span className="font-semibold">{c.name}</span>
                       {hold ? (
-                        <span className="ml-2 rounded-full bg-[#fbeae7] px-2 py-0.5 text-[11px] font-bold text-[#c7402f]">
+                        <span className="ml-2 rounded-full bg-[#fde8ec] px-2 py-0.5 text-[11px] font-bold text-[#c7264b]">
                           Debt hold — {fmtN(debt[o.cust])}
                         </span>
                       ) : null}
                       {o.notes ? (
-                        <div className="mt-0.5 max-w-[340px] whitespace-normal text-[12.5px] text-[#5d6b6b]">“{o.notes}”</div>
+                        <div className="mt-0.5 max-w-[340px] whitespace-normal text-[12.5px] text-[#5e6b66]">“{o.notes}”</div>
                       ) : null}
                     </Td>
                     <Td right className="font-semibold">
                       {o.crates}
                     </Td>
-                    <Td right className="text-[#465657]">{o.price ? fmtN(o.price) : "—"}</Td>
-                    <Td className="text-[#465657]">
+                    <Td right className="text-[#5e6b66]">{o.price ? fmtN(o.price) : "—"}</Td>
+                    <Td className="text-[#5e6b66]">
                       {usage[o.cust] || 0} of {c.alloc} crates used
                     </Td>
                     <Td>
@@ -422,7 +422,7 @@ export default function LayersOrders() {
                             </div>
                           ) : null}
                           {o.payBy ? (
-                            <div className="mt-1 text-[12px] text-[#84908f]">released {payByTime(o.payBy)} if unpaid</div>
+                            <div className="mt-1 text-[12px] text-[#8d9893]">released {payByTime(o.payBy)} if unpaid</div>
                           ) : null}
                           <div className="mt-0.5">
                             <StaffUpload kind="order" id={o.id} due={balanceOf(o)} />
@@ -432,12 +432,12 @@ export default function LayersOrders() {
                         <Badge label={o.status} bg={b.bg} fg={b.fg} />
                       )}
                       {o.status === "declined" && o.declineReason ? (
-                        <div className="mt-1 text-[12px] text-[#84908f]">{o.declineReason}</div>
+                        <div className="mt-1 text-[12px] text-[#8d9893]">{o.declineReason}</div>
                       ) : null}
                       {/* The buyer's receipt stays one click away, paid or not. */}
                       <ReceiptChip proofs={proofsFor(S.proofs, { orderId: o.id })} />
                       {o.status === "fulfilled" ? (
-                        <div className="mt-1 text-[12px] text-[#84908f]">
+                        <div className="mt-1 text-[12px] text-[#8d9893]">
                           {o.deliveredAt ? "Buyer confirmed receipt" : "Not confirmed by buyer"}
                         </div>
                       ) : null}
@@ -460,7 +460,7 @@ export default function LayersOrders() {
                             <button
                               onClick={() => openPay(o)}
                               disabled={S.saving}
-                              className="rounded-lg border border-[#d6dfde] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b]"
+                              className="rounded-lg border border-[#d7ddda] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b]"
                             >
                               {o.paidSoFar > 0 ? "Record balance" : "Record payment"}
                             </button>
@@ -512,7 +512,7 @@ export default function LayersOrders() {
                                 if (ok) void S.undoOrderPayment(o.id);
                               }}
                               disabled={S.saving}
-                              className="ml-1.5 text-[12px] font-semibold text-[#5d6b6b] underline"
+                              className="ml-1.5 text-[12px] font-semibold text-[#5e6b66] underline"
                             >
                               undo payment
                             </button>

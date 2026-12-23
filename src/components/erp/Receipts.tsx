@@ -11,7 +11,7 @@ import { promptDialog } from "@/components/Dialogs";
 const TONE = {
   submitted: { label: "to check", bg: "#fcf2de", fg: "#9a6a12" },
   accepted: { label: "accepted", bg: "#e2f0ed", fg: "#016559" },
-  rejected: { label: "not accepted", bg: "#fbeae7", fg: "#c7402f" },
+  rejected: { label: "not accepted", bg: "#fde8ec", fg: "#c7264b" },
 } as const;
 
 const when = (iso: string) =>
@@ -47,8 +47,8 @@ export function ReceiptChip({ proofs }: { proofs: PaymentProof[] }) {
       : `Receipt ${TONE[shown[0].status].label}`;
   return (
     <div className="mt-1 text-[12px]" title={`Uploaded by ${[...new Set(shown.map((p) => p.by))].join(", ")}`}>
-      <span className={open.length ? "font-semibold text-[#9a6a12]" : "text-[#84908f]"}>{text}</span>
-      <span className="text-[#84908f]"> · by {[...new Set(shown.map((p) => p.by))].join(", ")}</span>
+      <span className={open.length ? "font-semibold text-[#9a6a12]" : "text-[#8d9893]"}>{text}</span>
+      <span className="text-[#8d9893]"> · by {[...new Set(shown.map((p) => p.by))].join(", ")}</span>
       {[...shown].reverse().map((p, i) => (
         <a
           key={p.id}
@@ -69,31 +69,31 @@ export function ReceiptList({ proofs }: { proofs: PaymentProof[] }) {
   const S = useErp();
   const money = S.canDo("money", "admin");
   if (proofs.length === 0) {
-    return <div className="text-[12.5px] text-[#84908f]">No receipt uploaded for this yet.</div>;
+    return <div className="text-[12.5px] text-[#8d9893]">No receipt uploaded for this yet.</div>;
   }
   const open = proofs.filter((p) => p.status === "submitted");
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[13px] font-semibold text-[#465657]">Receipts</span>
+        <span className="text-[13px] font-semibold text-[#5e6b66]">Receipts</span>
         {open.length > 1 ? (
-          <span className="text-[12.5px] text-[#465657]">
+          <span className="text-[12.5px] text-[#5e6b66]">
             {open.length} to check · <span className="font-semibold">{fmtN(openTotal(open))}</span>
           </span>
         ) : null}
       </div>
       {proofs.map((p) => (
-        <div key={p.id} className="rounded-xl border border-[#e4eaea] px-3 py-2.5">
+        <div key={p.id} className="rounded-xl border border-[#e8ecea] px-3 py-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold">{fmtN(p.amount)}</span>
             <Badge label={TONE[p.status].label} bg={TONE[p.status].bg} fg={TONE[p.status].fg} />
           </div>
-          <div className="mt-0.5 text-[12.5px] text-[#5d6b6b]">
+          <div className="mt-0.5 text-[12.5px] text-[#5e6b66]">
             {[p.reference && `ref ${p.reference}`, `uploaded by ${p.by}`, when(p.createdAt)].filter(Boolean).join(" · ")}
           </div>
-          {p.note ? <div className="mt-0.5 text-[12.5px] text-[#465657]">“{p.note}”</div> : null}
+          {p.note ? <div className="mt-0.5 text-[12.5px] text-[#5e6b66]">“{p.note}”</div> : null}
           {p.status === "rejected" && p.rejectReason ? (
-            <div className="mt-0.5 text-[12.5px] text-[#c7402f]">
+            <div className="mt-0.5 text-[12.5px] text-[#c7264b]">
               Not accepted{p.reviewedBy ? ` by ${p.reviewedBy}` : ""}: {p.rejectReason}
             </div>
           ) : null}

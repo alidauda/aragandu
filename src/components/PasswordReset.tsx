@@ -10,17 +10,17 @@ import { Logo } from "@/components/Logo";
 /** "Forgot password?" and the page its emailed link opens. */
 
 const field =
-  "mt-1.5 w-full rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2.5 text-[14px] text-[#0d1d1d] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
+  "mt-1.5 w-full rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 text-[14px] text-[#111814] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
 const button =
-  "mt-6 w-full rounded-[10px] bg-[#055a5b] px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044647] disabled:opacity-50";
+  "mt-6 w-full rounded-[10px] bg-[#055a5b] px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044a4b] disabled:opacity-50";
 
 function Frame({ caption, title, sub, children }: { caption: string; title: string; sub: string; children: React.ReactNode }) {
   return (
     <AuthFrame variant={caption === "Buyer portal" ? "poultry" : "farm"}>
-      <div className="w-full max-w-[400px] rounded-2xl border border-[#e4eaea] bg-white p-8 shadow-[0_24px_60px_-28px_rgba(5,70,71,0.35)]">
+      <div className="w-full max-w-[400px] rounded-2xl border border-[#e8ecea] bg-white p-8 shadow-[0_24px_60px_-28px_rgba(5,70,71,0.35)]">
         {caption === "Buyer portal" ? <Logo tone="poultry" division="POULTRY" caption={caption} /> : <Logo caption={caption} />}
-        <h1 className="font-display mt-7 text-[26px] font-bold text-[#0d1d1d]">{title}</h1>
-        <p className="mt-1 text-[14px] text-[#5d6b6b]">{sub}</p>
+        <h1 className="font-display mt-7 text-[26px] font-bold text-[#111814]">{title}</h1>
+        <p className="mt-1 text-[14px] text-[#5e6b66]">{sub}</p>
         {children}
       </div>
     </AuthFrame>
@@ -39,7 +39,7 @@ export function ForgotPassword({ portal, emailOn }: { portal: boolean; emailOn: 
   if (!emailOn) {
     return (
       <Frame caption={caption} title="Forgot your password?" sub="Password reset by email isn't switched on yet.">
-        <p className="mt-5 text-[14px] text-[#465657]">
+        <p className="mt-5 text-[14px] text-[#5e6b66]">
           Ask the farm office to send you a new invite link — it lets you choose a new password.
         </p>
         <a href={signInHref(portal)} className="mt-6 block text-center text-[13px] font-semibold text-[#055a5b]">
@@ -76,7 +76,7 @@ export function ForgotPassword({ portal, emailOn }: { portal: boolean; emailOn: 
         </p>
       ) : (
         <form onSubmit={submit}>
-          <label className="mt-6 block text-[13px] font-semibold text-[#465657]">
+          <label className="mt-6 block text-[13px] font-semibold text-[#5e6b66]">
             Email
             <input
               type="email"
@@ -88,7 +88,7 @@ export function ForgotPassword({ portal, emailOn }: { portal: boolean; emailOn: 
               placeholder="you@business.com"
             />
           </label>
-          {error ? <p className="mt-3 text-[13px] text-[#c7402f]">{error}</p> : null}
+          {error ? <p className="mt-3 text-[13px] text-[#c7264b]">{error}</p> : null}
           <button type="submit" disabled={busy} className={button}>
             {busy ? "Sending…" : "Send reset link"}
           </button>
@@ -142,7 +142,7 @@ export function ResetPassword({ token, portal }: { token: string; portal: boolea
   return (
     <Frame caption={caption} title="Choose a new password" sub="At least 8 characters. Your other devices will be signed out.">
       <form onSubmit={submit}>
-        <label className="mt-6 block text-[13px] font-semibold text-[#465657]">
+        <label className="mt-6 block text-[13px] font-semibold text-[#5e6b66]">
           New password
           <input
             type="password"
@@ -153,7 +153,7 @@ export function ResetPassword({ token, portal }: { token: string; portal: boolea
             className={field}
           />
         </label>
-        <label className="mt-4 block text-[13px] font-semibold text-[#465657]">
+        <label className="mt-4 block text-[13px] font-semibold text-[#5e6b66]">
           Confirm new password
           <input
             type="password"
@@ -164,7 +164,7 @@ export function ResetPassword({ token, portal }: { token: string; portal: boolea
             className={field}
           />
         </label>
-        {error ? <p className="mt-3 text-[13px] text-[#c7402f]">{error}</p> : null}
+        {error ? <p className="mt-3 text-[13px] text-[#c7264b]">{error}</p> : null}
         <button type="submit" disabled={busy} className={button}>
           {busy ? "Saving…" : "Change password"}
         </button>

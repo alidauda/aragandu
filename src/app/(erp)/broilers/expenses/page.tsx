@@ -122,7 +122,7 @@ export default function BroilerExpenses() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={6} className="text-[#84908f]">
+                <Td colSpan={6} className="text-[#8d9893]">
                   Nothing recorded for this month yet.
                 </Td>
               </TRow>
@@ -135,7 +135,7 @@ export default function BroilerExpenses() {
                 </Td>
                 <Td>{expenseLabel(e.category)}</Td>
                 <Td>{e.description}</Td>
-                <Td className="text-[#465657]">{e.batch ?? `All ${label.toLowerCase()}`}</Td>
+                <Td className="text-[#5e6b66]">{e.batch ?? `All ${label.toLowerCase()}`}</Td>
                 <Td right className="font-semibold">
                   {fmtKobo(e.amount)}
                 </Td>

@@ -147,14 +147,14 @@ export default function WalkInBuyers() {
           ) : null}
         </FieldRow>
         {qty > 0 && unit ? (
-          <div className="text-[14px] text-[#465657]">
-            Total <span className="font-semibold text-[#0d1d1d]">{fmtN(qty * unit)}</span> at {fmtN(unit)} a crate
+          <div className="text-[14px] text-[#5e6b66]">
+            Total <span className="font-semibold text-[#111814]">{fmtN(qty * unit)}</span> at {fmtN(unit)} a crate
           </div>
         ) : null}
         <DayField label="Sale date" value={form.date} onChange={(v) => setForm({ ...form, date: v })} />
         {money ? (
           <>
-            <label className="flex items-center gap-2 text-[13.5px] text-[#465657]">
+            <label className="flex items-center gap-2 text-[13.5px] text-[#5e6b66]">
               <input
                 type="checkbox"
                 checked={form.paidNow}
@@ -183,7 +183,7 @@ export default function WalkInBuyers() {
             ) : null}
           </>
         ) : (
-          <div className="text-[12.5px] text-[#84908f]">
+          <div className="text-[12.5px] text-[#8d9893]">
             The money waits on Sales &amp; invoices until an admin confirms it.
           </div>
         )}
@@ -264,7 +264,7 @@ export default function WalkInBuyers() {
           <tbody>
             {buyers.length === 0 ? (
               <TRow>
-                <Td colSpan={7} className="text-[#84908f]">
+                <Td colSpan={7} className="text-[#8d9893]">
                   No walk-in sales yet.
                 </Td>
               </TRow>
@@ -276,7 +276,7 @@ export default function WalkInBuyers() {
                 <Td right>{fmtK(b.crates)}</Td>
                 <Td right>{fmtN(b.total)}</Td>
                 <Td right>
-                  <span style={{ color: b.unpaid ? "#9a6a12" : "#84908f" }}>{b.unpaid ? fmtN(b.unpaid) : "—"}</span>
+                  <span style={{ color: b.unpaid ? "#9a6a12" : "#8d9893" }}>{b.unpaid ? fmtN(b.unpaid) : "—"}</span>
                 </Td>
                 <Td>{fmtD(b.last)}</Td>
                 <Td right className="whitespace-nowrap">
@@ -284,12 +284,12 @@ export default function WalkInBuyers() {
                     <>
                       <button
                         onClick={() => startSale(b.name)}
-                        className="rounded-lg border border-[#d6dfde] bg-white px-2.5 py-1 text-[12px] font-semibold text-[#055a5b]"
+                        className="rounded-lg border border-[#d7ddda] bg-white px-2.5 py-1 text-[12px] font-semibold text-[#055a5b]"
                       >
                         Sell again
                       </button>
                       {registered.has(b.name.trim().toLowerCase()) ? (
-                        <span className="ml-2 text-[12px] text-[#84908f]">on the register</span>
+                        <span className="ml-2 text-[12px] text-[#8d9893]">on the register</span>
                       ) : (
                         <button
                           onClick={() => {
@@ -337,7 +337,7 @@ export default function WalkInBuyers() {
                   </Link>
                 </Td>
                 <Td className="font-semibold">{nameOf(v)}</Td>
-                <Td className="text-[#465657]">{v.product}</Td>
+                <Td className="text-[#5e6b66]">{v.product}</Td>
                 <Td right>{v.qty}</Td>
                 <Td right>{fmtN(v.qty * v.price)}</Td>
                 <Td>

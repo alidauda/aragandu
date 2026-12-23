@@ -189,7 +189,7 @@ export default function BroilerSales() {
               />
             </FieldRow>
             {kg > 0 && price > 0 ? (
-              <div className="-mt-1 text-[13px] text-[#465657]">
+              <div className="-mt-1 text-[13px] text-[#5e6b66]">
                 {form.pricing === "bird" && birds > 0 ? `${fmtKg(kg / birds, 2)} a bird · ` : ""}
                 <span className="font-semibold">{fmtN(total)}</span> in all
               </div>
@@ -251,7 +251,7 @@ export default function BroilerSales() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={9} className="text-[#84908f]">
+                <Td colSpan={9} className="text-[#8d9893]">
                   No broilers sold yet.
                 </Td>
               </TRow>
@@ -269,16 +269,16 @@ export default function BroilerSales() {
                   <Td className="font-semibold">{v.name}</Td>
                   <Td>
                     {sale ? "Live" : done ? partOf(done.part).label : v.product}
-                    {sale ? <div className="text-[12px] text-[#84908f]">{sale.batch}</div> : null}
+                    {sale ? <div className="text-[12px] text-[#8d9893]">{sale.batch}</div> : null}
                   </Td>
                   <Td right>{sale ? fmtK(sale.birds) : done?.pieces ? fmtK(done.pieces) : "—"}</Td>
                   <Td right>
                     {sale ? fmtKg(sale.kg, 1) : done ? fmtKg(done.kg, 1) : "—"}
-                    {sale && sale.birds ? <div className="text-[11.5px] text-[#84908f]">{fmtKg(sale.kg / sale.birds, 2)} a bird</div> : null}
+                    {sale && sale.birds ? <div className="text-[11.5px] text-[#8d9893]">{fmtKg(sale.kg / sale.birds, 2)} a bird</div> : null}
                   </Td>
                   <Td right>
                     {fmtN(v.price)}
-                    <div className="text-[11.5px] text-[#84908f]">per {v.unit === "kg" ? "kg" : "bird"}</div>
+                    <div className="text-[11.5px] text-[#8d9893]">per {v.unit === "kg" ? "kg" : "bird"}</div>
                   </Td>
                   <Td right className="font-semibold">
                     {fmtN(v.qty * v.price)}

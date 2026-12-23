@@ -172,7 +172,7 @@ export default function FeedProducts() {
                   <DeleteButton kind="product" id={p.id} what={p.name} />
                   <Recorded at={p.createdAt} />
                 </Td>
-                <Td className="text-xs text-[#84908f]">{p.sku}</Td>
+                <Td className="text-xs text-[#8d9893]">{p.sku}</Td>
                 <Td right>{p.bag} kg</Td>
                 <Td right>{fmtN(p.price)}</Td>
                 <Td right>{fmtK(p.produced)}</Td>

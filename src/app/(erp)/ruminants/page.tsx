@@ -34,7 +34,7 @@ export default function RuminantsOverview() {
         title="Overview"
         sub="Goats, sheep and cattle, each by its tag"
         action={
-          <Link href="/ruminants/animals" className="font-sub rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] text-white hover:bg-[#044647]">
+          <Link href="/ruminants/animals" className="font-sub rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] text-white hover:bg-[#044a4b]">
             Animals
           </Link>
         }
@@ -42,7 +42,7 @@ export default function RuminantsOverview() {
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <Kpi label="On the farm" value={fmtK(on.length)} sub={`${fmtK(on.filter((a) => a.sex === "female").length)} female`} color="#055a5b" />
         <Kpi label="Born this month" value={fmtK(born)} color="#016559" />
-        <Kpi label="Sold this month" value={fmtK(sold)} sub={`${fmtK(died)} died or culled`} color={died ? "#c7402f" : undefined} />
+        <Kpi label="Sold this month" value={fmtK(sold)} sub={`${fmtK(died)} died or culled`} color={died ? "#c7264b" : undefined} />
         <Kpi label="Feed stock" value={fmtBags(Math.max(0, feed), S.feedBagKg)} sub="all types" />
       </div>
       <Card className="overflow-hidden">
@@ -60,7 +60,7 @@ export default function RuminantsOverview() {
             <tbody>
               {rows.length === 0 ? (
                 <TRow>
-                  <Td colSpan={4} className="text-[#84908f]">
+                  <Td colSpan={4} className="text-[#8d9893]">
                     No animals yet — add them on Animals.
                   </Td>
                 </TRow>

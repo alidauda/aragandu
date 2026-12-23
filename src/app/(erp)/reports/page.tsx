@@ -38,7 +38,7 @@ function Section({
         {onCsv ? (
           <button
             onClick={onCsv}
-            className="rounded-lg border border-[#d6dfde] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b]"
+            className="rounded-lg border border-[#d7ddda] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b]"
           >
             Download CSV
           </button>
@@ -139,7 +139,7 @@ export default function Reports() {
           <select
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="rounded-lg border border-[#d6dfde] bg-white px-3 py-1.5 text-[13px]"
+            className="rounded-lg border border-[#d7ddda] bg-white px-3 py-1.5 text-[13px]"
           >
             {months.map((m) => (
               <option key={m} value={m}>
@@ -151,7 +151,7 @@ export default function Reports() {
       />
 
       <FullReportCard today={S.today} scopeLabel={S.farmWide ? "Whole farm" : `For your roles (${roleLabels(S.grants).join(", ")})`} />
-      <div className="mb-2 text-[13px] font-semibold text-[#465657]">Month at a glance</div>
+      <div className="mb-2 text-[13px] font-semibold text-[#5e6b66]">Month at a glance</div>
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         {S.can("eggsales") ? (
           <>
@@ -279,13 +279,13 @@ export default function Reports() {
         <div className="grid grid-cols-2 gap-3 text-[13px] lg:grid-cols-4">
           <div>
             Feed cost per crate: <b>{feedCost.perCrate ? fmtN(feedCost.perCrate) : "—"}</b>
-            <span className="text-[#84908f]">
+            <span className="text-[#8d9893]">
               {" "}({fmtK(feedCost.used)} kg at {feedCost.perKg ? fmtN(feedCost.perKg) : "—"}/kg ÷ {fmtK(feedCost.crates)} crates)
             </span>
           </div>
           <div>
             Crates written off: <b>{fmtK(writtenOff)}</b>
-            <span className="text-[#84908f]"> ({(writeOff * 100).toFixed(1)}% of graded)</span>
+            <span className="text-[#8d9893]"> ({(writeOff * 100).toFixed(1)}% of graded)</span>
           </div>
           <div>Birds died: <b>{fmtK(outBy("died"))}</b> · culled: <b>{fmtK(outBy("culled"))}</b></div>
           <div>Spent hens sold: <b>{fmtK(outBy("sold"))}</b></div>
@@ -361,11 +361,11 @@ export default function Reports() {
         <div className="mb-3 grid grid-cols-2 gap-3 text-[13px] lg:grid-cols-4">
           <div>Up to 7 days: <b>{fmtN(aging.current)}</b></div>
           <div>8–30 days: <b>{fmtN(aging.d30)}</b></div>
-          <div>31–60 days: <b className="text-[#c7402f]">{fmtN(aging.d60)}</b></div>
-          <div>Over 60 days: <b className="text-[#c7402f]">{fmtN(aging.over60)}</b></div>
+          <div>31–60 days: <b className="text-[#c7264b]">{fmtN(aging.d60)}</b></div>
+          <div>Over 60 days: <b className="text-[#c7264b]">{fmtN(aging.over60)}</b></div>
         </div>
         {debtors.length === 0 ? (
-          <div className="text-[13px] text-[#84908f]">No buyer owes anything.</div>
+          <div className="text-[13px] text-[#8d9893]">No buyer owes anything.</div>
         ) : (
           <Table pager={paged.pager}>
             <THead>
@@ -379,7 +379,7 @@ export default function Reports() {
               {paged.rows.map((d) => (
                 <TRow key={d.name}>
                   <Td className="font-semibold">{d.name}</Td>
-                  <Td className="text-[#465657]">{d.phone}</Td>
+                  <Td className="text-[#5e6b66]">{d.phone}</Td>
                   <Td right>{d.invoices}</Td>
                   <Td right className="font-semibold">{fmtN(d.owed)}</Td>
                   <Td>{d.oldest}</Td>

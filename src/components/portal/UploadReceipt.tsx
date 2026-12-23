@@ -8,7 +8,7 @@ import { Drawer, FormError } from "@/components/erp/Drawer";
 
 const MAX_MB = 5;
 const field =
-  "w-full rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
+  "w-full rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
 
 /** The buyer's receipts for one order or invoice, newest first. */
 export const receiptsFor = (proofs: PortalProof[], target: { orderId: number } | { invoiceId: number }) =>
@@ -39,7 +39,7 @@ export function ReceiptStatus({ proofs }: { proofs: PortalProof[] }) {
   if (open.length) {
     const total = open.reduce((a, p) => a + p.amount, 0);
     return (
-      <div className="mt-1 text-[12px] text-[#5d6b6b]">
+      <div className="mt-1 text-[12px] text-[#5e6b66]">
         {open.length > 1 ? `${open.length} receipts sent` : "Receipt sent"} · {naira.format(total)} — the farm is checking
         {links([...open].reverse())}
       </div>
@@ -48,14 +48,14 @@ export function ReceiptStatus({ proofs }: { proofs: PortalProof[] }) {
   const last = proofs[0];
   if (last.status === "rejected") {
     return (
-      <div className="mt-1 text-[12px] text-[#c7402f]">
+      <div className="mt-1 text-[12px] text-[#c7264b]">
         Receipt not accepted{last.rejectReason ? `: ${last.rejectReason}` : ""} — send another.
       </div>
     );
   }
   const accepted = proofs.filter((p) => p.status === "accepted");
   return (
-    <div className="mt-1 text-[12px] text-[#5d6b6b]">
+    <div className="mt-1 text-[12px] text-[#5e6b66]">
       {accepted.length > 1 ? `${accepted.length} receipts accepted ✓` : "Receipt accepted ✓"}
       {links([...accepted].reverse())}
     </div>
@@ -163,7 +163,7 @@ export function UploadReceipt({
         className={
           small
             ? "text-[12px] font-semibold text-[#055a5b] underline"
-            : "rounded-[10px] bg-[#055a5b] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#044647]"
+            : "rounded-[10px] bg-[#055a5b] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#044a4b]"
         }
       >
         {label}
@@ -182,9 +182,9 @@ export function UploadReceipt({
         busy={busy}
       >
         {rows.map((r, i) => (
-          <div key={r.key} className={`rounded-xl border px-3 py-3 ${r.error ? "border-[#f0cfc9]" : "border-[#e4eaea]"}`}>
+          <div key={r.key} className={`rounded-xl border px-3 py-3 ${r.error ? "border-[#f0cfc9]" : "border-[#e8ecea]"}`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate text-[13.5px] font-semibold text-[#0d1d1d]">
+              <span className="min-w-0 truncate text-[13.5px] font-semibold text-[#111814]">
                 {rows.length > 1 ? `${i + 1}. ` : ""}
                 {r.file.name}
               </span>
@@ -199,7 +199,7 @@ export function UploadReceipt({
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2.5">
               <label className="block">
-                <div className="mb-1 text-[12.5px] font-semibold text-[#465657]">Amount (₦)</div>
+                <div className="mb-1 text-[12.5px] font-semibold text-[#5e6b66]">Amount (₦)</div>
                 <input
                   type="number"
                   value={r.amount}
@@ -208,7 +208,7 @@ export function UploadReceipt({
                 />
               </label>
               <label className="block">
-                <div className="mb-1 text-[12.5px] font-semibold text-[#465657]">Reference (optional)</div>
+                <div className="mb-1 text-[12.5px] font-semibold text-[#5e6b66]">Reference (optional)</div>
                 <input
                   value={r.reference}
                   onChange={(e) => update(r.key, { reference: e.target.value })}
@@ -217,13 +217,13 @@ export function UploadReceipt({
                 />
               </label>
             </div>
-            {r.error ? <div className="mt-1.5 text-[12.5px] text-[#c7402f]">{r.error}</div> : null}
+            {r.error ? <div className="mt-1.5 text-[12.5px] text-[#c7264b]">{r.error}</div> : null}
           </div>
         ))}
 
         <label className="block cursor-pointer rounded-xl border border-dashed border-[#c5dcd9] px-3 py-3 text-center text-[13.5px] font-semibold text-[#055a5b] hover:bg-[#f3f8f7]">
           {rows.length ? "+ Add another receipt" : "Choose receipts"}
-          <span className="block text-[12px] font-normal text-[#84908f]">
+          <span className="block text-[12px] font-normal text-[#8d9893]">
             JPEG, PNG, WebP or PDF · up to {MAX_MB} MB each · pick several at once if you like
           </span>
           <input
@@ -239,12 +239,12 @@ export function UploadReceipt({
         </label>
 
         {rows.length ? (
-          <div className="flex items-baseline justify-between rounded-[10px] bg-[#f4f6f5] px-3 py-2.5 text-[13.5px]">
-            <span className="text-[#465657]">
+          <div className="flex items-baseline justify-between rounded-[10px] bg-[#f3f5f4] px-3 py-2.5 text-[13.5px]">
+            <span className="text-[#5e6b66]">
               {rows.length > 1 ? `${rows.length} receipts` : "Receipt"} total
             </span>
             <span>
-              <span className="font-semibold text-[#0d1d1d]">{naira.format(total)}</span>
+              <span className="font-semibold text-[#111814]">{naira.format(total)}</span>
               {due > 0 ? (
                 <span className={`ml-1.5 text-[12.5px] ${total === due ? "text-[#016559]" : "text-[#9a6a12]"}`}>
                   of {naira.format(due)}
@@ -256,7 +256,7 @@ export function UploadReceipt({
         ) : null}
 
         <label className="block">
-          <div className="mb-1.5 text-[13px] font-semibold text-[#465657]">Note for the farm (optional)</div>
+          <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Note for the farm (optional)</div>
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}

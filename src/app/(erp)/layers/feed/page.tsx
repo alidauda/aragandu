@@ -41,9 +41,9 @@ import { isDivisionBuyer } from "@/lib/erp/divisions";
 import { EditDelivery, EditFeedUse } from "@/components/erp/EditEntry";
 
 const fieldLabel =
-  "mb-1.5 text-[13px] font-semibold text-[#465657]";
+  "mb-1.5 text-[13px] font-semibold text-[#5e6b66]";
 const fieldInput =
-  "rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
+  "rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
 
 export default function LayersFeed() {
   const S = useErp();
@@ -185,7 +185,7 @@ export default function LayersFeed() {
           />
         </FieldRow>
         {Number(deliv.bags) > 0 ? (
-          <div className="-mt-1 text-[12.5px] text-[#84908f]">
+          <div className="-mt-1 text-[12.5px] text-[#8d9893]">
             {fmtK(Number(deliv.bags) * bagKg)} kg
             {Number(deliv.price) > 0 ? ` · ${fmtN(Number(deliv.bags) * Number(deliv.price))} in all` : ""}
           </div>
@@ -205,7 +205,7 @@ export default function LayersFeed() {
           label="Feed stock"
           value={bags(pos.stockKg)}
           formula={`${bags(pos.external)} bought + ${bags(pos.fromMill)} mill − ${bags(pos.used)} used · ${fmtK(pos.stockKg)} kg`}
-          color={pos.stockKg < 0 ? "#c7402f" : "#055a5b"}
+          color={pos.stockKg < 0 ? "#c7264b" : "#055a5b"}
         />
         <Kpi label="Used today" value={bags(pos.usedToday)} sub={`${fmtK(pos.usedToday)} kg, all houses`} color="#9a6a12" />
         <Kpi label="Days cover" value={String(pos.daysCover)} sub="at the last 7 days' pace" />
@@ -271,11 +271,11 @@ export default function LayersFeed() {
           <button
             onClick={record}
             disabled={S.saving}
-            className="rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044647] disabled:opacity-50"
+            className="rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044a4b] disabled:opacity-50"
           >
             Log feed use
           </button>
-          <div className="ml-auto text-[12.5px] text-[#84908f]">{msg}</div>
+          <div className="ml-auto text-[12.5px] text-[#8d9893]">{msg}</div>
         </Card>
       </Entry>
 
@@ -313,11 +313,11 @@ export default function LayersFeed() {
                       </span>
                     </Td>
                     <Td className="font-semibold">{u.house}</Td>
-                    <Td className="text-[#465657]">{u.batch ?? "—"}</Td>
+                    <Td className="text-[#5e6b66]">{u.batch ?? "—"}</Td>
                     <Td>{feedTypeName(S.products, u.product)}</Td>
                     <Td right>
                       {bags(u.kg)}
-                      <div className="text-[11.5px] text-[#84908f]">{fmtK(u.kg)} kg</div>
+                      <div className="text-[11.5px] text-[#8d9893]">{fmtK(u.kg)} kg</div>
                     </Td>
                     <Td right className="whitespace-nowrap">
                       <EditFeedUse u={u} />
@@ -415,7 +415,7 @@ export default function LayersFeed() {
                       <Td>{feedTypeName(S.products, d.product)}</Td>
                       <Td right>
                         {bags(d.kg)}
-                        <div className="text-[11.5px] text-[#84908f]">{fmtK(d.kg)} kg</div>
+                        <div className="text-[11.5px] text-[#8d9893]">{fmtK(d.kg)} kg</div>
                       </Td>
                       <Td right>{d.pricePerKg ? fmtN(d.pricePerKg * bagKg) : "—"}</Td>
                       <Td right className="whitespace-nowrap">

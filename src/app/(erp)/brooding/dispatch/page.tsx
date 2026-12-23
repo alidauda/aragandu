@@ -121,7 +121,7 @@ export default function BroodingDispatch() {
             </FieldRow>
             <DayField value={form.date} onChange={(v) => setForm({ ...form, date: v })} />
             {ageThen !== null ? (
-              <div className="text-[13px] text-[#465657]">
+              <div className="text-[13px] text-[#5e6b66]">
                 They go to {toBroilers ? "Broilers" : "Layers"} at <span className="font-semibold">{fmtAge(ageThen)}</span> old
                 {toBroilers ? ", starting from their weight now." : ", as a growing flock — mark it in lay on Layers → Batches when it starts laying."}
               </div>
@@ -151,7 +151,7 @@ export default function BroodingDispatch() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={7} className="text-[#84908f]">
+                <Td colSpan={7} className="text-[#8d9893]">
                   Nothing sent on yet.
                 </Td>
               </TRow>
@@ -170,11 +170,11 @@ export default function BroodingDispatch() {
                   <Td right>{age === null ? "—" : fmtAge(age)}</Td>
                   <Td right>
                     {x.kg ? fmtKg(x.kg, 1) : "—"}
-                    {x.kg ? <div className="text-[11.5px] text-[#84908f]">{fmtKg(x.kg / x.birds, 2)} a bird</div> : null}
+                    {x.kg ? <div className="text-[11.5px] text-[#8d9893]">{fmtKg(x.kg / x.birds, 2)} a bird</div> : null}
                   </Td>
                   <Td>
                     <span className="font-semibold">{x.layersBatch ?? x.broilerBatch}</span>
-                    <div className="text-[12px] text-[#84908f]">{x.layersBatch ? "Layers" : "Broilers"}</div>
+                    <div className="text-[12px] text-[#8d9893]">{x.layersBatch ? "Layers" : "Broilers"}</div>
                   </Td>
                   <Td right>
                     <DeleteButton

@@ -14,7 +14,7 @@ export function AuthFrame({
 }) {
   const poultry = variant === "poultry";
   return (
-    <main className="grid min-h-screen bg-[#f4f6f5] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <main className="grid min-h-screen bg-[#f3f5f4] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <aside className={`${poultry ? "pattern-poultry" : "pattern-teal"} hidden flex-col justify-between p-10 lg:flex`}>
         <BrandBadge tone={poultry ? "sun" : "sun"} division={poultry ? "POULTRY" : undefined} height={64} />
         <div className={`max-w-[440px] rounded-sm p-7 ${poultry ? "bg-[#fffbea]" : "bg-[#feea0d]"}`}>
@@ -26,7 +26,7 @@ export function AuthFrame({
           <h2 className="font-display mt-4 text-[38px] uppercase leading-[0.98] text-[#055a5b]">
             {poultry ? "Fresh eggs, ordered your way" : "Honoring a royal agricultural legacy"}
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#0d1d1d]/80">
+          <p className="mt-3 text-[15px] leading-relaxed text-[#111814]/80">
             {poultry
               ? "Order within your weekly allocation, pay online, and follow every order to your door."
               : "Inspiring a new kind of agriculture — one that honors the intelligence of old ways while quietly shaping a future where tradition and innovation grow side by side."}

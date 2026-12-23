@@ -33,8 +33,8 @@ export function PeriodPicker({
           href={href({ period: p.key })}
           className={`rounded-full border px-3 py-1.5 text-[12.5px] font-semibold ${
             period.preset === p.key
-              ? "border-[#055a5b] bg-[#e3efee] text-[#044647]"
-              : "border-[#d6dfde] bg-white text-[#465657] hover:border-[#055a5b]"
+              ? "border-[#055a5b] bg-[#e4f0ef] text-[#044a4b]"
+              : "border-[#d7ddda] bg-white text-[#5e6b66] hover:border-[#055a5b]"
           }`}
         >
           {p.label}
@@ -50,17 +50,17 @@ export function PeriodPicker({
           value={from}
           max={today}
           onChange={(e) => setFrom(e.target.value)}
-          className="font-data rounded-lg border border-[#d6dfde] bg-white px-2 py-1 text-[12.5px]"
+          className="font-data rounded-lg border border-[#d7ddda] bg-white px-2 py-1 text-[12.5px]"
           aria-label="From"
         />
-        <span className="text-[12.5px] text-[#84908f]">to</span>
+        <span className="text-[12.5px] text-[#8d9893]">to</span>
         <input
           type="date"
           name="to"
           value={to}
           max={today}
           onChange={(e) => setTo(e.target.value)}
-          className="font-data rounded-lg border border-[#d6dfde] bg-white px-2 py-1 text-[12.5px]"
+          className="font-data rounded-lg border border-[#d7ddda] bg-white px-2 py-1 text-[12.5px]"
           aria-label="To"
         />
         <button

@@ -119,7 +119,7 @@ export default function FishPonds() {
               <TextField label="Stocked on" type="date" value={form.stocked || S.today} onChange={(v) => setForm({ ...form, stocked: v })} />
               <TextField label="Weight of one (grams)" type="number" value={form.startWeightG} onChange={(v) => setForm({ ...form, startWeightG: v })} />
             </FieldRow>
-            <div className="-mt-2 text-[12px] text-[#84908f]">
+            <div className="-mt-2 text-[12px] text-[#8d9893]">
               Used to work out how much the fish have gained, for FCR. Fingerlings are usually 3–10 g; juveniles 20–50 g.
             </div>
           </>
@@ -166,7 +166,7 @@ export default function FishPonds() {
           <tbody>
             {batches.length === 0 ? (
               <TRow>
-                <Td colSpan={9} className="text-[#84908f]">
+                <Td colSpan={9} className="text-[#8d9893]">
                   No stockings yet.
                 </Td>
               </TRow>
@@ -177,7 +177,7 @@ export default function FishPonds() {
                 <TRow key={b.batch}>
                   <Td>
                     <span className="font-semibold">{b.batch}</span>
-                    <div className="text-[12px] text-[#84908f]">
+                    <div className="text-[12px] text-[#8d9893]">
                       {fishSpeciesOf(b.species).label}
                       {b.supplier && b.supplier !== "—" ? ` · ${b.supplier}` : ""}
                     </div>
@@ -188,7 +188,7 @@ export default function FishPonds() {
                   <Td right>{fmtG(b.startWeightG)}</Td>
                   <Td right>{fmtK(b.fish)}</Td>
                   <Td right>{fmtK(n)}</Td>
-                  <Td>{b.st === "active" ? <Badge label="growing" bg="#e3efee" fg="#044647" /> : <Badge label={`closed ${b.closedAt ? fmtD(b.closedAt) : ""}`} bg="#ebf0ef" fg="#5d6b6b" />}</Td>
+                  <Td>{b.st === "active" ? <Badge label="growing" bg="#e4f0ef" fg="#044a4b" /> : <Badge label={`closed ${b.closedAt ? fmtD(b.closedAt) : ""}`} bg="#e8ecea" fg="#5e6b66" />}</Td>
                   <Td right className="whitespace-nowrap">
                     {b.st === "active" && n === 0 ? (
                       <button
@@ -214,7 +214,7 @@ export default function FishPonds() {
                           if (await confirmDialog({ title: `Delete ${b.batch}?`, body: "Its daily records, samples and treatments go with it.", confirmLabel: "Delete", danger: true }))
                             void S.deleteFishBatch({ batch: b.batch });
                         }}
-                        className={`${small} text-[#c7402f] opacity-70 hover:opacity-100`}
+                        className={`${small} text-[#c7264b] opacity-70 hover:opacity-100`}
                       >
                         Delete
                       </button>
@@ -253,7 +253,7 @@ export default function FishPonds() {
             <tbody>
               {S.fishPonds.length === 0 ? (
                 <TRow>
-                  <Td colSpan={6} className="text-[#84908f]">
+                  <Td colSpan={6} className="text-[#8d9893]">
                     No ponds yet — add one before stocking.
                   </Td>
                 </TRow>
@@ -284,7 +284,7 @@ export default function FishPonds() {
                             if (await confirmDialog({ title: `Delete ${p.code}?`, body: "Its water readings go with it.", confirmLabel: "Delete", danger: true }))
                               void S.deleteFishPond({ code: p.code });
                           }}
-                          className={`${small} text-[#c7402f] opacity-70 hover:opacity-100`}
+                          className={`${small} text-[#c7264b] opacity-70 hover:opacity-100`}
                         >
                           Delete
                         </button>

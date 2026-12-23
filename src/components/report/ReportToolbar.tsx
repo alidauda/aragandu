@@ -7,7 +7,7 @@ export function ReportToolbar({ excelHref, children }: { excelHref: string; chil
   return (
     <div className="mx-auto mb-4 flex max-w-[1040px] flex-col gap-3 print:hidden">
       <div className="flex flex-wrap items-center gap-2.5">
-        <Link href="/reports" className="rounded-[10px] border border-[#d6dfde] bg-white px-4 py-2 text-[14px] font-semibold text-[#465657]">
+        <Link href="/reports" className="rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2 text-[14px] font-semibold text-[#5e6b66]">
           ← Reports
         </Link>
         <span className="ml-auto" />
@@ -19,7 +19,7 @@ export function ReportToolbar({ excelHref, children }: { excelHref: string; chil
         </a>
         <button
           onClick={() => window.print()}
-          className="rounded-[10px] bg-[#055a5b] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#044647]"
+          className="rounded-[10px] bg-[#055a5b] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#044a4b]"
         >
           Print / save as PDF
         </button>

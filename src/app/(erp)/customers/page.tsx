@@ -241,7 +241,7 @@ export default function Customers() {
         action={
           <>
             {removedCount ? (
-              <label className="flex items-center gap-2 text-[13px] text-[#465657]">
+              <label className="flex items-center gap-2 text-[13px] text-[#5e6b66]">
                 <input
                   type="checkbox"
                   checked={showRemoved}
@@ -302,7 +302,7 @@ export default function Customers() {
                   onChange={(v) => setForm({ ...form, phone: v })}
                   placeholder="0801 234 5678"
                 />
-                <div className="-mt-2 text-[12px] text-[#84908f]">
+                <div className="-mt-2 text-[12px] text-[#8d9893]">
                   The buyer can&apos;t order until an admin sets their weekly crates.
                 </div>
               </>
@@ -314,10 +314,10 @@ export default function Customers() {
               onChange={(v) => setForm({ ...form, email: v })}
               placeholder="orders@business.com"
             />
-            <div className="-mt-2 text-[12px] text-[#84908f]">
+            <div className="-mt-2 text-[12px] text-[#8d9893]">
               Add it now to get their invite link straight away, or invite them later.
             </div>
-            {newError ? <div className="text-[12.5px] text-[#c7402f]">{newError}</div> : null}
+            {newError ? <div className="text-[12.5px] text-[#c7264b]">{newError}</div> : null}
           </>
         )}
       </Drawer>
@@ -349,7 +349,7 @@ export default function Customers() {
               onChange={(v) => setEdit({ ...edit, price: v })}
               placeholder={S.cratePrice ? `${S.cratePrice} (farm price)` : "farm price"}
             />
-            <div className="-mt-2 text-[12px] text-[#84908f]">
+            <div className="-mt-2 text-[12px] text-[#8d9893]">
               Leave empty to use the farm&apos;s crate price{S.cratePrice ? ` (${fmtN(S.cratePrice)})` : ""}. A new
               price applies to their next orders and sales; orders already placed keep theirs.
             </div>
@@ -398,7 +398,7 @@ export default function Customers() {
               value={advance.date}
               onChange={(v) => setAdvance({ ...advance, date: v })}
             />
-            <div className="-mt-2 text-[12px] text-[#84908f]">
+            <div className="-mt-2 text-[12px] text-[#8d9893]">
               Anything they already owe is settled from it first, oldest invoice first.
             </div>
             <FormError message={advanceError} />
@@ -440,7 +440,7 @@ export default function Customers() {
               onChange={(v) => setRefund({ ...refund, reference: v })}
               placeholder="Bank ref"
             />
-            <div className="-mt-2 text-[12px] text-[#84908f]">
+            <div className="-mt-2 text-[12px] text-[#8d9893]">
               Credit holding a paid order that hasn&apos;t been fulfilled can&apos;t be refunded — decline the order first.
             </div>
             <FormError message={refundError} />
@@ -468,7 +468,7 @@ export default function Customers() {
               placeholder="orders@business.com"
             />
             {inviteError ? (
-              <div className="text-[12.5px] text-[#c7402f]">{inviteError}</div>
+              <div className="text-[12.5px] text-[#c7264b]">{inviteError}</div>
             ) : null}
           </>
         )}
@@ -490,7 +490,7 @@ export default function Customers() {
           label="On debt hold"
           value={String(onHold)}
           sub="unpaid pre-week invoices"
-          color="#c7402f"
+          color="#c7264b"
         />
         <Kpi
           label="Weekly crates allocated"
@@ -503,11 +503,11 @@ export default function Customers() {
       <div className="stagger mt-3.5 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <Kpi label="Owed · this week" value={fmtN(aging.current)} sub="invoices up to 7 days old" />
         <Kpi label="Owed · 8–30 days" value={fmtN(aging.d30)} color="#9a6a12" sub="past the debt-hold line" />
-        <Kpi label="Owed · 31–60 days" value={fmtN(aging.d60)} color="#c7402f" sub="chase these" />
+        <Kpi label="Owed · 31–60 days" value={fmtN(aging.d60)} color="#c7264b" sub="chase these" />
         <Kpi
           label="Owed · over 60 days"
           value={fmtN(aging.over60)}
-          color="#c7402f"
+          color="#c7264b"
           sub={credit ? `${fmtN(credit)} held as buyer credit` : "no buyer credit held"}
         />
       </div>
@@ -526,12 +526,12 @@ export default function Customers() {
           <tbody>
             {paged.rows.map((c) => (
               <TRow key={c.id}>
-                <Td className={c.archived ? "text-[#84908f]" : ""}>
+                <Td className={c.archived ? "text-[#8d9893]" : ""}>
                   <button type="button" onClick={() => setViewFor(c.id)} className="text-left font-semibold hover:text-[#055a5b]">
                     {c.name}
                   </button>
                   {c.archived ? (
-                    <span className="ml-2 rounded-full bg-[#ebf0ef] px-2 py-0.5 text-[11px] font-semibold text-[#5d6b6b]">
+                    <span className="ml-2 rounded-full bg-[#e8ecea] px-2 py-0.5 text-[11px] font-semibold text-[#5e6b66]">
                       removed
                     </span>
                   ) : null}
@@ -543,37 +543,37 @@ export default function Customers() {
                       {fmtN(c.price)}/crate
                     </span>
                   ) : null}
-                  <div className="text-[12px] text-[#84908f]">
+                  <div className="text-[12px] text-[#8d9893]">
                     {[c.phone, c.logins.length ? "portal login" : pendingFor(c.id) ? "invited" : null].filter(Boolean).join(" · ") || "—"}
                   </div>
                 </Td>
                 <Td right>
                   <span className="font-data">
-                    {c.used} <span className="text-[#84908f]">/ {c.alloc}</span>
+                    {c.used} <span className="text-[#8d9893]">/ {c.alloc}</span>
                   </span>
-                  <div className="text-[11.5px] text-[#84908f]">crates</div>
+                  <div className="text-[11.5px] text-[#8d9893]">crates</div>
                 </Td>
                 <Td right className="font-semibold">
-                  <span style={{ color: c.owed ? "#9a6a12" : "#84908f" }}>{c.owed ? fmtN(c.owed) : "—"}</span>
+                  <span style={{ color: c.owed ? "#9a6a12" : "#8d9893" }}>{c.owed ? fmtN(c.owed) : "—"}</span>
                 </Td>
                 <Td right>
-                  <span style={{ color: c.credit > 0 ? "#016559" : "#84908f" }}>
+                  <span style={{ color: c.credit > 0 ? "#016559" : "#8d9893" }}>
                     {c.credit > 0 ? fmtN(c.credit) : "—"}
                   </span>
-                  {held(c.id) > 0 ? <div className="text-[11.5px] text-[#84908f]">{fmtN(held(c.id))} held</div> : null}
+                  {held(c.id) > 0 ? <div className="text-[11.5px] text-[#8d9893]">{fmtN(held(c.id))} held</div> : null}
                 </Td>
                 <Td>
                   <Badge
                     label={c.hold ? "debt hold" : "good standing"}
-                    bg={c.hold ? "#fbeae7" : "#e2f0ed"}
-                    fg={c.hold ? "#c7402f" : "#016559"}
+                    bg={c.hold ? "#fde8ec" : "#e2f0ed"}
+                    fg={c.hold ? "#c7264b" : "#016559"}
                   />
                 </Td>
                 <Td right>
                   <button
                     type="button"
                     onClick={() => setViewFor(c.id)}
-                    className="rounded-lg border border-[#d6dfde] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b]"
+                    className="rounded-lg border border-[#d7ddda] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b]"
                   >
                     View
                   </button>
@@ -594,7 +594,7 @@ export default function Customers() {
       >
         {viewing ? (
           <>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl bg-[#f4f6f5] px-4 py-3.5">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl bg-[#f3f5f4] px-4 py-3.5">
               {[
                 ["This week", `${viewing.used} of ${viewing.alloc} crates`],
                 ["Crate price", `${fmtN(viewing.price ?? S.cratePrice)}${viewing.price ? " (their own)" : ""}`],
@@ -609,8 +609,8 @@ export default function Customers() {
                 ["Standing", viewing.hold ? "debt hold" : "good standing"],
               ].map(([k, v]) => (
                 <div key={k}>
-                  <div className="text-[12px] text-[#738080]">{k}</div>
-                  <div className="text-[14px] font-semibold text-[#0d1d1d]">{v}</div>
+                  <div className="text-[12px] text-[#8d9893]">{k}</div>
+                  <div className="text-[14px] font-semibold text-[#111814]">{v}</div>
                 </div>
               ))}
             </div>
@@ -678,10 +678,10 @@ export default function Customers() {
             ) : null}
 
             <div>
-              <div className="mb-1.5 text-[13px] font-semibold text-[#465657]">Portal login</div>
+              <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Portal login</div>
               {viewing.logins.length ? (
                 viewing.logins.map((l) => (
-                  <div key={l.userId} className="rounded-xl border border-[#e4eaea] px-3 py-2.5">
+                  <div key={l.userId} className="rounded-xl border border-[#e8ecea] px-3 py-2.5">
                     <div className={`text-[14px] ${l.disabled ? "line-through opacity-60" : "font-semibold"}`}>{l.email}</div>
                     {S.isAdmin ? (
                       <div className="mt-1 flex flex-wrap gap-3">
@@ -716,7 +716,7 @@ export default function Customers() {
                   </div>
                 ))
               ) : (
-                <div className="flex flex-wrap items-center gap-2 text-[13.5px] text-[#465657]">
+                <div className="flex flex-wrap items-center gap-2 text-[13.5px] text-[#5e6b66]">
                   {pendingFor(viewing.id) ? <span>Invited · {pendingFor(viewing.id)!.email}</span> : <span>No portal login yet.</span>}
                   {S.canDo("eggsales") && !viewing.archived ? (
                     <ViewAction
@@ -735,21 +735,21 @@ export default function Customers() {
 
             <div>
               <div className="mb-1.5 flex items-baseline justify-between">
-                <span className="text-[13px] font-semibold text-[#465657]">Recent invoices</span>
+                <span className="text-[13px] font-semibold text-[#5e6b66]">Recent invoices</span>
                 <Link href="/layers/sales" className="text-[12px] font-semibold text-[#055a5b]">
                   All sales →
                 </Link>
               </div>
               {viewInvoices.length === 0 ? (
-                <div className="text-[13px] text-[#84908f]">No invoices yet.</div>
+                <div className="text-[13px] text-[#8d9893]">No invoices yet.</div>
               ) : (
                 viewInvoices.map((v) => (
-                  <div key={v.id} className="flex items-center justify-between border-t border-[#ebf0ef] py-2 text-[13.5px]">
+                  <div key={v.id} className="flex items-center justify-between border-t border-[#e8ecea] py-2 text-[13.5px]">
                     <span>
                       <Link href={`/invoices/${v.id}`} className="font-medium text-[#055a5b] hover:underline">
                         {invNo(v.id)}
                       </Link>
-                      <span className="block text-[12.5px] text-[#84908f]">
+                      <span className="block text-[12.5px] text-[#8d9893]">
                         {fmtD(v.date)} · {v.qty} {v.unit || "crates"}
                       </span>
                     </span>
@@ -793,7 +793,7 @@ function ViewAction({
       type="button"
       onClick={onClick}
       className={`rounded-lg border bg-white px-3 py-1.5 text-[12.5px] font-semibold ${
-        danger ? "border-[#f0cfc9] text-[#b3473a]" : "border-[#d6dfde] text-[#055a5b]"
+        danger ? "border-[#f0cfc9] text-[#b3473a]" : "border-[#d7ddda] text-[#055a5b]"
       }`}
     >
       {children}

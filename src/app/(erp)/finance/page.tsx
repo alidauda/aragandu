@@ -10,15 +10,15 @@ import { useErp } from "@/lib/erp/store";
 import { FinanceTabs, MonthSelect } from "@/components/erp/FinanceTabs";
 import { Card, CardTitle, Kpi, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 
-const input = "w-[120px] rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2 text-[14px] outline-none focus:border-[#055a5b]";
+const input = "w-[120px] rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2 text-[14px] outline-none focus:border-[#055a5b]";
 type Summary = ReturnType<typeof monthlySummary>;
 type Flock = Summary["laying"][number];
 
-const moneyColor = (n: number) => (n < 0 ? "#c7402f" : "#016559");
+const moneyColor = (n: number) => (n < 0 ? "#c7264b" : "#016559");
 const net = (n: number) => (n < 0 ? `(${fmtN(-n)})` : fmtN(n));
 
 const Sub = ({ children }: { children: React.ReactNode }) => (
-  <div className="text-[11.5px] text-[#84908f]">{children}</div>
+  <div className="text-[11.5px] text-[#8d9893]">{children}</div>
 );
 
 function FlockHead() {
@@ -43,7 +43,7 @@ function FlockRow({ f }: { f: Flock }) {
     <TRow>
       <Td>
         <span className="font-semibold">{f.batch}</span>
-        <div className="text-[12px] text-[#84908f]">{f.breed}</div>
+        <div className="text-[12px] text-[#8d9893]">{f.breed}</div>
       </Td>
       <Td right>{fmtK(f.birds)}</Td>
       <Td right>{f.ageDays === null ? "—" : fmtAge(f.ageDays)}</Td>
@@ -272,7 +272,7 @@ export default function FinanceSummary() {
           <button
             type="button"
             onClick={exportCsv}
-            className="rounded-[10px] border border-[#d6dfde] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b]"
+            className="rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b]"
           >
             Download CSV
           </button>
@@ -282,11 +282,11 @@ export default function FinanceSummary() {
 
       <Card className="mb-4 flex flex-wrap items-end gap-3 px-4 py-3.5">
         <label>
-          <div className="mb-1.5 text-[13px] font-semibold text-[#465657]">Month</div>
+          <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Month</div>
           <MonthSelect today={S.today} value={month} onChange={(m) => { setMonth(m); setMsg(null); }} />
         </label>
         <label>
-          <div className="mb-1.5 text-[13px] font-semibold text-[#465657]">Layers feed ₦/bag</div>
+          <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Layers feed ₦/bag</div>
           <input
             type="number"
             disabled={!canEdit}
@@ -297,7 +297,7 @@ export default function FinanceSummary() {
           />
         </label>
         <label>
-          <div className="mb-1.5 text-[13px] font-semibold text-[#465657]">Growers feed ₦/bag</div>
+          <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Growers feed ₦/bag</div>
           <input
             type="number"
             disabled={!canEdit}
@@ -318,7 +318,7 @@ export default function FinanceSummary() {
           </button>
         ) : null}
         {msg ? (
-          <span className={`text-[13.5px] font-semibold ${msg.ok ? "text-[#016559]" : "text-[#c7402f]"}`}>{msg.text}</span>
+          <span className={`text-[13.5px] font-semibold ${msg.ok ? "text-[#016559]" : "text-[#c7264b]"}`}>{msg.text}</span>
         ) : !s.price.saved ? (
           <span className="text-[13px] text-[#9a6a12]">No price saved for {label}: using the average cost of feed received.</span>
         ) : null}
@@ -337,7 +337,7 @@ export default function FinanceSummary() {
           <tbody>
             {s.laying.length === 0 ? (
               <TRow>
-                <Td colSpan={10} className="text-[#84908f]">
+                <Td colSpan={10} className="text-[#8d9893]">
                   No laying flocks in {label}.
                 </Td>
               </TRow>

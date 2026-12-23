@@ -16,7 +16,7 @@ import {
 } from "@/components/erp/Drawer";
 import { confirmDialog } from "@/components/Dialogs";
 
-const label = "text-[12.5px] font-medium text-[#738080]";
+const label = "text-[12.5px] font-medium text-[#8d9893]";
 
 /** Birds per house, as typed: house code → count text. */
 type Split = Record<string, string>;
@@ -43,7 +43,7 @@ function SplitEditor({
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between">
-        <span className="text-[13px] font-semibold text-[#465657]">Birds in each house</span>
+        <span className="text-[13px] font-semibold text-[#5e6b66]">Birds in each house</span>
         <span className={`text-[12.5px] font-semibold ${placed === total ? "text-[#016559]" : "text-[#9a6a12]"}`}>
           {fmtK(placed)} of {fmtK(total)} placed
         </span>
@@ -58,9 +58,9 @@ function SplitEditor({
               value={split[h.code] ?? ""}
               onChange={(e) => onChange({ ...split, [h.code]: e.target.value })}
               placeholder="0"
-              className="w-28 rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2 text-[14px]"
+              className="w-28 rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2 text-[14px]"
             />
-            <span className="text-[12px] text-[#84908f]">room for {fmtK(Math.max(0, room(h.code)))}</span>
+            <span className="text-[12px] text-[#8d9893]">room for {fmtK(Math.max(0, room(h.code)))}</span>
           </div>
         ))}
       </div>
@@ -101,7 +101,7 @@ function DeleteBatch({ batch, onError }: { batch: string; onError: (text: string
           if (!r.ok) onError(r.error);
         });
       }}
-      className="rounded-md px-1.5 text-[12px] font-semibold text-[#c7402f] opacity-60 transition-opacity hover:opacity-100 disabled:opacity-30"
+      className="rounded-md px-1.5 text-[12px] font-semibold text-[#c7264b] opacity-60 transition-opacity hover:opacity-100 disabled:opacity-30"
     >
       Delete
     </button>
@@ -357,7 +357,7 @@ export default function LayersBatches() {
           value={form.inLay}
           onChange={(v) => setForm({ ...form, inLay: v })}
         />
-        <div className="-mt-2 text-[12px] text-[#84908f]">
+        <div className="-mt-2 text-[12px] text-[#8d9893]">
           Leave “started laying” empty for pullets — mark the batch in lay when it starts, so %
           production isn&apos;t diluted.
         </div>
@@ -446,7 +446,7 @@ export default function LayersBatches() {
               value={edit.birds}
               onChange={(v) => setEdit({ ...edit, birds: v })}
             />
-            <div className="-mt-2 text-[12px] text-[#84908f]">
+            <div className="-mt-2 text-[12px] text-[#8d9893]">
               {fmtK(editing.mortality)} have left so far, so it has{" "}
               {Number.isInteger(editBirds) && editBirds >= editing.mortality
                 ? `${fmtK(editBirds - editing.mortality)} birds now`
@@ -512,7 +512,7 @@ export default function LayersBatches() {
                 </div>
                 <Badge label={b.st} bg={s.bg} fg={s.fg} />
               </div>
-              <div className="mt-0.5 text-[12.5px] text-[#84908f]">
+              <div className="mt-0.5 text-[12.5px] text-[#8d9893]">
                 {b.breed} · {b.supplier}
               </div>
               <Recorded at={b.createdAt} />
@@ -525,9 +525,9 @@ export default function LayersBatches() {
                 </div>
                 <div>
                   <div className={label}>Birds out</div>
-                  <div className="font-data text-[17px] font-bold text-[#c7402f]">{fmtK(b.mortality)}</div>
+                  <div className="font-data text-[17px] font-bold text-[#c7264b]">{fmtK(b.mortality)}</div>
                   {b.mortality ? (
-                    <div className="text-[11.5px] text-[#84908f]">
+                    <div className="text-[11.5px] text-[#8d9893]">
                       {[
                         b.out.died && `${b.out.died} died`,
                         b.out.culled && `${b.out.culled} culled`,
@@ -545,7 +545,7 @@ export default function LayersBatches() {
                       <div key={p.house} className="text-[14px]">
                         <span className="font-bold">{p.house}</span>
                         {b.placements.length > 1 ? (
-                          <span className="ml-1.5 font-data text-[#5d6b6b]">{fmtK(p.birds)}</span>
+                          <span className="ml-1.5 font-data text-[#5e6b66]">{fmtK(p.birds)}</span>
                         ) : null}
                       </div>
                     ))
@@ -590,14 +590,14 @@ export default function LayersBatches() {
                   </div>
                 </div>
               </div>
-              {batchError?.batch === b.batch ? <p className="mt-2 text-[12.5px] text-[#c7402f]">{batchError.text}</p> : null}
+              {batchError?.batch === b.batch ? <p className="mt-2 text-[12.5px] text-[#c7264b]">{batchError.text}</p> : null}
               {b.st === "closed" && S.isAdmin ? (
-                <div className="mt-3.5 border-t border-[#ebf0ef] pt-3">
+                <div className="mt-3.5 border-t border-[#e8ecea] pt-3">
                   <DeleteBatch batch={b.batch} onError={(text) => setBatchError({ batch: b.batch, text })} />
                 </div>
               ) : null}
               {b.st === "active" ? (
-                <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[#ebf0ef] pt-3">
+                <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[#e8ecea] pt-3">
                   <button
                     onClick={() => {
                       setDeaths("");
@@ -607,7 +607,7 @@ export default function LayersBatches() {
                       setDeathsFor(b.batch);
                     }}
                     disabled={S.saving}
-                    className="rounded-lg border border-[#d6dfde] bg-white px-2.5 py-1 text-[12px] font-semibold text-[#055a5b]"
+                    className="rounded-lg border border-[#d7ddda] bg-white px-2.5 py-1 text-[12px] font-semibold text-[#055a5b]"
                   >
                     Birds out
                   </button>

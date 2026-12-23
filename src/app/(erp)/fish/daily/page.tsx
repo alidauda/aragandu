@@ -14,8 +14,8 @@ import { feedTypeName } from "@/components/erp/FeedTypes";
 import { EditFishDaily } from "@/components/erp/EditEntry";
 
 const num = (v: string | undefined) => (v && v.trim() ? Number(v) : 0);
-const box = "h-[46px] w-full rounded-[10px] border border-[#d7dddb] bg-white px-3.5 text-[20px] font-semibold tabular-nums text-[#111814] outline-none placeholder:font-normal placeholder:text-[#b3bcb8] focus:border-[#055a5b] focus:ring-[3px] focus:ring-[#e4f0ef] disabled:bg-[#f4f6f5]";
-const select = "h-[46px] w-full rounded-[10px] border border-[#d7dddb] bg-white px-3 text-[14px] text-[#111814] outline-none focus:border-[#055a5b] disabled:bg-[#f4f6f5]";
+const box = "h-[46px] w-full rounded-[10px] border border-[#d7dddb] bg-white px-3.5 text-[20px] font-semibold tabular-nums text-[#111814] outline-none placeholder:font-normal placeholder:text-[#b3bcb8] focus:border-[#055a5b] focus:ring-[3px] focus:ring-[#e4f0ef] disabled:bg-[#f3f5f4]";
+const select = "h-[46px] w-full rounded-[10px] border border-[#d7dddb] bg-white px-3 text-[14px] text-[#111814] outline-none focus:border-[#055a5b] disabled:bg-[#f3f5f4]";
 const label = "text-[12.5px] text-[#8d9893]";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -429,7 +429,7 @@ export default function FishDailyEntry() {
                 type="button"
                 onClick={() => void save()}
                 disabled={S.saving || rows.length === 0}
-                className="rounded-[10px] bg-[#055a5b] px-[22px] py-[11px] text-[14px] font-semibold text-white transition-colors hover:bg-[#044647] disabled:opacity-50"
+                className="rounded-[10px] bg-[#055a5b] px-[22px] py-[11px] text-[14px] font-semibold text-white transition-colors hover:bg-[#044a4b] disabled:opacity-50"
               >
                 {S.saving ? "Saving…" : date === S.today ? "Save today's records" : `Save records for ${fmtD(date)}`}
               </button>
@@ -453,7 +453,7 @@ export default function FishDailyEntry() {
             <tbody>
               {S.fishDaily.length === 0 ? (
                 <TRow>
-                  <Td colSpan={6} className="text-[#84908f]">
+                  <Td colSpan={6} className="text-[#8d9893]">
                     No daily records yet.
                   </Td>
                 </TRow>

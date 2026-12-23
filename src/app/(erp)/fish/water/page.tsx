@@ -92,7 +92,7 @@ export default function FishWaterPage() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={9} className="text-[#84908f]">
+                <Td colSpan={9} className="text-[#8d9893]">
                   No water checks yet.
                 </Td>
               </TRow>
@@ -107,7 +107,7 @@ export default function FishWaterPage() {
                   </Td>
                   <Td className="font-semibold">
                     {w.pond}
-                    {w.notes ? <div className="text-[12px] font-normal text-[#84908f]">{w.notes}</div> : null}
+                    {w.notes ? <div className="text-[12px] font-normal text-[#8d9893]">{w.notes}</div> : null}
                   </Td>
                   <Td right>{w.tempC !== undefined ? `${w.tempC} °C` : "—"}</Td>
                   <Td right>{w.ph ?? "—"}</Td>

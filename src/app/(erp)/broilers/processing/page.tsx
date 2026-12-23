@@ -101,7 +101,7 @@ export default function BroilerProcessing() {
               <TextField label="Gizzard (kg)" type="number" value={form.gizzardKg} onChange={(v) => setForm({ ...form, gizzardKg: v })} placeholder="12" />
             </FieldRow>
             {n(form.liveKg) > 0 && n(form.carcassKg) > 0 ? (
-              <div className="-mt-1 text-[13px] text-[#465657]">
+              <div className="-mt-1 text-[13px] text-[#5e6b66]">
                 Carcass is <span className="font-semibold">{pctOf(n(form.carcassKg), n(form.liveKg))}</span> of live weight
                 {n(form.birds) > 0 ? ` · ${fmtKg(n(form.carcassKg) / n(form.birds), 2)} a bird` : ""}
               </div>
@@ -136,7 +136,7 @@ export default function BroilerProcessing() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={9} className="text-[#84908f]">
+                <Td colSpan={9} className="text-[#8d9893]">
                   No birds processed yet.
                 </Td>
               </TRow>
@@ -152,13 +152,13 @@ export default function BroilerProcessing() {
                 <Td right>{fmtKg(p.liveKg, 1)}</Td>
                 <Td right>
                   {fmtKg(p.carcassKg, 1)}
-                  <div className="text-[11.5px] text-[#84908f]">{pctOf(p.carcassKg, p.liveKg)} yield</div>
+                  <div className="text-[11.5px] text-[#8d9893]">{pctOf(p.carcassKg, p.liveKg)} yield</div>
                 </Td>
                 <Td right>{fmtKg(p.headFeetKg, 1)}</Td>
                 <Td right>{fmtKg(p.gizzardKg, 1)}</Td>
                 <Td right>
                   {fmtN(p.cost)}
-                  {p.carcassKg ? <div className="text-[11.5px] text-[#84908f]">{fmtN(p.cost / p.carcassKg)}/kg</div> : null}
+                  {p.carcassKg ? <div className="text-[11.5px] text-[#8d9893]">{fmtN(p.cost / p.carcassKg)}/kg</div> : null}
                 </Td>
                 <Td right>
                   <DeleteButton

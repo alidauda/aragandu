@@ -22,7 +22,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <div className={`rounded-2xl border border-[#e4eaea] bg-white ${className}`}>
+    <div className={`rounded-[14px] border border-[#e8ecea] bg-white ${className}`}>
       {children}
     </div>
   );
@@ -31,7 +31,7 @@ export function Card({
 /** Where a page sits in the app: "Layers", shown above the title. */
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   // In the current division's brand colour (teal outside a division).
-  return <div className="font-sub text-[14px] text-[var(--division,#055a5b)]">{children}</div>;
+  return <div className="text-[13px] text-[#8d9893]">{children}</div>;
 }
 
 type IconType = React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
@@ -45,7 +45,7 @@ export function Kpi({
   value,
   sub,
   formula,
-  color = "#0d1d1d",
+  color = "#111814",
   icon: Icon,
 }: {
   label: string;
@@ -56,28 +56,28 @@ export function Kpi({
   icon?: IconType;
 }) {
   return (
-    <Card className="px-5 py-4">
+    <Card className="px-4 py-4 sm:px-5 sm:py-[18px]">
       <div className="flex items-start justify-between gap-3">
-        <div className="text-[13.5px] font-medium text-[#465657]">{label}</div>
+        <div className="text-[13px] text-[#5e6b66]">{label}</div>
         {Icon ? (
           <span
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
-            style={{ background: `${color === "#0d1d1d" ? "#055a5b" : color}1a`, color: color === "#0d1d1d" ? "#055a5b" : color }}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px]"
+            style={{ background: `${color === "#111814" ? "#055a5b" : color}1a`, color: color === "#111814" ? "#055a5b" : color }}
           >
             <Icon size={17} strokeWidth={2} />
           </span>
         ) : null}
       </div>
       <div
-        className="font-figure mt-1.5 text-[26px] font-bold leading-tight"
+        className="font-figure mt-2 text-[21px] leading-tight sm:text-[26px]"
         style={{ color }}
       >
         {value}
       </div>
       {formula ? (
-        <div className="font-data mt-1 text-[12px] text-[#84908f]">{formula}</div>
+        <div className="font-data mt-1 text-[12px] text-[#8d9893]">{formula}</div>
       ) : null}
-      {sub ? <div className="mt-1 text-[12.5px] text-[#5d6b6b]">{sub}</div> : null}
+      {sub ? <div className="mt-1 text-[12.5px] text-[#5e6b66]">{sub}</div> : null}
     </Card>
   );
 }
@@ -98,19 +98,19 @@ export function ForestTile({
   icon?: IconType;
 }) {
   return (
-    <div className="forest-tile rounded-2xl px-5 py-4 text-white">
+    <div className="forest-tile rounded-[14px] px-5 py-[18px] text-white">
       <div className="flex items-start justify-between gap-3">
-        <div className="text-[13.5px] font-medium text-white/75">{label}</div>
+        <div className="text-[13px] font-medium text-[#bfdcda]">{label}</div>
         {Icon ? (
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-white/12 text-[#feea0d]">
             <Icon size={17} strokeWidth={2} />
           </span>
         ) : null}
       </div>
-      <div className="font-figure mt-1.5 text-[30px] font-bold leading-tight">
+      <div className="font-figure mt-2 text-[32px] leading-tight">
         {value}
       </div>
-      {sub ? <div className="mt-1 text-[12.5px] text-white/70">{sub}</div> : null}
+      {sub ? <div className="mt-1 text-[12.5px] text-[#bfdcda]">{sub}</div> : null}
     </div>
   );
 }
@@ -119,10 +119,9 @@ export function ForestTile({
 export function Badge({ label, bg, fg }: { label: string; bg: string; fg: string }) {
   return (
     <span
-      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-semibold capitalize"
+      className="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-[3px] text-[12px] font-medium capitalize"
       style={{ background: bg, color: fg }}
     >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ background: fg }} />
       {label}
     </span>
   );
@@ -143,12 +142,12 @@ export function Entry({ children, className = "" }: { children: React.ReactNode;
 
 export function CardTitle({ children }: { children: React.ReactNode }) {
   return (
-    <div className="font-sub text-[17px] text-[#0d1d1d]">{children}</div>
+    <div className="text-[15px] font-semibold text-[#111814]">{children}</div>
   );
 }
 
 export function Note({ children }: { children: React.ReactNode }) {
-  return <div className="mt-3 max-w-[78ch] text-[13px] text-[#84908f]">{children}</div>;
+  return <div className="mt-3 max-w-[78ch] text-[13px] text-[#8d9893]">{children}</div>;
 }
 
 export function Th({
@@ -160,7 +159,7 @@ export function Th({
 }) {
   return (
     <th
-      className={`px-4 py-3 text-[12.5px] font-semibold text-[#738080] ${
+      className={`px-4 py-2.5 text-[12px] font-normal text-[#8d9893] ${
         right ? "text-right" : "text-left"
       }`}
     >
@@ -204,7 +203,7 @@ export function Table({ children, pager }: { children: React.ReactNode; pager?: 
       <div className="sm:overflow-x-auto">
         <table
           ref={ref}
-          className="stack-table w-full border-collapse text-[14px] text-[#0d1d1d] sm:min-w-[600px] xl:[&_td]:whitespace-nowrap sm:[&_th]:whitespace-nowrap"
+          className="stack-table w-full border-collapse text-[14px] text-[#111814] sm:min-w-[600px] xl:[&_td]:whitespace-nowrap sm:[&_th]:whitespace-nowrap"
         >
           {children}
         </table>
@@ -248,14 +247,14 @@ export function useStackLabels() {
 export function THead({ children }: { children: React.ReactNode }) {
   return (
     <thead>
-      <tr className="bg-[#f2f6f5]">{children}</tr>
+      <tr className="bg-[#f3f5f4]">{children}</tr>
     </thead>
   );
 }
 
 export function TRow({ children }: { children: React.ReactNode }) {
   return (
-    <tr className="border-t border-[#ebf0ef] transition-colors hover:bg-[#f8fafa]">
+    <tr className="border-t border-[#e8ecea] transition-colors hover:bg-[#f7f8f7]">
       {children}
     </tr>
   );
@@ -280,10 +279,10 @@ export function PageHeader({
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h1 className="font-display mt-1 text-[28px] font-bold leading-[1.15] text-[#0d1d1d] md:text-[32px]">
+        <h1 className="font-display mt-1 text-[26px] leading-[1.2] text-[#111814] md:text-[28px]">
           {title}
         </h1>
-        <p className="mt-1.5 max-w-[64ch] text-[14.5px] text-[#5d6b6b]">{sub}</p>
+        <p className="mt-1.5 max-w-[64ch] text-[14px] text-[#5e6b66]">{sub}</p>
       </div>
       {action ? <div className="flex flex-wrap items-center gap-2.5">{action}</div> : null}
     </div>
@@ -305,7 +304,7 @@ export function PrimaryButton({
     <button
       onClick={onClick}
       disabled={off}
-      className="rounded-[10px] px-3.5 py-1.5 text-[13px] font-semibold text-white transition-colors"
+      className="rounded-[10px] px-4 py-2 text-[13.5px] font-semibold text-white transition-colors"
       style={{ background: off ? "#c0cbca" : "#055a5b" }}
     >
       {children}
@@ -417,7 +416,7 @@ export function DeleteButton({
       }}
       disabled={S.saving}
       title="Delete (admin)"
-      className="rounded-md px-1.5 text-[12px] font-semibold text-[#c7402f] opacity-60 transition-opacity hover:opacity-100 disabled:opacity-30"
+      className="rounded-md px-1.5 text-[12px] font-semibold text-[#c7264b] opacity-60 transition-opacity hover:opacity-100 disabled:opacity-30"
     >
       Delete
     </button>
@@ -440,12 +439,12 @@ export function usePaged<T>(rows: T[], resetOn = "") {
   const setPage = (n: number) => setAt({ page: n, resetOn });
   const start = (page - 1) * PAGE_SIZE;
   const button =
-    "rounded-lg border border-[#d6dfde] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#055a5b] disabled:opacity-40";
+    "rounded-lg border border-[#d7ddda] bg-white px-3 py-1.5 text-[13px] font-medium text-[#111814] hover:bg-[#f7f8f7] disabled:opacity-40";
   return {
     rows: rows.slice(start, start + PAGE_SIZE),
     pager:
       last > 1 ? (
-        <div className="flex items-center justify-between gap-3 border-t border-[#ebf0ef] px-4 py-2.5 text-[13px] text-[#5d6b6b]">
+        <div className="flex items-center justify-between gap-3 border-t border-[#e8ecea] px-4 py-3 text-[13px] text-[#8d9893]">
           <span>
             {start + 1}–{Math.min(start + PAGE_SIZE, rows.length)} of {rows.length}
           </span>
@@ -519,7 +518,7 @@ export function useBulkDelete(
       ) : null,
     bar:
       allowed && picked.length ? (
-        <div className="mx-4 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg bg-[#fbeae7] px-3 py-2 text-[13px] text-[#8a2f22]">
+        <div className="mx-4 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg bg-[#fde8ec] px-3 py-2 text-[13px] text-[#a3203f]">
           <span className="font-semibold">{picked.length} selected</span>
           {picked.length < ids.length ? (
             <button type="button" onClick={() => flip(ids, true)} className="font-semibold underline">
@@ -533,7 +532,7 @@ export function useBulkDelete(
             type="button"
             onClick={() => void remove()}
             disabled={S.saving}
-            className="ml-auto rounded-lg bg-[#c7402f] px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+            className="ml-auto rounded-lg bg-[#c7264b] px-3 py-1.5 font-semibold text-white disabled:opacity-50"
           >
             Delete selected
           </button>
@@ -579,7 +578,7 @@ export function Recorded({ at, date, verb = "recorded" }: { at?: string; date?: 
   return (
     <div
       title={`Recorded ${full}`}
-      className={`mt-0.5 whitespace-nowrap text-[11.5px] font-normal ${late ? "text-[#9a6a12]" : "text-[#84908f]"}`}
+      className={`mt-0.5 whitespace-nowrap text-[11.5px] font-normal ${late ? "text-[#9a6a12]" : "text-[#8d9893]"}`}
     >
       {text}
     </div>

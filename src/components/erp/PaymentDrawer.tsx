@@ -124,7 +124,7 @@ export function usePayments() {
                   onChange={(v) => setPayment({ ...payment, date: v })}
                 />
                 {overpay > 0 ? (
-                  <div className="text-[13px] text-[#465657]">
+                  <div className="text-[13px] text-[#5e6b66]">
                     {fmtN(overpay)} over the balance is kept as {payInvoice.name}&apos;s credit.
                   </div>
                 ) : null}
@@ -133,11 +133,11 @@ export function usePayments() {
             {payInvoice ? <ReceiptList proofs={receiptsOf(S.proofs, payInvoice)} /> : null}
             {payHistory.length ? (
               <div>
-                <div className="mb-1.5 text-[13px] font-semibold text-[#465657]">Payments so far</div>
+                <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Payments so far</div>
                 {payHistory.map((p) => (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between border-t border-[#ebf0ef] py-2 text-[13.5px]"
+                    className="flex items-center justify-between border-t border-[#e8ecea] py-2 text-[13.5px]"
                   >
                     <span>
                       {fmtD(p.date)} · {METHOD[p.method]}
@@ -158,7 +158,7 @@ export function usePayments() {
                           });
                           if (ok) void S.deletePayment(p.id);
                         }}
-                        className="text-[12px] font-semibold text-[#c7402f]"
+                        className="text-[12px] font-semibold text-[#c7264b]"
                       >
                         Remove
                       </button>

@@ -20,8 +20,8 @@ const KIND_TONE: Record<LedgerKind, { bg: string; fg: string }> = {
   order: { bg: "#e8f1fb", fg: "#2f6fb3" },
   advance: { bg: "#e8f1fb", fg: "#2f6fb3" },
   overpayment: { bg: "#fcf2de", fg: "#9a6a12" },
-  refund: { bg: "#fbeae7", fg: "#c7402f" },
-  "credit-used": { bg: "#ebf0ef", fg: "#5d6b6b" },
+  refund: { bg: "#fde8ec", fg: "#c7264b" },
+  "credit-used": { bg: "#e8ecea", fg: "#5e6b66" },
 };
 
 export function PaymentsView({
@@ -63,7 +63,7 @@ export function PaymentsView({
       }))
     );
 
-  const select = "rounded-lg border border-[#d6dfde] bg-white px-2.5 py-1.5 text-[13px]";
+  const select = "rounded-lg border border-[#d7ddda] bg-white px-2.5 py-1.5 text-[13px]";
 
   const paged = usePaged(shown, `${method}|${kind}|${q}`);
   const onlinePage = usePaged(online);
@@ -77,7 +77,7 @@ export function PaymentsView({
           <button
             onClick={exportCsv}
             disabled={shown.length === 0}
-            className="rounded-[10px] border border-[#d6dfde] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b] disabled:opacity-50"
+            className="rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b] disabled:opacity-50"
           >
             Download CSV
           </button>
@@ -90,16 +90,16 @@ export function PaymentsView({
 
       <div className="stagger grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <Kpi label="Received" value={fmtN(totals.received)} sub={`${entries.filter((e) => e.amount > 0 && e.kind !== "credit-used").length} payments`} color="#016559" />
-        <Kpi label="Refunded" value={fmtN(totals.refunded)} sub="Paid back to buyers" color={totals.refunded ? "#c7402f" : "#0d1d1d"} />
+        <Kpi label="Refunded" value={fmtN(totals.refunded)} sub="Paid back to buyers" color={totals.refunded ? "#c7264b" : "#111814"} />
         <Kpi label="Net in" value={fmtN(totals.net)} sub="Received − refunded" />
-        <Kpi label="Credit used on invoices" value={fmtN(totals.creditUsed)} sub="Not new money — paid earlier" color="#5d6b6b" />
+        <Kpi label="Credit used on invoices" value={fmtN(totals.creditUsed)} sub="Not new money — paid earlier" color="#5e6b66" />
       </div>
       <div className="mt-3.5 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         {totals.byMethod.map((m) => (
           <Card key={m.method} className="px-5 py-3.5">
-            <div className="text-[13px] text-[#5d6b6b]">{m.label}</div>
-            <div className="font-figure mt-0.5 text-[20px] font-bold text-[#0d1d1d]">{fmtN(m.amount)}</div>
-            <div className="text-[12px] text-[#84908f]">
+            <div className="text-[13px] text-[#5e6b66]">{m.label}</div>
+            <div className="font-figure mt-0.5 text-[20px] font-bold text-[#111814]">{fmtN(m.amount)}</div>
+            <div className="text-[12px] text-[#8d9893]">
               {totals.received ? `${Math.round((100 * m.amount) / totals.received)}% of received` : "—"}
             </div>
           </Card>
@@ -143,7 +143,7 @@ export function PaymentsView({
             <tbody>
               {shown.length === 0 ? (
                 <TRow>
-                  <Td colSpan={8} className="text-[#84908f]">
+                  <Td colSpan={8} className="text-[#8d9893]">
                     No payments in this period{q || kind || method ? " match the filters" : ""}.
                   </Td>
                 </TRow>
@@ -164,13 +164,13 @@ export function PaymentsView({
                         {e.for}
                       </Link>
                     ) : (
-                      <span className="text-[#465657]">{e.for}</span>
+                      <span className="text-[#5e6b66]">{e.for}</span>
                     )}
                   </Td>
-                  <Td className="text-[#465657]">{e.method ? PAYMENT_METHOD[e.method] : "—"}</Td>
-                  <Td className="!whitespace-normal max-w-[260px] text-[12.5px] text-[#5d6b6b]">{e.reference || "—"}</Td>
-                  <Td className="text-[#465657]">{e.by}</Td>
-                  <Td right className={`font-semibold ${e.kind === "credit-used" ? "text-[#84908f]" : e.amount < 0 ? "text-[#c7402f]" : ""}`}>
+                  <Td className="text-[#5e6b66]">{e.method ? PAYMENT_METHOD[e.method] : "—"}</Td>
+                  <Td className="!whitespace-normal max-w-[260px] text-[12.5px] text-[#5e6b66]">{e.reference || "—"}</Td>
+                  <Td className="text-[#5e6b66]">{e.by}</Td>
+                  <Td right className={`font-semibold ${e.kind === "credit-used" ? "text-[#8d9893]" : e.amount < 0 ? "text-[#c7264b]" : ""}`}>
                     {e.amount < 0 ? "−" : ""}
                     {fmtN(Math.abs(e.amount))}
                     <RowDelete entry={e} />
@@ -206,7 +206,7 @@ export function PaymentsView({
                     <Td>
                       <Badge label={o.status} bg="#fcf2de" fg="#9a6a12" />
                     </Td>
-                    <Td className="font-data text-[12px] text-[#5d6b6b]">{o.reference}</Td>
+                    <Td className="font-data text-[12px] text-[#5e6b66]">{o.reference}</Td>
                     <Td right>{fmtN(o.amount)}</Td>
                   </TRow>
                 ))}
@@ -232,8 +232,8 @@ function HowBuyersPay() {
   const account = [S.bankName, S.accountName, S.accountNumber].filter(Boolean).join(" · ");
   return (
     <Card className="mb-4 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
-      <p className="text-[13.5px] text-[#465657]">
-        <span className="font-semibold text-[#0d1d1d]">Buyers pay: </span>
+      <p className="text-[13.5px] text-[#5e6b66]">
+        <span className="font-semibold text-[#111814]">Buyers pay: </span>
         {live ? (
           "online with Paystack — payments record themselves."
         ) : S.paymentMode === "online" ? (
@@ -279,11 +279,11 @@ function RowDelete({ entry }: { entry: LedgerEntry }) {
             if (!r.ok) setError(r.error);
           });
         }}
-        className="ml-2 text-[12px] font-semibold text-[#c7402f] opacity-60 hover:opacity-100"
+        className="ml-2 text-[12px] font-semibold text-[#c7264b] opacity-60 hover:opacity-100"
       >
         Delete
       </button>
-      {error ? <div className="whitespace-normal text-[12px] font-normal text-[#c7402f]">{error}</div> : null}
+      {error ? <div className="whitespace-normal text-[12px] font-normal text-[#c7264b]">{error}</div> : null}
     </>
   );
 }

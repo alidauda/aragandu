@@ -16,7 +16,7 @@ export function InventoryTabs() {
     { href: "/inventory/assets", label: "Asset register" },
   ];
   return (
-    <div className="mb-4 flex gap-1 border-b border-[#e4eaea]">
+    <div className="mb-4 flex gap-1 border-b border-[#e8ecea]">
       {tabs.map((t) => {
         const on = path === t.href;
         return (
@@ -24,7 +24,7 @@ export function InventoryTabs() {
             key={t.href}
             href={t.href}
             className={`-mb-px border-b-2 px-3.5 py-2 text-[14px] font-semibold transition-colors ${
-              on ? "border-[#055a5b] text-[#055a5b]" : "border-transparent text-[#738080] hover:text-[#0d1d1d]"
+              on ? "border-[#055a5b] text-[#055a5b]" : "border-transparent text-[#8d9893] hover:text-[#111814]"
             }`}
           >
             {t.label}

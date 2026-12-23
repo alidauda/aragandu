@@ -97,7 +97,7 @@ export default function LayersDashboard() {
               ? `about ${feed.daysCover} days · ${fmtBags(feed.usedToday, S.feedBagKg)} used today`
               : `${fmtBags(feed.usedToday, S.feedBagKg)} used today`
           }
-          color={feed.daysCover && feed.daysCover < 7 ? "#c7402f" : undefined}
+          color={feed.daysCover && feed.daysCover < 7 ? "#c7264b" : undefined}
           icon={Wheat}
         />
         <Kpi
@@ -115,9 +115,9 @@ export default function LayersDashboard() {
             <Link
               key={i}
               href={a.href}
-              className="flex items-center gap-2.5 border-b border-[#ebf0ef] py-2.5 text-[14px] last:border-0 hover:text-[#055a5b]"
+              className="flex items-center gap-2.5 border-b border-[#e8ecea] py-2.5 text-[14px] last:border-0 hover:text-[#055a5b]"
             >
-              <span className={`h-2 w-2 shrink-0 rounded-full ${a.tone === "red" ? "bg-[#c7402f]" : "bg-[#d99a2b]"}`} />
+              <span className={`h-2 w-2 shrink-0 rounded-full ${a.tone === "red" ? "bg-[#c7264b]" : "bg-[#d99a2b]"}`} />
               {a.text}
             </Link>
           ))}
@@ -135,9 +135,9 @@ export default function LayersDashboard() {
             {S.prodLog.slice(0, 4).map((p, i) => (
               <div
                 key={i}
-                className="flex items-center gap-3 border-b border-[#ebf0ef] py-[9px]"
+                className="flex items-center gap-3 border-b border-[#e8ecea] py-[9px]"
               >
-                <div className="w-[52px] text-[12.5px] tabular-nums text-[#84908f]">
+                <div className="w-[52px] text-[12.5px] tabular-nums text-[#8d9893]">
                   {fmtD(p.date)}
                 </div>
                 <div className="w-[56px] text-[13.5px] font-bold">{p.house}</div>
@@ -161,13 +161,13 @@ export default function LayersDashboard() {
               return (
                 <div
                   key={o.id}
-                  className="flex items-center justify-between border-b border-[#ebf0ef] py-2"
+                  className="flex items-center justify-between border-b border-[#e8ecea] py-2"
                 >
                   <div>
                     <div className="text-[13.5px] font-semibold">{c.name}</div>
                     <div
                       className="text-xs"
-                      style={{ color: hold ? "#c7402f" : "#84908f" }}
+                      style={{ color: hold ? "#c7264b" : "#8d9893" }}
                     >
                       {hold
                         ? `Debt hold — ${fmtN(debt[o.cust])}`

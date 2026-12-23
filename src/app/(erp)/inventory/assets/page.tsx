@@ -23,7 +23,7 @@ import { confirmDialog, promptDialog } from "@/components/Dialogs";
 
 const DEFAULT_PREFIX = "AF/AD/OFE";
 const conditionOptions = ASSET_CONDITIONS.map((c) => ({ label: CONDITION_LABEL[c], value: c }));
-const small = "rounded-lg border border-[#d6dfde] bg-white px-2.5 py-1.5 text-[13px]";
+const small = "rounded-lg border border-[#d7ddda] bg-white px-2.5 py-1.5 text-[13px]";
 
 /**
  * The asset register: every tagged item (furniture, computers, fans,
@@ -181,7 +181,7 @@ export default function AssetRegister() {
             <a
               href={`/assets/register${printQuery.size ? `?${printQuery}` : ""}`}
               target="_blank"
-              className="rounded-[10px] border border-[#d6dfde] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b]"
+              className="rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b]"
             >
               Print register
             </a>
@@ -191,7 +191,7 @@ export default function AssetRegister() {
                 setImportMsg("");
                 setImportOpen(true);
               }}
-              className="rounded-[10px] border border-[#d6dfde] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b]"
+              className="rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b]"
             >
               Import
             </button>
@@ -217,7 +217,7 @@ export default function AssetRegister() {
           label="Need attention"
           value={String(attention)}
           sub={`${live.filter((a) => a.condition === "lost").length} lost`}
-          color={attention ? "#c7402f" : "#0d1d1d"}
+          color={attention ? "#c7264b" : "#111814"}
         />
       </div>
 
@@ -244,7 +244,7 @@ export default function AssetRegister() {
               </option>
             ))}
           </select>
-          <label className="flex items-center gap-1.5 text-[13px] text-[#465657]">
+          <label className="flex items-center gap-1.5 text-[13px] text-[#5e6b66]">
             <input type="checkbox" checked={showGone} onChange={(e) => setShowGone(e.target.checked)} className="accent-[#055a5b]" />
             Written off
           </label>
@@ -254,8 +254,8 @@ export default function AssetRegister() {
         </div>
 
         {visiblePicked.length ? (
-          <div className="flex flex-wrap items-center gap-2 border-t border-[#ebf0ef] bg-[#f3f8f7] px-4 py-2.5">
-            <span className="text-[13.5px] font-semibold text-[#0d1d1d]">{visiblePicked.length} selected</span>
+          <div className="flex flex-wrap items-center gap-2 border-t border-[#e8ecea] bg-[#f3f8f7] px-4 py-2.5">
+            <span className="text-[13.5px] font-semibold text-[#111814]">{visiblePicked.length} selected</span>
             <input
               list="asset-locations"
               value={bulk.location}
@@ -279,10 +279,10 @@ export default function AssetRegister() {
             >
               Apply
             </button>
-            <button type="button" onClick={() => setPicked(new Set())} className="text-[13px] font-semibold text-[#5d6b6b]">
+            <button type="button" onClick={() => setPicked(new Set())} className="text-[13px] font-semibold text-[#5e6b66]">
               Clear
             </button>
-            {bulkError ? <span className="text-[13px] text-[#c7402f]">{bulkError}</span> : null}
+            {bulkError ? <span className="text-[13px] text-[#c7264b]">{bulkError}</span> : null}
           </div>
         ) : null}
 
@@ -298,7 +298,7 @@ export default function AssetRegister() {
           <tbody>
             {shown.length === 0 ? (
               <TRow>
-                <Td colSpan={6} className="text-[#84908f]">
+                <Td colSpan={6} className="text-[#8d9893]">
                   {S.assets.length ? "Nothing matches the filters." : "No assets yet — add them, or import your register."}
                 </Td>
               </TRow>
@@ -316,24 +316,24 @@ export default function AssetRegister() {
                         aria-label={`Select ${a.tag}`}
                       />
                     ) : null}
-                    <span className={`font-figure font-semibold ${a.disposedAt ? "text-[#84908f] line-through" : ""}`}>{a.tag}</span>
+                    <span className={`font-figure font-semibold ${a.disposedAt ? "text-[#8d9893] line-through" : ""}`}>{a.tag}</span>
                   </label>
                 </Td>
                 <Td className="font-semibold">{a.name}</Td>
-                <Td className="text-[#465657]">{a.location}</Td>
+                <Td className="text-[#5e6b66]">{a.location}</Td>
                 <Td>
                   {a.disposedAt ? (
-                    <Badge label="written off" bg="#ebf0ef" fg="#5d6b6b" />
+                    <Badge label="written off" bg="#e8ecea" fg="#5e6b66" />
                   ) : (
                     <Badge label={CONDITION_LABEL[a.condition]} bg={CONDITION_TONE[a.condition].bg} fg={CONDITION_TONE[a.condition].fg} />
                   )}
                 </Td>
-                <Td className="text-[#465657]">{a.assignedTo || "—"}</Td>
+                <Td className="text-[#5e6b66]">{a.assignedTo || "—"}</Td>
                 <Td right>
                   <button
                     type="button"
                     onClick={() => openView(a)}
-                    className="rounded-lg border border-[#d6dfde] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b]"
+                    className="rounded-lg border border-[#d7ddda] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b]"
                   >
                     View
                   </button>
@@ -387,11 +387,11 @@ export default function AssetRegister() {
           placeholder={String(suggested)}
         />
         {add.prefix.trim() && Number.isInteger(start) && start > 0 && qty > 0 ? (
-          <div className="-mt-1 rounded-[10px] bg-[#f4f6f5] px-3 py-2 text-[13px] text-[#465657]">
-            Tags <span className="font-figure font-semibold text-[#0d1d1d]">{joinTag(add.prefix, start)}</span>
+          <div className="-mt-1 rounded-[10px] bg-[#f3f5f4] px-3 py-2 text-[13px] text-[#5e6b66]">
+            Tags <span className="font-figure font-semibold text-[#111814]">{joinTag(add.prefix, start)}</span>
             {qty > 1 ? (
               <>
-                {" "}to <span className="font-figure font-semibold text-[#0d1d1d]">{joinTag(add.prefix, start + qty - 1)}</span>
+                {" "}to <span className="font-figure font-semibold text-[#111814]">{joinTag(add.prefix, start + qty - 1)}</span>
               </>
             ) : null}
           </div>
@@ -430,14 +430,14 @@ export default function AssetRegister() {
               </>
             ) : null}
             <div>
-              <div className="mb-1.5 text-[13px] font-semibold text-[#465657]">History</div>
+              <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">History</div>
               {viewing.history.length === 0 ? (
-                <div className="text-[13px] text-[#84908f]">Nothing recorded yet.</div>
+                <div className="text-[13px] text-[#8d9893]">Nothing recorded yet.</div>
               ) : (
                 viewing.history.map((h, i) => (
-                  <div key={i} className="border-t border-[#ebf0ef] py-1.5 text-[13px]">
-                    <div className="text-[#0d1d1d]">{h.summary}</div>
-                    <div className="text-[12px] text-[#84908f]">
+                  <div key={i} className="border-t border-[#e8ecea] py-1.5 text-[13px]">
+                    <div className="text-[#111814]">{h.summary}</div>
+                    <div className="text-[12px] text-[#8d9893]">
                       {new Date(h.at).toLocaleString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })} ·{" "}
                       {h.by}
                     </div>
@@ -448,7 +448,7 @@ export default function AssetRegister() {
             {admin ? (
               <div className="flex flex-wrap gap-2">
                 {viewing.disposedAt ? (
-                  <button type="button" onClick={() => void S.restoreAsset(viewing.id)} disabled={S.saving} className="rounded-lg border border-[#d6dfde] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b]">
+                  <button type="button" onClick={() => void S.restoreAsset(viewing.id)} disabled={S.saving} className="rounded-lg border border-[#d7ddda] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b]">
                     Put back on the register
                   </button>
                 ) : (
@@ -521,11 +521,11 @@ export default function AssetRegister() {
           onChange={(e) => setImportText(e.target.value)}
           rows={8}
           placeholder={"S/N\tITEM\tITEM NUMBER\tLOCATION\tCONDITION\n1\tConference table\tAF/AD/OFE/1\tBoard Room\tGOOD"}
-          className="w-full rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2.5 font-mono text-[12.5px]"
+          className="w-full rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 font-mono text-[12.5px]"
         />
         {importText.trim() ? (
-          <div className="rounded-[10px] bg-[#f4f6f5] px-3 py-2.5 text-[13px] text-[#465657]">
-            <div className="font-semibold text-[#0d1d1d]">
+          <div className="rounded-[10px] bg-[#f3f5f4] px-3 py-2.5 text-[13px] text-[#5e6b66]">
+            <div className="font-semibold text-[#111814]">
               {parsed.rows.length} row{parsed.rows.length === 1 ? "" : "s"} ready
               {parsed.issues.length ? ` · ${parsed.issues.length} skipped` : ""}
             </div>
@@ -536,7 +536,7 @@ export default function AssetRegister() {
             ))}
             {parsed.rows.length > 4 ? <div>…and {parsed.rows.length - 4} more</div> : null}
             {parsed.issues.slice(0, 3).map((m) => (
-              <div key={m} className="text-[#c7402f]">
+              <div key={m} className="text-[#c7264b]">
                 {m}
               </div>
             ))}

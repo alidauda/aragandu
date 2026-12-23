@@ -76,7 +76,7 @@ export default function LayersHouses() {
         {edit ? (
           <>
             <TextField label="Name" value={edit.name} onChange={(v) => setEdit({ ...edit, name: v })} />
-            <div className="-mt-2 text-[12px] text-[#84908f]">
+            <div className="-mt-2 text-[12px] text-[#8d9893]">
               Renaming keeps everything recorded under it — production, feed, water, health and batches.
             </div>
             <TextField
@@ -135,7 +135,7 @@ export default function LayersHouses() {
           const pct = Math.min(100, h.utilisation);
           const tone =
             h.utilisation > 100
-              ? "#c7402f"
+              ? "#c7264b"
               : h.utilisation > 85
                 ? "#9a6a12"
                 : "#055a5b";
@@ -158,17 +158,17 @@ export default function LayersHouses() {
                   {h.utilisation.toFixed(0)}%
                 </div>
               </div>
-              <div className="mt-0.5 text-[12.5px] text-[#84908f]">
+              <div className="mt-0.5 text-[12.5px] text-[#8d9893]">
                 {h.batch === "—" ? "Empty" : `Batch ${h.batch}`}
               </div>
               <Recorded at={h.createdAt} />
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#ebf0ef]">
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#e8ecea]">
                 <div
                   className="h-full rounded-full"
                   style={{ width: `${pct}%`, background: tone }}
                 />
               </div>
-              <div className="mt-2 text-[12.5px] tabular-nums text-[#5d6b6b]">
+              <div className="mt-2 text-[12.5px] tabular-nums text-[#5e6b66]">
                 {fmtK(h.birds)} of {fmtK(h.capacity)} birds
               </div>
             </Card>

@@ -33,9 +33,9 @@ import {
 import { DayInput } from "@/components/erp/Drawer";
 import { EditEggMove } from "@/components/erp/EditEntry";
 
-const fieldLabel = "mb-1.5 text-[13px] font-semibold text-[#465657]";
+const fieldLabel = "mb-1.5 text-[13px] font-semibold text-[#5e6b66]";
 const fieldInput =
-  "rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
+  "rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
 
 const OUT_REASONS = ["Breakage", "Spoilage", "Farm use", "Other"];
 const OPENING = "opening stock";
@@ -116,7 +116,7 @@ export default function LayersEggInventory() {
               ? `More than two days' laying — check collections against crates (${S.eggsPerCrate} a crate)`
               : `Good eggs collected, not packed (${S.eggsPerCrate} a crate)`
           }
-          color={ungradedHigh || ungraded < 0 ? "#c7402f" : "#0d1d1d"}
+          color={ungradedHigh || ungraded < 0 ? "#c7264b" : "#111814"}
         />
         <Kpi
           label="Cracked in store"
@@ -129,7 +129,7 @@ export default function LayersEggInventory() {
           label="Written off"
           value={fmtK(nonSaleOut)}
           sub={`${(share * 100).toFixed(1)}% of crates graded in`}
-          color={share > 0.03 ? "#c7402f" : "#9a6a12"}
+          color={share > 0.03 ? "#c7264b" : "#9a6a12"}
         />
       </div>
 
@@ -140,7 +140,7 @@ export default function LayersEggInventory() {
             {pending.map((m) => (
               <div
                 key={m.id}
-                className="flex flex-wrap items-center justify-between gap-2 border-t border-[#ebf0ef] py-2.5 text-[14px]"
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e8ecea] py-2.5 text-[14px]"
               >
                 <span>
                   {fmtD(m.date)} · <span className="font-semibold">{m.crates} crates</span> · {m.reason} ·
@@ -165,7 +165,7 @@ export default function LayersEggInventory() {
                     </button>
                   </span>
                 ) : (
-                  <span className="text-[12.5px] text-[#84908f]">awaiting an admin</span>
+                  <span className="text-[12.5px] text-[#8d9893]">awaiting an admin</span>
                 )}
               </div>
             ))}
@@ -257,11 +257,11 @@ export default function LayersEggInventory() {
           <button
             onClick={record}
             disabled={S.saving}
-            className="rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044647] disabled:opacity-50"
+            className="rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044a4b] disabled:opacity-50"
           >
             Record movement
           </button>
-          <div className="ml-auto text-[12.5px] text-[#84908f]">{msg}</div>
+          <div className="ml-auto text-[12.5px] text-[#8d9893]">{msg}</div>
         </Card>
       </Entry>
 
@@ -295,18 +295,18 @@ export default function LayersEggInventory() {
                   {fmtK(m.crates)}
                 </Td>
                 <Td right>{m.cracked ? fmtEggs(m.cracked, S.eggsPerCrate) : "—"}</Td>
-                <Td className="text-[#465657]">{m.reason && m.reason !== OPENING ? m.reason : "—"}</Td>
-                <Td className="text-[#465657]">{m.requestedBy || "—"}</Td>
+                <Td className="text-[#5e6b66]">{m.reason && m.reason !== OPENING ? m.reason : "—"}</Td>
+                <Td className="text-[#5e6b66]">{m.requestedBy || "—"}</Td>
                 <Td>
                   {m.status === "approved" ? (
-                    <span className="text-[13px] text-[#84908f]">
+                    <span className="text-[13px] text-[#8d9893]">
                       {m.reviewedBy && m.type === "out" ? `approved by ${m.reviewedBy}` : "recorded"}
                     </span>
                   ) : (
                     <Badge
                       label={m.status}
-                      bg={m.status === "pending" ? "#fcf2de" : "#fbeae7"}
-                      fg={m.status === "pending" ? "#9a6a12" : "#c7402f"}
+                      bg={m.status === "pending" ? "#fcf2de" : "#fde8ec"}
+                      fg={m.status === "pending" ? "#9a6a12" : "#c7264b"}
                     />
                   )}
                 </Td>

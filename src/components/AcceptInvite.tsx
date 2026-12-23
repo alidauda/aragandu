@@ -43,27 +43,27 @@ export function AcceptInvite({
   };
 
   const field =
-    "mt-1.5 w-full rounded-lg border border-[#d6dfde] bg-white px-3 py-2.5 text-[14px] text-[#0d1d1d] outline-none focus:border-[#055a5b]";
+    "mt-1.5 w-full rounded-lg border border-[#d7ddda] bg-white px-3 py-2.5 text-[14px] text-[#111814] outline-none focus:border-[#055a5b]";
 
   return (
     <AuthFrame>
       <form
         onSubmit={submit}
-        className="w-full max-w-[400px] rounded-2xl border border-[#e4eaea] bg-white p-8 shadow-[0_24px_60px_-28px_rgba(5,70,71,0.35)]"
+        className="w-full max-w-[400px] rounded-2xl border border-[#e8ecea] bg-white p-8 shadow-[0_24px_60px_-28px_rgba(5,70,71,0.35)]"
       >
         <Logo />
-        <h1 className="font-display mt-7 text-[24px] font-bold text-[#0d1d1d]">Set up your account</h1>
-        <p className="mt-2 text-[13.5px] text-[#5d6b6b]">
+        <h1 className="font-display mt-7 text-[24px] font-bold text-[#111814]">Set up your account</h1>
+        <p className="mt-2 text-[13.5px] text-[#5e6b66]">
           {role !== "customer"
             ? `Welcome, ${name}. Choose a password for your ${role === "admin" ? "admin" : "staff"} account.`
             : `Choose a password to order for ${name} on the buyer portal.`}
         </p>
 
-        <label className="mt-6 block text-[12.5px] font-semibold text-[#465657]">
+        <label className="mt-6 block text-[12.5px] font-semibold text-[#5e6b66]">
           Email (your sign-in name)
-          <input value={email} readOnly className={`${field} bg-[#f4f6f5] text-[#465657]`} />
+          <input value={email} readOnly className={`${field} bg-[#f3f5f4] text-[#5e6b66]`} />
         </label>
-        <label className="mt-4 block text-[12.5px] font-semibold text-[#465657]">
+        <label className="mt-4 block text-[12.5px] font-semibold text-[#5e6b66]">
           Password (8+ characters)
           <input
             type="password"
@@ -74,7 +74,7 @@ export function AcceptInvite({
             className={field}
           />
         </label>
-        <label className="mt-4 block text-[12.5px] font-semibold text-[#465657]">
+        <label className="mt-4 block text-[12.5px] font-semibold text-[#5e6b66]">
           Confirm password
           <input
             type="password"
@@ -86,7 +86,7 @@ export function AcceptInvite({
           />
         </label>
 
-        {error ? <p className="mt-3 text-[13px] text-[#c7402f]">{error}</p> : null}
+        {error ? <p className="mt-3 text-[13px] text-[#c7264b]">{error}</p> : null}
 
         <button
           type="submit"

@@ -26,7 +26,7 @@ export default function BroilersOverview() {
         action={
           <Link
             href={`${S.u.base}/daily`}
-            className="font-sub rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] text-white hover:bg-[#044647]"
+            className="font-sub rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] text-white hover:bg-[#044a4b]"
           >
             Daily entry
           </Link>
@@ -39,9 +39,9 @@ export default function BroilersOverview() {
           label="Feed stock"
           value={fmtBags(Math.max(0, feed.stockKg), S.feedBagKg)}
           sub={feed.daysCover ? `about ${feed.daysCover} days` : "no recent use"}
-          color={feed.stockKg < 0 ? "#c7402f" : undefined}
+          color={feed.stockKg < 0 ? "#c7264b" : undefined}
         />
-        <Kpi label="Died this week" value={fmtK(diedWeek)} sub="last 7 days" color={diedWeek ? "#c7402f" : undefined} />
+        <Kpi label="Died this week" value={fmtK(diedWeek)} sub="last 7 days" color={diedWeek ? "#c7264b" : undefined} />
         <Kpi label="Used today" value={fmtBags(feed.usedToday, S.feedBagKg)} sub="all batches" color="#9a6a12" />
       </div>
 
@@ -64,7 +64,7 @@ export default function BroilersOverview() {
             <tbody>
               {stats.length === 0 ? (
                 <TRow>
-                  <Td colSpan={8} className="text-[#84908f]">
+                  <Td colSpan={8} className="text-[#8d9893]">
                     No batches growing. Add one on Batches.
                   </Td>
                 </TRow>
@@ -73,7 +73,7 @@ export default function BroilersOverview() {
                 <TRow key={b.batch}>
                   <Td>
                     <span className="font-semibold">{b.batch}</span>
-                    <div className="text-[12px] text-[#84908f]">
+                    <div className="text-[12px] text-[#8d9893]">
                       {b.house ?? "no house"} · {b.breed}
                     </div>
                   </Td>
@@ -81,7 +81,7 @@ export default function BroilersOverview() {
                   <Td right>{fmtK(b.alive)}</Td>
                   <Td right>
                     {kg(b.weightKg, 3)}
-                    {b.lastWeighed ? <div className="text-[11.5px] text-[#84908f]">{fmtD(b.lastWeighed)}</div> : null}
+                    {b.lastWeighed ? <div className="text-[11.5px] text-[#8d9893]">{fmtD(b.lastWeighed)}</div> : null}
                   </Td>
                   <Td right>{b.dailyGain === null ? "—" : `${Math.round(b.dailyGain)} g`}</Td>
                   <Td right>{b.fcr === null ? "—" : b.fcr.toFixed(2)}</Td>

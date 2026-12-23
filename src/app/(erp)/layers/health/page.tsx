@@ -234,7 +234,7 @@ export default function LayersHealth() {
           <TextField label="Due on" type="date" value={vax.due} onChange={(v) => setVax({ ...vax, due: v })} />
         )}
         {vaxItem?.withdrawalDays ? (
-          <div className="text-[12.5px] text-[#8a2f22]">
+          <div className="text-[12.5px] text-[#a3203f]">
             {vaxItem.name} has a {vaxItem.withdrawalDays}-day egg withdrawal: eggs from {vaxHouse} are withheld
             after the dose.
           </div>
@@ -349,7 +349,7 @@ export default function LayersHealth() {
                     ? { bg: "#e2f0ed", fg: "#016559" }
                     : status === "due"
                       ? { bg: "#fcf2de", fg: "#9a6a12" }
-                      : { bg: "#fbeae7", fg: "#c7402f" };
+                      : { bg: "#fde8ec", fg: "#c7264b" };
                 return (
                   <TRow key={v.id}>
                     <Td>
@@ -359,14 +359,14 @@ export default function LayersHealth() {
                     <Td className="font-semibold">{itemName(v.item)}</Td>
                     <Td>{v.batch}</Td>
                     <Td>{v.house}</Td>
-                    <Td className="text-[#465657]">{v.route}</Td>
+                    <Td className="text-[#5e6b66]">{v.route}</Td>
                     <Td right>
                       {v.qtyUsed ? `${v.qtyUsed} ${itemUnit(v.item)}` : "—"}
                     </Td>
                     <Td>
                       <Badge label={status} bg={b.bg} fg={b.fg} />
                       {v.withdrawalUntil && v.withdrawalUntil >= S.today ? (
-                        <div className="mt-1 text-[12px] text-[#8a2f22]">eggs withheld to {fmtD(v.withdrawalUntil)}</div>
+                        <div className="mt-1 text-[12px] text-[#a3203f]">eggs withheld to {fmtD(v.withdrawalUntil)}</div>
                       ) : null}
                     </Td>
                     <Td right className="whitespace-nowrap">
@@ -420,14 +420,14 @@ export default function LayersHealth() {
                     <Td className="font-semibold">{itemName(m.item)}</Td>
                     <Td>{m.reason}</Td>
                     <Td>{m.batch}</Td>
-                    <Td className="text-[#465657]">{m.dosage}</Td>
+                    <Td className="text-[#5e6b66]">{m.dosage}</Td>
                     <Td right>
                       {m.qtyUsed ? `${m.qtyUsed} ${itemUnit(m.item)}` : "—"}
                     </Td>
                     <Td>
                       <Badge label={m.status} bg={b.bg} fg={b.fg} />
                       {m.withdrawalUntil && m.withdrawalUntil >= S.today ? (
-                        <div className="mt-1 text-[12px] text-[#8a2f22]">
+                        <div className="mt-1 text-[12px] text-[#a3203f]">
                           {m.house} eggs withheld to {fmtD(m.withdrawalUntil)}
                         </div>
                       ) : null}

@@ -183,7 +183,7 @@ export default function FeedIngredients() {
                 <TRow key={r.id}>
                   <Td>
                     <span className="font-semibold">{r.name}</span>{" "}
-                    <span className="text-xs text-[#84908f]">{r.code}</span>
+                    <span className="text-xs text-[#8d9893]">{r.code}</span>
                     <EditButton
                       onClick={() => {
                         setEdit({ id: r.id, name: r.name, cat: r.cat, reorder: String(r.reorder) });
@@ -193,13 +193,13 @@ export default function FeedIngredients() {
                     <DeleteButton kind="ingredient" id={r.id} what={r.name} />
                     <Recorded at={r.createdAt} />
                   </Td>
-                  <Td className="capitalize text-[#465657]">{r.cat}</Td>
+                  <Td className="capitalize text-[#5e6b66]">{r.cat}</Td>
                   <Td right>{fmtK(r.recv)}</Td>
                   <Td right>{fmtK(r.used)}</Td>
                   <Td right className="font-bold">
                     {fmtK(r.onHand)}
                   </Td>
-                  <Td right className={r.st === "low" ? "font-semibold text-[#9a6a12]" : "text-[#465657]"}>
+                  <Td right className={r.st === "low" ? "font-semibold text-[#9a6a12]" : "text-[#5e6b66]"}>
                     {r.reorder ? fmtK(r.reorder) : "—"}
                   </Td>
                   <Td right>{fmtK(Math.round(r.avg))}</Td>

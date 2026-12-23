@@ -32,7 +32,7 @@ export function FeedStockCard({ rows, bagKg }: { rows: ReturnType<typeof feedByT
                 <Td right>{fmtBags(r.in, bagKg)}</Td>
                 <Td right>{fmtBags(r.used, bagKg)}</Td>
                 <Td right className="font-semibold">
-                  <span style={{ color: r.stock < 0 ? "#c7402f" : undefined }}>{fmtBags(r.stock, bagKg)}</span>
+                  <span style={{ color: r.stock < 0 ? "#c7264b" : undefined }}>{fmtBags(r.stock, bagKg)}</span>
                 </Td>
               </TRow>
             ))}

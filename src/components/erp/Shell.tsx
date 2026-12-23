@@ -32,15 +32,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
         ? { color: "#3b465c", pattern: "pattern-feedmill" }
         : null;
   return (
+    // A grey shell with the sidebar on it, and the page on a white panel beside it.
     <div
-      className="flex h-screen overflow-hidden"
+      className="flex h-screen overflow-hidden bg-[#f7f8f7]"
       style={{ ["--division" as string]: division?.color ?? "#055a5b" }}
     >
       <Sidebar open={menu} onClose={close} />
-      <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+      <div className="flex min-w-0 flex-1 flex-col lg:py-3 lg:pr-3">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-white lg:rounded-2xl lg:border lg:border-[#e8ecea]">
         <TopBar onMenu={() => setMenu(true)} />
-        {division ? <div className={`${division.pattern} h-2 shrink-0`} aria-hidden /> : null}
-        <main className="mx-auto w-full max-w-[1240px] px-4 pb-14 pt-7 md:px-8 md:pt-9">
+        <main className="mx-auto w-full max-w-[1280px] px-4 pb-14 pt-6 md:px-8 md:pt-7">
           {allowed && !toHome && S.readOnly ? (
             <div className="mb-5 rounded-xl border border-[#f0dfb8] bg-[#fdf8ec] px-4 py-2.5 text-[13.5px] text-[#7a5410]">
               <span className="font-semibold">View only.</span> You can look at this page, but you can&apos;t make entries or
@@ -50,9 +51,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {allowed ? (
             toHome ? null : children
           ) : (
-            <div className="mx-auto mt-16 max-w-md rounded-2xl border border-[#e4eaea] bg-white p-8 text-center">
-              <div className="font-display text-[20px] font-bold text-[#0d1d1d]">Not part of your work</div>
-              <p className="mt-2 text-[14px] text-[#5d6b6b]">
+            <div className="mx-auto mt-16 max-w-md rounded-2xl border border-[#e8ecea] bg-white p-8 text-center">
+              <div className="font-display text-[20px] font-bold text-[#111814]">Not part of your work</div>
+              <p className="mt-2 text-[14px] text-[#5e6b66]">
                 Your roles don&apos;t include this part of the farm. Ask the owner or an admin if you need it.
               </p>
               <Link
@@ -64,6 +65,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </div>
           )}
         </main>
+        </div>
       </div>
     </div>
   );

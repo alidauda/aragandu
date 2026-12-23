@@ -87,7 +87,7 @@ export default function BroilerFeed() {
           label="Feed stock"
           value={bags(pos.stockKg)}
           formula={`${bags(pos.external)} bought + ${bags(pos.fromMill)} mill − ${bags(pos.used)} used`}
-          color={pos.stockKg < 0 ? "#c7402f" : "#055a5b"}
+          color={pos.stockKg < 0 ? "#c7264b" : "#055a5b"}
         />
         <Kpi label="Used today" value={bags(pos.usedToday)} sub={`${fmtK(pos.usedToday)} kg`} color="#9a6a12" />
         <Kpi label="Days cover" value={String(pos.daysCover)} sub="at the last 7 days' pace" />
@@ -112,7 +112,7 @@ export default function BroilerFeed() {
               <tbody>
                 {used.length === 0 ? (
                   <TRow>
-                    <Td colSpan={4} className="text-[#84908f]">
+                    <Td colSpan={4} className="text-[#8d9893]">
                       Feed used is entered on Daily entry.
                     </Td>
                   </TRow>
@@ -127,7 +127,7 @@ export default function BroilerFeed() {
                     <Td>{feedTypeName(S.products, r.product)}</Td>
                     <Td right>
                       {bags(r.feedKg)}
-                      <div className="text-[11.5px] text-[#84908f]">{fmtK(r.feedKg)} kg</div>
+                      <div className="text-[11.5px] text-[#8d9893]">{fmtK(r.feedKg)} kg</div>
                     </Td>
                   </TRow>
                 ))}

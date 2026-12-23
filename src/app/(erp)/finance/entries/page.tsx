@@ -119,7 +119,7 @@ export default function FinanceEntries() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={6} className="text-[#84908f]">
+                <Td colSpan={6} className="text-[#8d9893]">
                   Nothing recorded for this month yet.
                 </Td>
               </TRow>
@@ -132,7 +132,7 @@ export default function FinanceEntries() {
                 </Td>
                 <Td>{categoryLabel(e.category)}</Td>
                 <Td>{e.description}</Td>
-                <Td className="text-[#465657]">{e.batch ?? "Whole farm"}</Td>
+                <Td className="text-[#5e6b66]">{e.batch ?? "Whole farm"}</Td>
                 <Td right className="font-semibold">
                   <span style={{ color: e.kind === "income" ? "#016559" : undefined }}>{fmtKobo(e.amount)}</span>
                 </Td>

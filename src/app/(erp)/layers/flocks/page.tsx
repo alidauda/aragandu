@@ -7,7 +7,7 @@ import { useErp } from "@/lib/erp/store";
 import { addDays, flockStats, fmtAge, fmtBags, fmtD, fmtEggs, fmtK } from "@/lib/erp/derive";
 import { Badge, Card, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 
-const input = "rounded-lg border border-[#d6dfde] bg-white px-2.5 py-1.5 text-[13px]";
+const input = "rounded-lg border border-[#d7ddda] bg-white px-2.5 py-1.5 text-[13px]";
 
 /** Compares flocks over a period: eggs, feed, water and birds out — not just pens. */
 export default function FlockAnalysis() {
@@ -91,7 +91,7 @@ export default function FlockAnalysis() {
             type="button"
             onClick={exportCsv}
             disabled={flocks.length === 0}
-            className="rounded-[10px] border border-[#d6dfde] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b] disabled:opacity-50"
+            className="rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b] disabled:opacity-50"
           >
             Download CSV
           </button>
@@ -110,14 +110,14 @@ export default function FlockAnalysis() {
                 setTo(S.today);
               }}
               className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold ${
-                on ? "border-[#055a5b] bg-[#e3efee] text-[#044647]" : "border-[#d6dfde] bg-white text-[#465657]"
+                on ? "border-[#055a5b] bg-[#e4f0ef] text-[#044a4b]" : "border-[#d7ddda] bg-white text-[#5e6b66]"
               }`}
             >
               {label}
             </button>
           );
         })}
-        <span className="ml-auto flex flex-wrap items-center gap-2 text-[13px] text-[#5d6b6b]">
+        <span className="ml-auto flex flex-wrap items-center gap-2 text-[13px] text-[#5e6b66]">
           <input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className={input} aria-label="From" />
           to
           <input type="date" value={to} min={from} max={S.today} onChange={(e) => setTo(e.target.value)} className={input} aria-label="To" />
@@ -143,7 +143,7 @@ export default function FlockAnalysis() {
           <tbody>
             {flocks.length === 0 ? (
               <TRow>
-                <Td colSpan={12} className="text-[#84908f]">
+                <Td colSpan={12} className="text-[#8d9893]">
                   No flocks to show for this period.
                 </Td>
               </TRow>
@@ -155,10 +155,10 @@ export default function FlockAnalysis() {
                     <span className="font-semibold">{f.batch}</span>
                     {f.status === "closed" ? (
                       <span className="ml-2">
-                        <Badge label="closed" bg="#ebf0ef" fg="#5d6b6b" />
+                        <Badge label="closed" bg="#e8ecea" fg="#5e6b66" />
                       </span>
                     ) : null}
-                    <div className="text-[12px] text-[#84908f]">{f.breed}</div>
+                    <div className="text-[12px] text-[#8d9893]">{f.breed}</div>
                   </Td>
                   <Td right>{fmtK(f.birdsNow)}</Td>
                   <Td right>{age(f.ageDays)}</Td>
@@ -171,21 +171,21 @@ export default function FlockAnalysis() {
                   <Td right>{share(f.eggs)}</Td>
                   <Td right>
                     {fmtK(f.rejects)}
-                    <div className="text-[11.5px] text-[#84908f]">{pct(f.rejects, f.eggs)}</div>
+                    <div className="text-[11.5px] text-[#8d9893]">{pct(f.rejects, f.eggs)}</div>
                   </Td>
                   <Td right>{fmtBags(f.feedKg, S.feedBagKg)}</Td>
                   <Td right>{gramsPerBird(f.feedKg, f.feedDays, f.birdsNow)}</Td>
                   <Td right>{fmtK(f.litres)} L</Td>
                   <Td right>
-                    <span style={{ color: f.died ? "#c7402f" : undefined }}>{fmtK(f.died)}</span>
-                    <div className="text-[11.5px] text-[#84908f]">{pct(f.died, f.placed)}</div>
+                    <span style={{ color: f.died ? "#c7264b" : undefined }}>{fmtK(f.died)}</span>
+                    <div className="text-[11.5px] text-[#8d9893]">{pct(f.died, f.placed)}</div>
                   </Td>
                   <Td right>{fmtK(f.culled)}</Td>
                 </TRow>
                 {f.byHouse.length > 1
                   ? f.byHouse.map((h) => (
                       <TRow key={h.house}>
-                        <Td className="text-[#5d6b6b]">
+                        <Td className="text-[#5e6b66]">
                           <span className="sm:pl-4">
                             {f.batch} in {h.house}
                           </span>

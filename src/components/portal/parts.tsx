@@ -29,8 +29,8 @@ import { confirmDialog } from "@/components/Dialogs";
 const TONES = {
   green: { bg: "#e2f0ed", fg: "#016559" },
   amber: { bg: "#fcf2de", fg: "#9a6a12" },
-  red: { bg: "#fbeae7", fg: "#c7402f" },
-  gray: { bg: "#ebf0ef", fg: "#5d6b6b" },
+  red: { bg: "#fde8ec", fg: "#c7264b" },
+  gray: { bg: "#e8ecea", fg: "#5e6b66" },
 } as const;
 
 function Pill({ label, tone }: { label: string; tone: keyof typeof TONES }) {
@@ -70,8 +70,8 @@ function PayToDetails({ payTo }: { payTo: PayTo }) {
     <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[14px]">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
-          <dt className="text-[#5d6b6b]">{k}</dt>
-          <dd className="font-semibold text-[#0d1d1d]">
+          <dt className="text-[#5e6b66]">{k}</dt>
+          <dd className="font-semibold text-[#111814]">
             <span className={k === "Account number" ? "font-figure tracking-wide" : ""}>{v}</span>
             {k === "Account number" ? (
               <button
@@ -98,14 +98,14 @@ export function HowToPay({ payTo }: { payTo: PayTo }) {
   const hasAccount = Boolean(payTo.accountNumber.trim());
   return (
     <Card className="mb-4 border-[#cfe3df] bg-[#f3f8f7] px-5 py-4">
-      <div className="font-sub text-[15px] text-[#0d1d1d]">How to pay</div>
+      <div className="font-sub text-[15px] text-[#111814]">How to pay</div>
       {hasAccount ? (
         <PayToDetails payTo={payTo} />
       ) : (
-        <p className="mt-1 text-[14px] text-[#465657]">Pay the farm by bank transfer or cash, as you normally do.</p>
+        <p className="mt-1 text-[14px] text-[#5e6b66]">Pay the farm by bank transfer or cash, as you normally do.</p>
       )}
-      {payTo.note.trim() ? <p className="mt-2 whitespace-pre-line text-[13.5px] text-[#465657]">{payTo.note.trim()}</p> : null}
-      <p className="mt-2 text-[12.5px] text-[#5d6b6b]">
+      {payTo.note.trim() ? <p className="mt-2 whitespace-pre-line text-[13.5px] text-[#5e6b66]">{payTo.note.trim()}</p> : null}
+      <p className="mt-2 text-[12.5px] text-[#5e6b66]">
         Use your business name as the reference, then upload the receipt on the order. The farm marks it paid once
         the money arrives — then your order goes through.
       </p>
@@ -119,7 +119,7 @@ export function PaymentNotice({ result }: { result?: string }) {
     result === "paid"
       ? "bg-[#e2f0ed] text-[#016559]"
       : result === "failed"
-        ? "bg-[#fbeae7] text-[#8a2f22]"
+        ? "bg-[#fde8ec] text-[#a3203f]"
         : "bg-[#fcf2de] text-[#7a5410]";
   return (
     <p className={`mb-5 rounded-2xl px-4 py-3 text-[14px] ${tone}`}>
@@ -137,7 +137,7 @@ export function DebtBanner({ owed, count, payOnline }: { owed: number; count: nu
   const link = usePortalPath();
   if (count === 0) return null;
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f0cfc9] bg-[#fbeae7] px-4 py-3 text-[14px] text-[#8a2f22]">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f0cfc9] bg-[#fde8ec] px-4 py-3 text-[14px] text-[#a3203f]">
       <span>
         Ordering is paused: <strong>{naira.format(owed)}</strong> is unpaid on {count} invoice
         {count > 1 ? "s" : ""} from previous weeks.{" "}
@@ -145,7 +145,7 @@ export function DebtBanner({ owed, count, payOnline }: { owed: number; count: nu
       </span>
       <Link
         href={link("/payments")}
-        className="rounded-[10px] bg-[#c7402f] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[#ad3527]"
+        className="rounded-[10px] bg-[#c7264b] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[#ad3527]"
       >
         {payOnline ? "Pay now" : "See invoices"}
       </Link>
@@ -158,15 +158,15 @@ export function AllocationBar({ weekly, used, adding = 0 }: { weekly: number; us
   const pct = (n: number) => (weekly ? `${Math.min(100, (n / weekly) * 100)}%` : "0%");
   return (
     <div>
-      <div className="flex h-2.5 overflow-hidden rounded-full bg-[#ebf0ef]">
+      <div className="flex h-2.5 overflow-hidden rounded-full bg-[#e8ecea]">
         <div className="bg-[#8eb0b0]" style={{ width: pct(used) }} />
         <div className="bg-[#055a5b] transition-[width] duration-200" style={{ width: pct(adding) }} />
       </div>
-      <div className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-[12.5px] text-[#5d6b6b]">
+      <div className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-[12.5px] text-[#5e6b66]">
         <span>
           {used} ordered{adding ? ` + ${adding} now` : ""} of {weekly}
         </span>
-        <span className="font-semibold text-[#0d1d1d]">{Math.max(0, weekly - used - adding)} left this week</span>
+        <span className="font-semibold text-[#111814]">{Math.max(0, weekly - used - adding)} left this week</span>
       </div>
     </div>
   );
@@ -184,7 +184,7 @@ function cannotOrder(p: { blocked: boolean; weeklyCrates: number; left: number }
 const PRODUCTS = [{ id: "eggs", name: "Eggs", unit: "crate" }] as const;
 
 const stepBtn =
-  "grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-[#d6dfde] bg-white text-[20px] font-semibold text-[#0d1d1d] hover:border-[#055a5b] disabled:opacity-40";
+  "grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-[#d7ddda] bg-white text-[20px] font-semibold text-[#111814] hover:border-[#055a5b] disabled:opacity-40";
 
 /**
  * "New order": pick the product, then the quantity — the stepper and slider
@@ -268,7 +268,7 @@ export function NewOrderButton({
           onClick={begin}
           disabled={reason !== null}
           title={reason ?? undefined}
-          className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#055a5b] px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044647] disabled:cursor-not-allowed disabled:bg-[#8eb0b0]"
+          className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#055a5b] px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044a4b] disabled:cursor-not-allowed disabled:bg-[#8eb0b0]"
         >
           <span className="text-[17px] leading-none">+</span> New order
         </button>
@@ -287,7 +287,7 @@ export function NewOrderButton({
         busy={placing}
       >
         <div>
-          <div className="mb-2 text-[13px] font-semibold text-[#465657]">What would you like?</div>
+          <div className="mb-2 text-[13px] font-semibold text-[#5e6b66]">What would you like?</div>
           <div className="grid gap-2">
             {PRODUCTS.map((p) => {
               const on = product === p.id;
@@ -298,23 +298,23 @@ export function NewOrderButton({
                   onClick={() => setProduct(p.id)}
                   aria-pressed={on}
                   className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-colors ${
-                    on ? "border-[#055a5b] bg-[#edf5f4] ring-2 ring-[#055a5b]/15" : "border-[#e4eaea] hover:border-[#ccd7d6]"
+                    on ? "border-[#055a5b] bg-[#edf5f4] ring-2 ring-[#055a5b]/15" : "border-[#e8ecea] hover:border-[#ccd7d6]"
                   }`}
                 >
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#fcf2de] text-[#b07a1a]">
                     <Egg size={22} strokeWidth={2} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-semibold text-[#0d1d1d]">{p.name}</span>
-                    <span className="block text-[12.5px] text-[#5d6b6b]">
+                    <span className="block text-[15px] font-semibold text-[#111814]">{p.name}</span>
+                    <span className="block text-[12.5px] text-[#5e6b66]">
                       Sold by the {p.unit} · {eggsPerCrate} eggs a {p.unit}
                     </span>
                   </span>
                   <span className="text-right">
-                    <span className="font-data block text-[15px] font-bold text-[#0d1d1d]">
+                    <span className="font-data block text-[15px] font-bold text-[#111814]">
                       {cratePrice > 0 ? naira.format(cratePrice) : "—"}
                     </span>
-                    <span className="block text-[11.5px] text-[#84908f]">per {p.unit}</span>
+                    <span className="block text-[11.5px] text-[#8d9893]">per {p.unit}</span>
                   </span>
                 </button>
               );
@@ -324,8 +324,8 @@ export function NewOrderButton({
 
         <div>
           <div className="mb-2 flex items-baseline justify-between">
-            <span className="text-[13px] font-semibold text-[#465657]">How many crates?</span>
-            <span className="text-[12.5px] text-[#84908f]">up to {left} this week</span>
+            <span className="text-[13px] font-semibold text-[#5e6b66]">How many crates?</span>
+            <span className="text-[12.5px] text-[#8d9893]">up to {left} this week</span>
           </div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => set(qty - 1)} disabled={qty <= 1} className={stepBtn} aria-label="One less">
@@ -337,7 +337,7 @@ export function NewOrderButton({
               max={left}
               value={qty}
               onChange={(e) => set(Number(e.target.value))}
-              className="font-data h-11 min-w-0 flex-1 rounded-[10px] border border-[#d6dfde] text-center text-[20px] font-bold text-[#0d1d1d] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15"
+              className="font-data h-11 min-w-0 flex-1 rounded-[10px] border border-[#d7ddda] text-center text-[20px] font-bold text-[#111814] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15"
             />
             <button type="button" onClick={() => set(qty + 1)} disabled={qty >= left} className={stepBtn} aria-label="One more">
               +
@@ -361,7 +361,7 @@ export function NewOrderButton({
                 type="button"
                 onClick={() => set(n)}
                 className={`rounded-full border px-3 py-1 text-[12.5px] font-semibold ${
-                  qty === n ? "border-[#055a5b] bg-[#e3efee] text-[#044647]" : "border-[#d6dfde] text-[#465657] hover:border-[#055a5b]"
+                  qty === n ? "border-[#055a5b] bg-[#e4f0ef] text-[#044a4b]" : "border-[#d7ddda] text-[#5e6b66] hover:border-[#055a5b]"
                 }`}
               >
                 {n === left ? `All ${n}` : n}
@@ -372,8 +372,8 @@ export function NewOrderButton({
 
         <AllocationBar weekly={weeklyCrates} used={used} adding={qty} />
 
-        <div className="rounded-2xl bg-[#f2f6f5] px-4 py-3">
-          <div className="flex justify-between text-[13.5px] text-[#465657]">
+        <div className="rounded-2xl bg-[#f3f5f4] px-4 py-3">
+          <div className="flex justify-between text-[13.5px] text-[#5e6b66]">
             <span>
               {qty} crate{qty > 1 ? "s" : ""} × {cratePrice > 0 ? naira.format(cratePrice) : "—"}
             </span>
@@ -381,7 +381,7 @@ export function NewOrderButton({
           </div>
           {fromCredit > 0 ? (
             <>
-              <div className="mt-1 flex justify-between text-[13.5px] text-[#465657]">
+              <div className="mt-1 flex justify-between text-[13.5px] text-[#5e6b66]">
                 <span>Total</span>
                 <span>{naira.format(total)}</span>
               </div>
@@ -392,13 +392,13 @@ export function NewOrderButton({
             </>
           ) : null}
           <div className="mt-1 flex items-baseline justify-between">
-            <span className="text-[13.5px] font-semibold text-[#0d1d1d]">{fromCredit > 0 ? "To pay now" : "Total to pay now"}</span>
-            <span className="font-figure text-[22px] font-bold text-[#0d1d1d]">
+            <span className="text-[13.5px] font-semibold text-[#111814]">{fromCredit > 0 ? "To pay now" : "Total to pay now"}</span>
+            <span className="font-figure text-[22px] font-bold text-[#111814]">
               {cratePrice > 0 ? naira.format(toPay) : "—"}
             </span>
           </div>
         </div>
-        <p className="-mt-1 text-[12.5px] text-[#5d6b6b]">
+        <p className="-mt-1 text-[12.5px] text-[#5e6b66]">
           {toPay === 0
             ? "Your credit covers it — the order goes straight to the farm."
             : payOnline
@@ -406,20 +406,20 @@ export function NewOrderButton({
               : "Pay the farm within 24 hours (transfer or cash) — they confirm it and your order goes through. Unpaid orders are released."}
         </p>
         {toPay > 0 && !payOnline && payTo && (payTo.accountNumber.trim() || payTo.note.trim()) ? (
-          <div className="-mt-1 rounded-[10px] bg-[#f3f8f7] px-3 py-2.5 text-[13px] text-[#465657]">
+          <div className="-mt-1 rounded-[10px] bg-[#f3f8f7] px-3 py-2.5 text-[13px] text-[#5e6b66]">
             <PayToDetails payTo={payTo} />
             {payTo.note.trim() ? <p className="mt-1.5 whitespace-pre-line">{payTo.note.trim()}</p> : null}
           </div>
         ) : null}
 
         <label className="block">
-          <div className="mb-1.5 text-[13px] font-semibold text-[#465657]">Note for the farm (optional)</div>
+          <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Note for the farm (optional)</div>
           <input
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Deliver to the Kaduna depot"
             maxLength={500}
-            className="w-full rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2.5 text-[14px] text-[#0d1d1d] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15"
+            className="w-full rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 text-[14px] text-[#111814] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15"
           />
         </label>
         <FormError message={error} />
@@ -440,7 +440,7 @@ export function OrderCard(props: Parameters<typeof NewOrderButton>[0]) {
       <div className="mt-4">
         <AllocationBar weekly={props.weeklyCrates} used={props.used} />
       </div>
-      <p className={`mt-3 text-[13px] ${reason ? "text-[#9a6a12]" : "text-[#5d6b6b]"}`}>
+      <p className={`mt-3 text-[13px] ${reason ? "text-[#9a6a12]" : "text-[#5e6b66]"}`}>
         {reason ?? "Your allocation resets every Monday. Pick how many crates and the price is locked in."}
       </p>
     </Card>
@@ -479,7 +479,7 @@ function OrderStatus({ o }: { o: PortalOrder }) {
             {naira.format(o.paidSoFar)} paid · {naira.format(Math.max(0, o.crates * (o.price ?? 0) - o.paidSoFar))} to pay
           </span>
         ) : null}
-        {o.payBy ? <span className="text-[11.5px] text-[#84908f]">held until {holdUntil(o.payBy)}</span> : null}
+        {o.payBy ? <span className="text-[11.5px] text-[#8d9893]">held until {holdUntil(o.payBy)}</span> : null}
       </span>
     );
   }
@@ -537,7 +537,7 @@ export function OrdersTable({
   };
 
   const paged = usePaged(orders);
-  if (orders.length === 0) return <p className="px-5 pb-5 pt-2 text-[14px] text-[#5d6b6b]">{empty}</p>;
+  if (orders.length === 0) return <p className="px-5 pb-5 pt-2 text-[14px] text-[#5e6b66]">{empty}</p>;
   return (
     <>
       <Table pager={paged.pager}>
@@ -556,12 +556,12 @@ export function OrdersTable({
               <Td>
                 {shortDate(o.date)}
                 <Recorded at={o.createdAt} date={o.date} verb="placed" />
-                {o.notes ? <span className="block text-[12px] text-[#84908f]">{o.notes}</span> : null}
+                {o.notes ? <span className="block text-[12px] text-[#8d9893]">{o.notes}</span> : null}
               </Td>
               <Td right className="font-semibold">
                 {o.crates}
               </Td>
-              <Td right className="text-[#5d6b6b]">
+              <Td right className="text-[#5e6b66]">
                 {o.price ? naira.format(o.price) : "—"}
               </Td>
               <Td right>{o.price ? naira.format(o.price * o.crates) : "—"}</Td>
@@ -575,7 +575,7 @@ export function OrdersTable({
                     {invNo(o.invoiceId)}
                   </Link>
                 ) : (
-                  <span className="text-[#84908f]">—</span>
+                  <span className="text-[#8d9893]">—</span>
                 )}
               </Td>
               <Td right>
@@ -585,7 +585,7 @@ export function OrdersTable({
                       <button
                         onClick={() => void pay(o.id)}
                         disabled={paying !== null || confirming}
-                        className="rounded-[10px] bg-[#055a5b] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#044647] disabled:opacity-50"
+                        className="rounded-[10px] bg-[#055a5b] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#044a4b] disabled:opacity-50"
                       >
                         {paying === o.id ? "Opening…" : "Pay now"}
                       </button>
@@ -609,7 +609,7 @@ export function OrdersTable({
                   <button
                     onClick={() => markReceived(o.id)}
                     disabled={confirming}
-                    className="rounded-[10px] border border-[#d6dfde] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b] hover:border-[#055a5b] disabled:opacity-50"
+                    className="rounded-[10px] border border-[#d7ddda] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b] hover:border-[#055a5b] disabled:opacity-50"
                   >
                     Mark received
                   </button>
@@ -619,7 +619,7 @@ export function OrdersTable({
           ))}
         </tbody>
       </Table>
-      {error ? <p className="px-5 pb-4 text-[13px] text-[#c7402f]">{error}</p> : null}
+      {error ? <p className="px-5 pb-4 text-[13px] text-[#c7264b]">{error}</p> : null}
     </>
   );
 }
@@ -643,11 +643,11 @@ function PayButton({ invoiceId }: { invoiceId: number }) {
       <button
         onClick={() => void pay()}
         disabled={busy}
-        className="rounded-[10px] bg-[#055a5b] px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#044647] disabled:opacity-50"
+        className="rounded-[10px] bg-[#055a5b] px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#044a4b] disabled:opacity-50"
       >
         {busy ? "Opening…" : "Pay now"}
       </button>
-      {error ? <span className="mt-1 max-w-[220px] whitespace-normal text-[11.5px] text-[#c7402f]">{error}</span> : null}
+      {error ? <span className="mt-1 max-w-[220px] whitespace-normal text-[11.5px] text-[#c7264b]">{error}</span> : null}
     </span>
   );
 }
@@ -668,7 +668,7 @@ export function InvoicesTable({
 }) {
   const link = usePortalPath();
   const paged = usePaged(invoices);
-  if (invoices.length === 0) return <p className="px-5 pb-5 pt-2 text-[14px] text-[#5d6b6b]">{empty}</p>;
+  if (invoices.length === 0) return <p className="px-5 pb-5 pt-2 text-[14px] text-[#5e6b66]">{empty}</p>;
   return (
     <Table pager={paged.pager}>
       <THead>
@@ -688,7 +688,7 @@ export function InvoicesTable({
           return (
             <TRow key={v.id}>
               <Td>
-                <Link href={link(`/invoices/${v.id}`)} className="font-semibold text-[#0d1d1d] hover:text-[#055a5b] hover:underline">
+                <Link href={link(`/invoices/${v.id}`)} className="font-semibold text-[#111814] hover:text-[#055a5b] hover:underline">
                   {invNo(v.id)}
                 </Link>
               </Td>
@@ -696,11 +696,11 @@ export function InvoicesTable({
                 {shortDate(v.date)}
                 <Recorded at={v.createdAt} date={v.date} />
               </Td>
-              <Td className="text-[#465657]">
+              <Td className="text-[#5e6b66]">
                 {v.qty} {v.unit === "crates" ? "crates" : v.unit} · {v.product}
               </Td>
               <Td right>{naira.format(v.amount)}</Td>
-              <Td right className="text-[#5d6b6b]">
+              <Td right className="text-[#5e6b66]">
                 {v.paid ? naira.format(v.paid) : "—"}
               </Td>
               <Td right className="font-semibold">
@@ -743,7 +743,7 @@ export function InvoicesTable({
 export function PaymentsTable({ payments }: { payments: PortalPayment[] }) {
   const link = usePortalPath();
   if (payments.length === 0) {
-    return <p className="px-5 pb-5 pt-2 text-[14px] text-[#5d6b6b]">No payments yet.</p>;
+    return <p className="px-5 pb-5 pt-2 text-[14px] text-[#5e6b66]">No payments yet.</p>;
   }
   const paged = usePaged(payments);
   return (
@@ -768,7 +768,7 @@ export function PaymentsTable({ payments }: { payments: PortalPayment[] }) {
               </Link>
             </Td>
             <Td>{PAYMENT_METHOD[p.method]}</Td>
-            <Td className="text-[#5d6b6b]">{p.reference || "—"}</Td>
+            <Td className="text-[#5e6b66]">{p.reference || "—"}</Td>
             <Td right className="font-semibold">
               {naira.format(p.amount)}
             </Td>
@@ -795,8 +795,8 @@ export function CreditTable({ credits }: { credits: PortalCredit[] }) {
               {shortDate(c.date)}
               <Recorded at={c.createdAt} date={c.date} />
             </Td>
-            <Td className="text-[#465657]">{c.note}</Td>
-            <Td right className={`font-semibold ${c.amount > 0 ? "text-[#016559]" : "text-[#5d6b6b]"}`}>
+            <Td className="text-[#5e6b66]">{c.note}</Td>
+            <Td right className={`font-semibold ${c.amount > 0 ? "text-[#016559]" : "text-[#5e6b66]"}`}>
               {c.amount > 0 ? "+" : "−"}
               {naira.format(Math.abs(c.amount))}
             </Td>

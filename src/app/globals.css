@@ -4,8 +4,8 @@
  * Argandu brand tokens (Argandu Farms brand guidelines).
  *   Teal    #055a5b  primary — action, active, the logo field
  *   Yellow  #feea0d  primary — the logotype, highlights
- *   Ink     #0d1d1d  text           Canvas  #f4f6f5  page
- *   Rule    #e4eaea  borders        Card    #ffffff  surfaces
+ *   Ink     #111814  text           Canvas  #f3f5f4  page
+ *   Rule    #e8ecea  borders        Card    #ffffff  surfaces
  * Division colours (one family each): Poultry #ec0b19, Feed mill #3b465c,
  * Crops #016559, Livestock #9c2525, Fishery #112378, Manure #fcae18.
  */
@@ -13,13 +13,13 @@
   --font-ojuju: "Ojuju";
   --font-acme: "Acme";
   --font-jost: "Jost";
-  --background: #f4f6f5;
-  --foreground: #0d1d1d;
+  --background: #f3f5f4;
+  --foreground: #111814;
   --field: #055a5b;
-  --field-deep: #044647;
+  --field-deep: #044a4b;
   --sun: #feea0d;
   --forest: #055a5b;
-  --rule: #e4eaea;
+  --rule: #e8ecea;
   --poultry: #d62f2f;
   --poultry-bright: #ec0b19;
   --cream: #fffbea;
@@ -37,39 +37,43 @@
   --color-rule: var(--rule);
   --color-poultry: var(--poultry);
   --color-feedmill: var(--feedmill);
-  --font-sans: var(--font-jost);
-  --font-display: var(--font-ojuju);
-  --font-sub: var(--font-acme);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-inter);
+  --font-sub: var(--font-inter);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-jost), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Main headings and the logotype: Ojuju Bold. */
+/* Main headings: Inter semibold, slightly tight. */
 .font-display {
-  font-family: var(--font-ojuju), var(--font-jost), system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
 }
 
-/* Subheadings and buttons: Acme (one weight — never faux-bolded). */
+/* Subheadings and buttons: Inter too, medium. */
 .font-sub,
 button,
 .btn {
-  font-family: var(--font-acme), var(--font-jost), system-ui, sans-serif;
-  font-synthesis: none;
-  letter-spacing: 0.01em;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.font-sub {
+  font-weight: 600;
 }
 
-/* Headline figures: Jost, semibold, digits lined up. */
+/* Headline figures: Inter semibold, digits lined up. */
 .font-figure {
-  font-family: var(--font-jost), system-ui, sans-serif;
-  font-weight: 600;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-weight: 600 !important;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 /* Figures line up in columns. */
@@ -93,6 +97,7 @@ button,
  */
 .forest-tile {
   background-color: var(--forest);
+  background-image: none !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='64' viewBox='0 0 56 64'%3E%3Cg fill='none' stroke='%23feea0d' stroke-width='1.4' stroke-opacity='0.16'%3E%3Cpath d='M28 6 L50 19 V45 L28 58 L6 45 V19 Z'/%3E%3C/g%3E%3Cg fill='%23feea0d' fill-opacity='0.2'%3E%3Ccircle cx='28' cy='6' r='2.6'/%3E%3Ccircle cx='50' cy='19' r='2.6'/%3E%3Ccircle cx='50' cy='45' r='2.6'/%3E%3Ccircle cx='28' cy='58' r='2.6'/%3E%3Ccircle cx='6' cy='45' r='2.6'/%3E%3Ccircle cx='6' cy='19' r='2.6'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 56px 64px;
   background-position: right -12px bottom -8px;
@@ -172,7 +177,7 @@ button,
   }
   .stack-table tbody tr + tr,
   .stack-table tfoot tr {
-    border-top: 1px solid #ebf0ef;
+    border-top: 1px solid #e8ecea;
   }
   .stack-table td {
     position: relative;
@@ -188,10 +193,10 @@ button,
     top: 6px;
     width: 40%;
     text-align: left;
-    font-family: var(--font-jost), sans-serif;
+    font-family: var(--font-inter), sans-serif;
     font-size: 12.5px;
     font-weight: 500;
-    color: #738080;
+    color: #8d9893;
   }
   /* The row's heading, full width. */
   .stack-table td:first-child {

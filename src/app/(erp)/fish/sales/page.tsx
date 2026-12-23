@@ -123,7 +123,7 @@ export default function FishSales() {
               <TextField label={form.pricing === "kg" ? "Price per kg ₦" : "Price per fish ₦"} type="number" value={form.price} onChange={(v) => setForm({ ...form, price: v })} placeholder={form.pricing === "kg" ? "3000" : "3500"} />
             </FieldRow>
             {kg > 0 && price > 0 ? (
-              <div className="-mt-1 text-[13px] text-[#465657]">
+              <div className="-mt-1 text-[13px] text-[#5e6b66]">
                 {fish > 0 ? `${fmtG((1000 * kg) / fish)} a fish · ` : ""}
                 <span className="font-semibold">{fmtN(total)}</span> in all
               </div>
@@ -172,7 +172,7 @@ export default function FishSales() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={9} className="text-[#84908f]">
+                <Td colSpan={9} className="text-[#8d9893]">
                   No fish sold yet.
                 </Td>
               </TRow>
@@ -189,16 +189,16 @@ export default function FishSales() {
                   <Td className="font-semibold">{v.name}</Td>
                   <Td>
                     {v.product}
-                    {sale ? <div className="text-[12px] text-[#84908f]">{sale.batch}</div> : null}
+                    {sale ? <div className="text-[12px] text-[#8d9893]">{sale.batch}</div> : null}
                   </Td>
                   <Td right>{sale ? fmtK(sale.fish) : "—"}</Td>
                   <Td right>
                     {sale ? fmtKg(sale.kg, 1) : "—"}
-                    {sale && sale.fish ? <div className="text-[11.5px] text-[#84908f]">{fmtG((1000 * sale.kg) / sale.fish)} a fish</div> : null}
+                    {sale && sale.fish ? <div className="text-[11.5px] text-[#8d9893]">{fmtG((1000 * sale.kg) / sale.fish)} a fish</div> : null}
                   </Td>
                   <Td right>
                     {fmtN(v.price)}
-                    <div className="text-[11.5px] text-[#84908f]">per {v.unit === "kg" ? "kg" : "fish"}</div>
+                    <div className="text-[11.5px] text-[#8d9893]">per {v.unit === "kg" ? "kg" : "fish"}</div>
                   </Td>
                   <Td right className="font-semibold">
                     {fmtN(v.qty * v.price)}

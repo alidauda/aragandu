@@ -11,8 +11,8 @@ import { feedTypeName } from "@/components/erp/FeedTypes";
 import { EditBroilerDaily } from "@/components/erp/EditEntry";
 
 const fieldInput =
-  "w-full min-w-[72px] rounded-[10px] border border-[#d6dfde] bg-white px-2.5 py-2 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
-const head = "px-2 pb-1.5 text-left text-[12.5px] font-semibold text-[#738080]";
+  "w-full min-w-[72px] rounded-[10px] border border-[#d7ddda] bg-white px-2.5 py-2 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
+const head = "px-2 pb-1.5 text-left text-[12.5px] font-semibold text-[#8d9893]";
 
 type Line = { feedType: string; feedBags: string; litres: string; died: string; culled: string; weighBirds: string; weighKg: string };
 const FIELDS: { key: keyof Line; label: string; step?: string }[] = [
@@ -24,7 +24,7 @@ const FIELDS: { key: keyof Line; label: string; step?: string }[] = [
   { key: "weighKg", label: "Their weight (kg)", step: "0.01" },
 ];
 const blank: Line = { feedType: "", feedBags: "", litres: "", died: "", culled: "", weighBirds: "", weighKg: "" };
-const typeSelect = "w-full min-w-[120px] rounded-[10px] border border-[#d6dfde] bg-white px-2 py-2 text-[14px] outline-none focus:border-[#055a5b] disabled:bg-[#f4f6f5]";
+const typeSelect = "w-full min-w-[120px] rounded-[10px] border border-[#d7ddda] bg-white px-2 py-2 text-[14px] outline-none focus:border-[#055a5b] disabled:bg-[#f3f5f4]";
 const num = (v: string | undefined) => (v && v.trim() ? Number(v) : 0);
 
 /** The broilers' whole day on one page, one line per batch; it all saves together. */
@@ -95,20 +95,20 @@ export default function BroilersDaily() {
 
       <Card className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3.5">
         <label className="flex items-center gap-2.5">
-          <span className="text-[13px] font-semibold text-[#465657]">Day</span>
+          <span className="text-[13px] font-semibold text-[#5e6b66]">Day</span>
           <DayInput value={day} onChange={setDay} className={`${fieldInput} w-auto`} />
         </label>
         {date !== S.today ? <span className="text-[13px] font-semibold text-[#9a6a12]">Recording for {fmtD(date)}, not today</span> : null}
-        <span className="ml-auto text-[13px] text-[#465657]">
+        <span className="ml-auto text-[13px] text-[#5e6b66]">
           Feed on hand: <span className="font-semibold">{fmtBags(Math.max(0, feed.stockKg), bagKg)}</span>
-          {feed.daysCover ? <span className="text-[#84908f]"> · about {feed.daysCover} days</span> : null}
+          {feed.daysCover ? <span className="text-[#8d9893]"> · about {feed.daysCover} days</span> : null}
         </span>
       </Card>
 
       <Entry>
         <Card className="mb-4 overflow-x-auto py-4">
           {rows.length === 0 ? (
-            <p className="px-4 text-[13.5px] text-[#84908f]">No batches growing. Add one on Batches.</p>
+            <p className="px-4 text-[13.5px] text-[#8d9893]">No batches growing. Add one on Batches.</p>
           ) : (
             <div className="px-4">
               <table ref={table} className="stack-table w-full border-collapse">
@@ -125,10 +125,10 @@ export default function BroilersDaily() {
                 </thead>
                 <tbody>
                   {paged.rows.map((r) => (
-                    <tr key={r.batch} className="border-t border-[#ebf0ef]">
+                    <tr key={r.batch} className="border-t border-[#e8ecea]">
                       <td className="px-2 py-2 whitespace-nowrap">
                         <div className="font-semibold">{r.batch}</div>
-                        <div className="text-[12px] text-[#84908f]">
+                        <div className="text-[12px] text-[#8d9893]">
                           {r.house ?? "no house"} · {fmtK(r.alive)} birds
                         </div>
                       </td>
@@ -177,11 +177,11 @@ export default function BroilersDaily() {
           <button
             onClick={() => void save()}
             disabled={S.saving}
-            className="font-sub rounded-[10px] bg-[#055a5b] px-6 py-3 text-[15px] text-white transition-colors hover:bg-[#044647] disabled:opacity-50"
+            className="font-sub rounded-[10px] bg-[#055a5b] px-6 py-3 text-[15px] text-white transition-colors hover:bg-[#044a4b] disabled:opacity-50"
           >
             {S.saving ? "Saving…" : date === S.today ? "Save today's records" : `Save records for ${fmtD(date)}`}
           </button>
-          {msg ? <span className={`text-[13.5px] font-semibold ${msg.ok ? "text-[#016559]" : "text-[#c7402f]"}`}>{msg.text}</span> : null}
+          {msg ? <span className={`text-[13.5px] font-semibold ${msg.ok ? "text-[#016559]" : "text-[#c7264b]"}`}>{msg.text}</span> : null}
         </div>
       </Entry>
 
@@ -200,7 +200,7 @@ export default function BroilersDaily() {
           <tbody>
             {S.broilerDaily.length === 0 ? (
               <TRow>
-                <Td colSpan={8} className="text-[#84908f]">
+                <Td colSpan={8} className="text-[#8d9893]">
                   No daily records yet.
                 </Td>
               </TRow>

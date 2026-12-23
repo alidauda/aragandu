@@ -62,7 +62,7 @@ export default function FeedDashboard() {
           label="Low ingredients"
           value={String(lowCount)}
           sub="Below reorder level"
-          color="#c7402f"
+          color="#c7264b"
           icon={TriangleAlert}
         />
         <Kpi
@@ -81,10 +81,10 @@ export default function FeedDashboard() {
             {recent.map((r) => (
               <div
                 key={r.id}
-                className="flex items-center gap-3 border-b border-[#ebf0ef] py-[9px]"
+                className="flex items-center gap-3 border-b border-[#e8ecea] py-[9px]"
               >
                 <div className="w-[100px] text-[13.5px] font-bold">{r.run}</div>
-                <div className="w-[52px] text-[12.5px] tabular-nums text-[#84908f]">
+                <div className="w-[52px] text-[12.5px] tabular-nums text-[#8d9893]">
                   {fmtD(r.date)}
                 </div>
                 <div className="flex-1 text-[13.5px]">{r.pname}</div>
@@ -107,10 +107,10 @@ export default function FeedDashboard() {
               .map((i) => (
                 <div
                   key={i.id}
-                  className="flex items-center justify-between border-b border-[#ebf0ef] py-[7px]"
+                  className="flex items-center justify-between border-b border-[#e8ecea] py-[7px]"
                 >
                   <div className="text-[13.5px]">{i.name}</div>
-                  <div className="text-[12.5px] font-bold tabular-nums text-[#c7402f]">
+                  <div className="text-[12.5px] font-bold tabular-nums text-[#c7264b]">
                     {fmtK(i.onHand)} kg left
                   </div>
                 </div>

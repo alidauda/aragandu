@@ -111,7 +111,7 @@ function Dialog({ ask }: { ask: Ask }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center p-3 sm:items-center">
-      <button aria-label="Cancel" tabIndex={-1} onClick={cancel} className="absolute inset-0 cursor-default bg-[#0d1d1d]/40" />
+      <button aria-label="Cancel" tabIndex={-1} onClick={cancel} className="absolute inset-0 cursor-default bg-[#111814]/40" />
       <div
         role="alertdialog"
         aria-modal="true"
@@ -119,17 +119,17 @@ function Dialog({ ask }: { ask: Ask }) {
         aria-describedby={ask.body ? "dialog-body" : undefined}
         className="relative w-full max-w-[420px] rounded-2xl bg-white px-6 py-5 shadow-[0_24px_60px_-20px_rgba(5,70,71,0.45)]"
       >
-        <h2 id="dialog-title" className="font-display text-[19px] font-bold text-[#0d1d1d]">
+        <h2 id="dialog-title" className="font-display text-[19px] font-bold text-[#111814]">
           {ask.title}
         </h2>
         {ask.body ? (
-          <p id="dialog-body" className="mt-1.5 whitespace-pre-line text-[14px] text-[#465657]">
+          <p id="dialog-body" className="mt-1.5 whitespace-pre-line text-[14px] text-[#5e6b66]">
             {ask.body}
           </p>
         ) : null}
         {ask.kind === "prompt" ? (
           <label className="mt-3.5 block">
-            <span className="mb-1.5 block text-[13px] font-semibold text-[#465657]">{ask.label}</span>
+            <span className="mb-1.5 block text-[13px] font-semibold text-[#5e6b66]">{ask.label}</span>
             <textarea
               ref={input}
               rows={2}
@@ -142,7 +142,7 @@ function Dialog({ ask }: { ask: Ask }) {
                   accept();
                 }
               }}
-              className="w-full rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15"
+              className="w-full rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15"
             />
           </label>
         ) : null}
@@ -151,7 +151,7 @@ function Dialog({ ask }: { ask: Ask }) {
             ref={safe}
             type="button"
             onClick={cancel}
-            className="font-sub flex-1 rounded-[10px] border border-[#d6dfde] bg-white px-4 py-2.5 text-[14px] text-[#465657] outline-none focus-visible:ring-2 focus-visible:ring-[#055a5b]/40"
+            className="font-sub flex-1 rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2.5 text-[14px] text-[#5e6b66] outline-none focus-visible:ring-2 focus-visible:ring-[#055a5b]/40"
           >
             {ask.cancelLabel ?? "Cancel"}
           </button>

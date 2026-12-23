@@ -38,8 +38,8 @@ export function InviteLink({ path, email, emailed: sentAlready = false }: { path
           the link. You can also copy it and send it on WhatsApp.
         </div>
       ) : (
-        <div className="text-[13px] text-[#465657]">
-          Send this link to <span className="font-semibold text-[#0d1d1d]">{email}</span>.
+        <div className="text-[13px] text-[#5e6b66]">
+          Send this link to <span className="font-semibold text-[#111814]">{email}</span>.
           It works once and expires in 7 days.
         </div>
       )}
@@ -48,7 +48,7 @@ export function InviteLink({ path, email, emailed: sentAlready = false }: { path
           readOnly
           value={url}
           onFocus={(e) => e.currentTarget.select()}
-          className="font-data min-w-0 flex-1 rounded-lg border border-[#d6dfde] bg-[#f4f6f5] px-3 py-2 text-[12px] text-[#0d1d1d]"
+          className="font-data min-w-0 flex-1 rounded-lg border border-[#d7ddda] bg-[#f3f5f4] px-3 py-2 text-[12px] text-[#111814]"
         />
         <button
           type="button"
@@ -63,12 +63,12 @@ export function InviteLink({ path, email, emailed: sentAlready = false }: { path
           type="button"
           onClick={() => void sendEmail()}
           disabled={S.saving || resent}
-          className="self-start rounded-lg border border-[#d6dfde] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b] disabled:opacity-60"
+          className="self-start rounded-lg border border-[#d7ddda] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b] disabled:opacity-60"
         >
           {resent ? `Sent again ✓` : emailed ? "Email it again" : `Email it to ${email}`}
         </button>
       ) : null}
-      <div className="text-[12px] text-[#84908f]">
+      <div className="text-[12px] text-[#8d9893]">
         You won&apos;t see this link again. Lost it? Create a new invite — it replaces this one.
       </div>
     </div>

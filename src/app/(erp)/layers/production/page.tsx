@@ -25,9 +25,9 @@ import { DayInput } from "@/components/erp/Drawer";
 import { EditProduction } from "@/components/erp/EditEntry";
 
 const fieldLabel =
-  "mb-1.5 text-[13px] font-semibold text-[#465657]";
+  "mb-1.5 text-[13px] font-semibold text-[#5e6b66]";
 const fieldInput =
-  "rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
+  "rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
 
 export default function LayersProduction() {
   const S = useErp();
@@ -93,7 +93,7 @@ export default function LayersProduction() {
       />
 
       {held.size ? (
-        <div className="mb-4 rounded-2xl border border-[#f0cfc9] bg-[#fbeae7] px-4 py-3 text-[14px] text-[#8a2f22]">
+        <div className="mb-4 rounded-2xl border border-[#f0cfc9] bg-[#fde8ec] px-4 py-3 text-[14px] text-[#a3203f]">
           Drug withdrawal{day && day !== S.today ? ` on ${fmtD(day)}` : ""}:{" "}
           {[...held].map(([h, until], i) => (
             <span key={h}>
@@ -167,11 +167,11 @@ export default function LayersProduction() {
           <button
             onClick={record}
             disabled={S.saving}
-            className="rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044647] disabled:opacity-50"
+            className="rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044a4b] disabled:opacity-50"
           >
             {day && day !== S.today ? `Record collection for ${fmtD(day)}` : "Record today’s collection"}
           </button>
-          <div className="ml-auto text-[12.5px] text-[#84908f]">{msg}</div>
+          <div className="ml-auto text-[12.5px] text-[#8d9893]">{msg}</div>
         </Card>
       </Entry>
 
@@ -196,18 +196,18 @@ export default function LayersProduction() {
                   <Recorded at={p.createdAt} date={p.date} />
                 </Td>
                 <Td className="font-semibold">{p.house}</Td>
-                <Td className="text-[#465657]">{p.batch ?? "—"}</Td>
+                <Td className="text-[#5e6b66]">{p.batch ?? "—"}</Td>
                 <Td right>
                   {fmtEggs(p.eggs, per)}
-                  <div className="text-[11.5px] text-[#84908f]">{fmtK(p.eggs)} eggs</div>
+                  <div className="text-[11.5px] text-[#8d9893]">{fmtK(p.eggs)} eggs</div>
                 </Td>
                 <Td right className="text-[#b57a12]">
                   {p.cracked}
                 </Td>
-                <Td right className="text-[#c7402f]">
+                <Td right className="text-[#c7264b]">
                   {p.rejects}
                 </Td>
-                <Td right className="text-[#8a2f22]">{p.withheld || "—"}</Td>
+                <Td right className="text-[#a3203f]">{p.withheld || "—"}</Td>
                 <Td right className="font-semibold">
                   {fmtEggs(p.eggs - p.cracked - p.rejects - p.withheld, per)}
                 </Td>

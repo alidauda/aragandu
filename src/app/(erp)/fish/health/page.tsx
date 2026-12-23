@@ -95,7 +95,7 @@ export default function FishHealthPage() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={7} className="text-[#84908f]">
+                <Td colSpan={7} className="text-[#8d9893]">
                   Nothing recorded yet.
                 </Td>
               </TRow>
@@ -111,18 +111,18 @@ export default function FishHealthPage() {
                   <Td className="font-semibold">{h.batch}</Td>
                   <Td right>{b ? daysIn(b, h.date) : "—"}</Td>
                   <Td>
-                    <Badge label={KIND_LABEL[h.kind] ?? h.kind} bg={h.kind === "treatment" ? "#fcf2de" : "#e3efee"} fg={h.kind === "treatment" ? "#7a5410" : "#044647"} />
+                    <Badge label={KIND_LABEL[h.kind] ?? h.kind} bg={h.kind === "treatment" ? "#fcf2de" : "#e4f0ef"} fg={h.kind === "treatment" ? "#7a5410" : "#044a4b"} />
                   </Td>
                   <Td>
                     {h.product}
-                    {h.notes ? <div className="text-[12px] text-[#84908f]">{h.notes}</div> : null}
+                    {h.notes ? <div className="text-[12px] text-[#8d9893]">{h.notes}</div> : null}
                     {h.item ? (
-                      <div className="text-[12px] text-[#84908f]">
+                      <div className="text-[12px] text-[#8d9893]">
                         {h.qty} {S.invItems.find((i) => i.id === h.item)?.unit ?? ""} from the store
                       </div>
                     ) : null}
                   </Td>
-                  <Td className="text-[#465657]">{h.dosage || "—"}</Td>
+                  <Td className="text-[#5e6b66]">{h.dosage || "—"}</Td>
                   <Td right>
                     <DeleteButton kind="fishHealth" id={h.id} what={`the ${fmtD(h.date)} ${h.product} record`} />
                   </Td>

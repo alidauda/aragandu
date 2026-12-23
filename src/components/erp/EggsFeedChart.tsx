@@ -16,8 +16,8 @@ import { Card, CardTitle, Table, THead, TRow, Td, Th, usePaged } from "@/compone
 
 const EGGS = "#055a5b";
 const FEED = "#3a8bd6";
-const GRID = "#ebf0ef";
-const MUTED = "#84908f";
+const GRID = "#e8ecea";
+const MUTED = "#8d9893";
 
 const W = 800;
 const PAD_L = 46;
@@ -120,7 +120,7 @@ function Panel({
         y={top - 9.5}
         fontSize={10.5}
         fontWeight={700}
-        fill="#0d1d1d"
+        fill="#111814"
         fontFamily="var(--font-jost)"
       >
         {title}
@@ -175,7 +175,7 @@ function Panel({
           textAnchor="end"
           fontSize={10}
           fontWeight={700}
-          fill="#0d1d1d"
+          fill="#111814"
           fontFamily="var(--font-jost)"
         >
           {fmtK(pts[pts.length - 1].v)}
@@ -234,13 +234,13 @@ export function EggsFeedChart({
       <div className="flex items-center justify-between px-4 pt-3.5">
         <div>
           <CardTitle>Eggs vs feed — daily</CardTitle>
-          <div className="mt-0.5 text-xs text-[#84908f]">
+          <div className="mt-0.5 text-xs text-[#8d9893]">
             When the feed line moves and the egg line doesn&apos;t follow, ask why
           </div>
         </div>
         <button
           onClick={() => setView(view === "chart" ? "table" : "chart")}
-          className="rounded-lg border border-[#d6dfde] bg-white px-3 py-1.5 text-xs font-semibold text-[#465657]"
+          className="rounded-lg border border-[#d7ddda] bg-white px-3 py-1.5 text-xs font-semibold text-[#5e6b66]"
         >
           {view === "chart" ? "Table" : "Chart"}
         </button>
@@ -325,26 +325,26 @@ export function EggsFeedChart({
 
           {hovered ? (
             <div
-              className="pointer-events-none absolute top-3 z-10 rounded-lg border border-[#e4eaea] bg-white px-3 py-2 shadow-sm"
+              className="pointer-events-none absolute top-3 z-10 rounded-lg border border-[#e8ecea] bg-white px-3 py-2 shadow-sm"
               style={{
                 left: `${(xOf(hover!) / W) * 100}%`,
                 transform:
                   hover! > n / 2 ? "translateX(-108%)" : "translateX(10px)",
               }}
             >
-              <div className="text-[11px] font-semibold text-[#465657]">
+              <div className="text-[11px] font-semibold text-[#5e6b66]">
                 {fmtD(hovered.date)}
               </div>
-              <div className="font-data mt-1 flex items-center gap-1.5 text-[12px] text-[#0d1d1d]">
+              <div className="font-data mt-1 flex items-center gap-1.5 text-[12px] text-[#111814]">
                 <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: EGGS }} />
                 {hovered.eggs != null ? fmtEggs(hovered.eggs, eggsPerCrate) : "no entry"}
               </div>
-              <div className="font-data mt-0.5 flex items-center gap-1.5 text-[12px] text-[#0d1d1d]">
+              <div className="font-data mt-0.5 flex items-center gap-1.5 text-[12px] text-[#111814]">
                 <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: FEED }} />
                 {hovered.feedKg != null ? `${fmtK(Math.round(toBags(hovered.feedKg) * 10) / 10)} bags feed` : "no entry"}
               </div>
               {gPerBird != null ? (
-                <div className="font-data mt-0.5 text-[11px] text-[#84908f]">
+                <div className="font-data mt-0.5 text-[11px] text-[#8d9893]">
                   ≈ {gPerBird} g/bird
                 </div>
               ) : null}

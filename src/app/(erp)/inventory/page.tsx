@@ -216,7 +216,7 @@ export default function Inventory() {
               <select
                 value={own ?? ""}
                 onChange={(e) => setPicked(e.target.value)}
-                className="rounded-lg border border-[#d6dfde] bg-white px-3 py-2 text-[13.5px]"
+                className="rounded-lg border border-[#d7ddda] bg-white px-3 py-2 text-[13.5px]"
                 aria-label="Store"
               >
                 {mine.map((l) => (
@@ -300,9 +300,9 @@ export default function Inventory() {
                 />
               </FieldRow>
             ) : null}
-            <div className="rounded-xl border border-[#e4eaea] px-3 py-3">
-              <div className="text-[13.5px] font-semibold text-[#0d1d1d]">Stock count (optional)</div>
-              <div className="mt-0.5 text-[12.5px] text-[#5d6b6b]">
+            <div className="rounded-xl border border-[#e8ecea] px-3 py-3">
+              <div className="text-[13.5px] font-semibold text-[#111814]">Stock count (optional)</div>
+              <div className="mt-0.5 text-[12.5px] text-[#5e6b66]">
                 Counted it and the figure is off? Enter what&apos;s really there; the difference is recorded as a movement.
               </div>
               <div className="mt-2.5">
@@ -410,7 +410,7 @@ export default function Inventory() {
                 onChange={(v) => setItem({ ...item, expires: v })}
               />
             </FieldRow>
-            <div className="-mt-2 text-[12px] text-[#84908f]">
+            <div className="-mt-2 text-[12px] text-[#8d9893]">
               Days after a dose before eggs can be sold. Expired stock can&apos;t be used.
             </div>
           </>
@@ -477,7 +477,7 @@ export default function Inventory() {
           label="Needs attention"
           value={String(attention)}
           sub="low or out of stock"
-          color={attention ? "#c7402f" : "#016559"}
+          color={attention ? "#c7264b" : "#016559"}
         />
         <Kpi
           label={`Movements — ${monthName(S.today)}`}
@@ -509,16 +509,16 @@ export default function Inventory() {
                   <TRow key={r.id}>
                     <Td>
                       <span className="font-semibold">{r.name}</span>{" "}
-                      <span className="text-xs text-[#84908f]">{r.sku}</span>
+                      <span className="text-xs text-[#8d9893]">{r.sku}</span>
                       {r.expiresOn ? (
                         <span
-                          className={`ml-2 text-[12px] ${r.expiresOn < S.today ? "font-semibold text-[#c7402f]" : "text-[#84908f]"}`}
+                          className={`ml-2 text-[12px] ${r.expiresOn < S.today ? "font-semibold text-[#c7264b]" : "text-[#8d9893]"}`}
                         >
                           {r.expiresOn < S.today ? "expired" : "expires"} {fmtD(r.expiresOn)}
                         </span>
                       ) : null}
                       {r.withdrawalDays ? (
-                        <span className="ml-2 text-[12px] text-[#8a2f22]">{r.withdrawalDays}-day withdrawal</span>
+                        <span className="ml-2 text-[12px] text-[#a3203f]">{r.withdrawalDays}-day withdrawal</span>
                       ) : null}
                       <EditButton
                         onClick={() => {
@@ -540,12 +540,12 @@ export default function Inventory() {
                       />
                       <Recorded at={r.createdAt} />
                     </Td>
-                    <Td className="text-[#465657]">{INV_CATEGORY_LABEL[r.cat]}</Td>
-                    <Td className="text-[#465657]">{r.unit}</Td>
+                    <Td className="text-[#5e6b66]">{INV_CATEGORY_LABEL[r.cat]}</Td>
+                    <Td className="text-[#5e6b66]">{r.unit}</Td>
                     <Td right className="font-bold">
                       {fmtK(r.onHand)}
                     </Td>
-                    <Td right className="text-[#84908f]">
+                    <Td right className="text-[#8d9893]">
                       {fmtK(r.reorder)}
                     </Td>
                     <Td right>{fmtN(r.value)}</Td>
@@ -578,9 +578,9 @@ export default function Inventory() {
             <tbody>
               {movePage.rows.map((m) => {
                 const toBg =
-                  m.to === null ? "#fbeae7" : m.from === null ? "#e2f0ed" : "#ebf0ef";
+                  m.to === null ? "#fde8ec" : m.from === null ? "#e2f0ed" : "#e8ecea";
                 const toFg =
-                  m.to === null ? "#c7402f" : m.from === null ? "#016559" : "#465657";
+                  m.to === null ? "#c7264b" : m.from === null ? "#016559" : "#5e6b66";
                 return (
                   <TRow key={m.id}>
                     <Td>
@@ -590,15 +590,15 @@ export default function Inventory() {
                     <Td className="font-semibold">
                       {S.invItems.find((it) => it.id === m.item)?.name ?? "—"}
                     </Td>
-                    <Td className="capitalize text-[#465657]">{m.from || "—"}</Td>
+                    <Td className="capitalize text-[#5e6b66]">{m.from || "—"}</Td>
                     <Td>
                       <Badge label={m.to || "used"} bg={toBg} fg={toFg} />
                     </Td>
                     <Td right>{fmtK(m.qty)}</Td>
-                    <Td className="text-[#465657]">{m.by}</Td>
+                    <Td className="text-[#5e6b66]">{m.by}</Td>
                     <Td right>
                       {m.health ? (
-                        <span className="text-[11.5px] text-[#84908f]">health record</span>
+                        <span className="text-[11.5px] text-[#8d9893]">health record</span>
                       ) : (
                         <DeleteButton kind="invMove" id={m.id} what="this movement (it's undone)" />
                       )}

@@ -71,7 +71,7 @@ export default function BroilerWeighing() {
               <TextField label="Their weight (kg)" type="number" value={form.kg} onChange={(v) => setForm({ ...form, kg: v })} placeholder="112.5" />
             </FieldRow>
             {Number(form.birds) > 0 && Number(form.kg) > 0 ? (
-              <div className="-mt-1 text-[13px] text-[#465657]">
+              <div className="-mt-1 text-[13px] text-[#5e6b66]">
                 Average <span className="font-semibold">{fmtKg(Number(form.kg) / Number(form.birds), 3)}</span> a bird
               </div>
             ) : null}
@@ -96,7 +96,7 @@ export default function BroilerWeighing() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={8} className="text-[#84908f]">
+                <Td colSpan={8} className="text-[#8d9893]">
                   Nothing weighed yet.
                 </Td>
               </TRow>

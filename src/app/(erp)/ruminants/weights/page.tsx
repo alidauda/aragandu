@@ -79,7 +79,7 @@ export default function RuminantWeights() {
           <tbody>
             {rows.length === 0 ? (
               <TRow>
-                <Td colSpan={6} className="text-[#84908f]">
+                <Td colSpan={6} className="text-[#8d9893]">
                   Nothing weighed yet.
                 </Td>
               </TRow>
@@ -96,7 +96,7 @@ export default function RuminantWeights() {
                   </Td>
                   <Td>
                     <span className="font-semibold">{a?.tag ?? "—"}</span>
-                    <div className="text-[12px] text-[#84908f]">{a ? speciesOf(a.species).one : ""}</div>
+                    <div className="text-[12px] text-[#8d9893]">{a ? speciesOf(a.species).one : ""}</div>
                   </Td>
                   <Td right>{a ? animalAge(a.born, w.date) : "—"}</Td>
                   <Td right className="font-semibold">

@@ -38,18 +38,18 @@ export default async function AssetRegisterPrint(props: PageProps<"/assets/regis
   const filters = [item, location, condition && CONDITION_LABEL[condition as AssetCondition]].filter(Boolean).join(" · ");
 
   return (
-    <main className="min-h-screen bg-[#f4f6f5] px-4 py-6 print:bg-white print:p-0">
+    <main className="min-h-screen bg-[#f3f5f4] px-4 py-6 print:bg-white print:p-0">
       <div className="mx-auto mb-4 flex max-w-[820px] flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href="/inventory/assets" className="rounded-[10px] border border-[#d6dfde] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b]">
+        <Link href="/inventory/assets" className="rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b]">
           ← Asset register
         </Link>
         <PrintButton />
       </div>
-      <article className="mx-auto max-w-[820px] rounded-2xl border border-[#e4eaea] bg-white px-6 py-7 sm:px-10 print:max-w-none print:rounded-none print:border-0 print:px-0 print:py-0">
+      <article className="mx-auto max-w-[820px] rounded-2xl border border-[#e8ecea] bg-white px-6 py-7 sm:px-10 print:max-w-none print:rounded-none print:border-0 print:px-0 print:py-0">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <Logo caption="Farms" />
-          <div className="text-right text-[12.5px] text-[#465657]">
-            <div className="font-display text-[20px] font-bold text-[#0d1d1d]">Asset register</div>
+          <div className="text-right text-[12.5px] text-[#5e6b66]">
+            <div className="font-display text-[20px] font-bold text-[#111814]">Asset register</div>
             <div>{longDate(farmToday())}</div>
             {filters ? <div>{filters}</div> : null}
             <div>
@@ -61,9 +61,9 @@ export default async function AssetRegisterPrint(props: PageProps<"/assets/regis
         <div className="mt-6 overflow-x-auto print:overflow-visible">
           <table className="w-full border-collapse text-[12.5px]">
             <thead className="table-header-group">
-              <tr className="bg-[#f4f6f5] text-left">
+              <tr className="bg-[#f3f5f4] text-left">
                 {["S/N", "Item", "Item number", "Location", "Condition"].map((h) => (
-                  <th key={h} className="border border-[#ccd7d6] px-2.5 py-1.5 font-semibold uppercase tracking-wide text-[#465657]">
+                  <th key={h} className="border border-[#ccd7d6] px-2.5 py-1.5 font-semibold uppercase tracking-wide text-[#5e6b66]">
                     {h}
                   </th>
                 ))}
@@ -83,7 +83,7 @@ export default async function AssetRegisterPrint(props: PageProps<"/assets/regis
               ))}
               {assets.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="border border-[#ccd7d6] px-2.5 py-3 text-[#84908f]">
+                  <td colSpan={5} className="border border-[#ccd7d6] px-2.5 py-3 text-[#8d9893]">
                     Nothing on the register{filters ? " for these filters" : ""}.
                   </td>
                 </tr>
@@ -92,10 +92,10 @@ export default async function AssetRegisterPrint(props: PageProps<"/assets/regis
           </table>
         </div>
 
-        <footer className="mt-10 grid grid-cols-2 gap-8 text-[12.5px] text-[#465657] break-inside-avoid">
+        <footer className="mt-10 grid grid-cols-2 gap-8 text-[12.5px] text-[#5e6b66] break-inside-avoid">
           {["Checked by", "Approved by"].map((who) => (
             <div key={who}>
-              <div className="h-8 border-b border-[#0d1d1d]" />
+              <div className="h-8 border-b border-[#111814]" />
               <div className="mt-1">{who} · name, signature and date</div>
             </div>
           ))}

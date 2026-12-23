@@ -86,7 +86,7 @@ export function Logo({
     <span className="flex items-center gap-3">
       <BrandBadge tone={tone} division={division} height={height} />
       {caption ? (
-        <span className="font-sub text-[14px] leading-tight text-[#5d6b6b]">{caption}</span>
+        <span className="font-sub text-[14px] leading-tight text-[#5e6b66]">{caption}</span>
       ) : null}
     </span>
   );

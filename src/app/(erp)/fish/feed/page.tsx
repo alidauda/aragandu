@@ -78,7 +78,7 @@ export default function FishFeed() {
             </FieldRow>
             <TextField label="Price per bag ₦" type="number" value={form.price} onChange={(v) => setForm({ ...form, price: v })} placeholder="28000" />
             {Number(form.bags) > 0 && Number(form.bagKg) > 0 ? (
-              <div className="-mt-1 text-[13px] text-[#465657]">
+              <div className="-mt-1 text-[13px] text-[#5e6b66]">
                 <span className="font-semibold">{fmtKg(Number(form.bags) * Number(form.bagKg), 1)}</span>
                 {Number(form.price) > 0 ? ` · ${fmtN(Number(form.price) / Number(form.bagKg))} a kg · ${fmtN(Number(form.bags) * Number(form.price))} in all` : ""}
               </div>
@@ -90,7 +90,7 @@ export default function FishFeed() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Kpi label="Feed on hand" value={fmtKg(feed.stockKg, 1)} sub={feed.daysCover ? `about ${feed.daysCover} days` : "no recent feeding"} color={feed.stockKg < 0 ? "#c7402f" : "#055a5b"} />
+        <Kpi label="Feed on hand" value={fmtKg(feed.stockKg, 1)} sub={feed.daysCover ? `about ${feed.daysCover} days` : "no recent feeding"} color={feed.stockKg < 0 ? "#c7264b" : "#055a5b"} />
         <Kpi label="Fed today" value={fmtKg(feed.usedToday, 1)} color="#9a6a12" />
         <Kpi label="Bought in" value={fmtKg(feed.external, 0)} sub="all time" />
         <Kpi label="From the mill" value={fmtKg(feed.fromMill, 0)} sub="all time" color="#3a8bd6" />
@@ -112,7 +112,7 @@ export default function FishFeed() {
               <tbody>
                 {byType.length === 0 ? (
                   <TRow>
-                    <Td colSpan={4} className="text-[#84908f]">
+                    <Td colSpan={4} className="text-[#8d9893]">
                       No fish feed yet — record a delivery, or ask the mill on Feed requests.
                     </Td>
                   </TRow>
@@ -123,7 +123,7 @@ export default function FishFeed() {
                     <Td right>{fmtKg(t.in, 1)}</Td>
                     <Td right>{fmtKg(t.used, 1)}</Td>
                     <Td right className="font-semibold">
-                      <span style={{ color: t.stock < 0 ? "#c7402f" : undefined }}>{fmtKg(t.stock, 1)}</span>
+                      <span style={{ color: t.stock < 0 ? "#c7264b" : undefined }}>{fmtKg(t.stock, 1)}</span>
                     </Td>
                   </TRow>
                 ))}
@@ -148,7 +148,7 @@ export default function FishFeed() {
               <tbody>
                 {deliveries.length === 0 ? (
                   <TRow>
-                    <Td colSpan={6} className="text-[#84908f]">
+                    <Td colSpan={6} className="text-[#8d9893]">
                       No deliveries yet.
                     </Td>
                   </TRow>
@@ -186,7 +186,7 @@ export default function FishFeed() {
               <tbody>
                 {mill.length === 0 ? (
                   <TRow>
-                    <Td colSpan={3} className="text-[#84908f]">
+                    <Td colSpan={3} className="text-[#8d9893]">
                       Nothing from the mill yet.
                     </Td>
                   </TRow>

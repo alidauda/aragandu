@@ -8,8 +8,8 @@ import { fmtD, fmtN } from "@/lib/erp/derive";
 import { Card, CardTitle, PageHeader } from "@/components/erp/ui";
 
 const field =
-  "w-full rounded-[10px] border border-[#d6dfde] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
-const label = "mb-1.5 block text-[13px] font-semibold text-[#465657]";
+  "w-full rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
+const label = "mb-1.5 block text-[13px] font-semibold text-[#5e6b66]";
 
 /** Common Nigerian banks, as suggestions — any name can be typed. */
 const BANKS = [
@@ -84,7 +84,7 @@ function PaymentSettings() {
   const option = (value: "online" | "manual", title: string, help: string) => (
     <label
       className={`flex cursor-pointer items-start gap-2.5 rounded-xl border px-3.5 py-3 ${
-        form.mode === value ? "border-[#055a5b] bg-[#f3f8f7]" : "border-[#e4eaea]"
+        form.mode === value ? "border-[#055a5b] bg-[#f3f8f7]" : "border-[#e8ecea]"
       }`}
     >
       <input
@@ -95,8 +95,8 @@ function PaymentSettings() {
         className="mt-1 accent-[#055a5b]"
       />
       <span>
-        <span className="block font-sub text-[14.5px] text-[#0d1d1d]">{title}</span>
-        <span className="block text-[12.5px] text-[#5d6b6b]">{help}</span>
+        <span className="block font-sub text-[14.5px] text-[#111814]">{title}</span>
+        <span className="block text-[12.5px] text-[#5e6b66]">{help}</span>
       </span>
     </label>
   );
@@ -104,7 +104,7 @@ function PaymentSettings() {
   return (
     <Card className="mb-4 px-5 py-5">
       <CardTitle>Payments</CardTitle>
-      <p className="mt-1 text-[13.5px] text-[#5d6b6b]">How buyers pay for their orders and invoices in the portal.</p>
+      <p className="mt-1 text-[13.5px] text-[#5e6b66]">How buyers pay for their orders and invoices in the portal.</p>
 
       <div className="mt-4 grid gap-2.5 md:grid-cols-2">
         {option(
@@ -123,7 +123,7 @@ function PaymentSettings() {
 
       {manual ? (
         <div className="mt-5">
-          <div className="font-sub text-[14.5px] text-[#0d1d1d]">Account buyers pay into</div>
+          <div className="font-sub text-[14.5px] text-[#111814]">Account buyers pay into</div>
           <div className="mt-2.5 grid gap-3 md:grid-cols-3">
             <label className="block">
               <span className={label}>Bank</span>
@@ -173,21 +173,21 @@ function PaymentSettings() {
           </label>
 
           <div className="mt-4 rounded-xl border border-[#cfe3df] bg-[#f3f8f7] px-4 py-3">
-            <div className="text-[12px] font-semibold uppercase tracking-wide text-[#5d6b6b]">What buyers see</div>
+            <div className="text-[12px] font-semibold uppercase tracking-wide text-[#5e6b66]">What buyers see</div>
             <div className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[14px]">
-              <span className="text-[#5d6b6b]">Bank</span>
+              <span className="text-[#5e6b66]">Bank</span>
               <span className="font-semibold">{form.bankName || "—"}</span>
-              <span className="text-[#5d6b6b]">Account name</span>
+              <span className="text-[#5e6b66]">Account name</span>
               <span className="font-semibold">{form.accountName || "—"}</span>
-              <span className="text-[#5d6b6b]">Account number</span>
+              <span className="text-[#5e6b66]">Account number</span>
               <span className="font-figure font-semibold tracking-wide">{form.accountNumber || "—"}</span>
             </div>
-            {form.note.trim() ? <p className="mt-1.5 whitespace-pre-line text-[13px] text-[#465657]">{form.note}</p> : null}
+            {form.note.trim() ? <p className="mt-1.5 whitespace-pre-line text-[13px] text-[#5e6b66]">{form.note}</p> : null}
           </div>
         </div>
       ) : null}
 
-      {error ? <p className="mt-3 text-[13px] text-[#c7402f]">{error}</p> : null}
+      {error ? <p className="mt-3 text-[13px] text-[#c7264b]">{error}</p> : null}
       <div className="mt-4 flex items-center gap-3">
         <button
           type="button"
@@ -218,7 +218,7 @@ function WalkInSales() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-[560px]">
           <CardTitle>Walk-in buyers</CardTitle>
-          <p className="mt-1 text-[13.5px] text-[#5d6b6b]">
+          <p className="mt-1 text-[13.5px] text-[#5e6b66]">
             {S.walkIns
               ? "On: staff can sell to anyone at the gate, writing down the buyer's name. Walk-ins pay cash, and an admin confirms the money."
               : "Off: staff can only sell to registered buyers, on the website and in the app. Add new buyers on Customers first."}
@@ -236,8 +236,8 @@ function WalkInSales() {
           <span className={`absolute top-[3px] size-6 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-[left] ${S.walkIns ? "left-[25px]" : "left-[3px]"}`} />
         </button>
       </div>
-      {!can ? <p className="mt-2 text-[12.5px] text-[#84908f]">Only the owner or a farm-wide admin can change this.</p> : null}
-      {error ? <p className="mt-2 text-[13px] text-[#c7402f]">{error}</p> : null}
+      {!can ? <p className="mt-2 text-[12.5px] text-[#8d9893]">Only the owner or a farm-wide admin can change this.</p> : null}
+      {error ? <p className="mt-2 text-[13px] text-[#c7264b]">{error}</p> : null}
     </Card>
   );
 }
@@ -262,7 +262,7 @@ function EggSettings() {
   return (
     <Card className="px-5 py-5">
       <CardTitle>Eggs and feed</CardTitle>
-      <p className="mt-1 text-[13.5px] text-[#5d6b6b]">
+      <p className="mt-1 text-[13.5px] text-[#5e6b66]">
         The farm&apos;s crate price for new orders and sales. Orders already placed keep their price
         {own ? `; ${own} buyer${own === 1 ? " has" : "s have"} their own price (Customers → Edit)` : ""}.
       </p>
@@ -281,7 +281,7 @@ function EggSettings() {
         </button>
         {saved ? <span className="pb-2.5 text-[13px] font-semibold text-[#016559]">Saved ✓ — now {fmtN(S.cratePrice)}</span> : null}
       </div>
-      {error ? <p className="mt-2 text-[13px] text-[#c7402f]">{error}</p> : null}
+      {error ? <p className="mt-2 text-[13px] text-[#c7264b]">{error}</p> : null}
       <FeedBag />
     </Card>
   );
@@ -303,8 +303,8 @@ function FeedBag() {
     setTimeout(() => setSaved(false), 2500);
   };
   return (
-    <div className="mt-5 border-t border-[#ebf0ef] pt-4">
-      <p className="text-[13.5px] text-[#5d6b6b]">
+    <div className="mt-5 border-t border-[#e8ecea] pt-4">
+      <p className="text-[13.5px] text-[#5e6b66]">
         Layers record feed in bags — used, delivered and in store. The app keeps the weight too, so feed cost per crate
         stays right.
       </p>
@@ -323,7 +323,7 @@ function FeedBag() {
         </button>
         {saved ? <span className="pb-2.5 text-[13px] font-semibold text-[#016559]">Saved ✓</span> : null}
       </div>
-      {error ? <p className="mt-2 text-[13px] text-[#c7402f]">{error}</p> : null}
+      {error ? <p className="mt-2 text-[13px] text-[#c7264b]">{error}</p> : null}
     </div>
   );
 }
@@ -362,7 +362,7 @@ function ClearSampleData() {
   return (
     <Card className="mt-4 border-[#f0cfc9] px-5 py-5">
       <CardTitle>Clear sample data</CardTitle>
-      <p className="mt-1 text-[13.5px] text-[#5d6b6b]">
+      <p className="mt-1 text-[13.5px] text-[#5e6b66]">
         Removes every egg and sales record dated up to the day you pick: collections, the egg store, orders, invoices,
         payments, buyer credit and receipts. Buyers, houses, flocks, feed and inventory stay.{" "}
         <span className="font-semibold text-[#b3473a]">This can&apos;t be undone.</span>
@@ -391,14 +391,14 @@ function ClearSampleData() {
           Clear {total} records
         </button>
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-[#465657]">
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-[#5e6b66]">
         {counts.map(([k, n]) => (
           <span key={k}>
             {k}: <span className="font-semibold">{n}</span>
           </span>
         ))}
       </div>
-      {error ? <p className="mt-2 text-[13px] text-[#c7402f]">{error}</p> : null}
+      {error ? <p className="mt-2 text-[13px] text-[#c7264b]">{error}</p> : null}
       {done ? <p className="mt-2 text-[13px] font-semibold text-[#016559]">{done}</p> : null}
     </Card>
   );
