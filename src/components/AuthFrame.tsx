@@ -1,39 +1,17 @@
-import { BrandBadge } from "@/components/Logo";
-
 /**
- * Sign-in, invite and reset pages: a brand panel beside the form, in the
- * guidelines' style — a text box on the division pattern. The farm (staff)
- * side is teal; the buyer portal is Argandu Poultry's red.
+ * Sign-in, invite and reset pages: the form alone, on a white card in the
+ * middle of the grey shell. The staff side and the buyer portal share it.
  */
 export function AuthFrame({
-  variant = "farm",
   children,
 }: {
   variant?: "farm" | "poultry";
   children: React.ReactNode;
 }) {
-  const poultry = variant === "poultry";
   return (
-    <main className="grid min-h-screen bg-[#f3f5f4] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className={`${poultry ? "pattern-poultry" : "pattern-teal"} hidden flex-col justify-between p-10 lg:flex`}>
-        <BrandBadge tone={poultry ? "sun" : "sun"} division={poultry ? "POULTRY" : undefined} height={64} />
-        <div className={`max-w-[440px] rounded-sm p-7 ${poultry ? "bg-[#fffbea]" : "bg-[#feea0d]"}`}>
-          <span
-            className={`font-sub inline-block px-2.5 py-1 text-[13px] text-white ${poultry ? "bg-[#d62f2f]" : "bg-[#055a5b]"}`}
-          >
-            {poultry ? "ARGANDU POULTRY" : "ARGANDU FARMS"}
-          </span>
-          <h2 className="font-display mt-4 text-[38px] uppercase leading-[0.98] text-[#055a5b]">
-            {poultry ? "Fresh eggs, ordered your way" : "Honoring a royal agricultural legacy"}
-          </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#111814]/80">
-            {poultry
-              ? "Order within your weekly allocation, pay online, and follow every order to your door."
-              : "Inspiring a new kind of agriculture — one that honors the intelligence of old ways while quietly shaping a future where tradition and innovation grow side by side."}
-          </p>
-        </div>
-      </aside>
-      <section className="flex items-center justify-center p-6">{children}</section>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f7f8f7] p-6">
+      {children}
+      <p className="mt-6 text-[12.5px] text-[#8d9893]">© {new Date().getFullYear()} Argandu Farms</p>
     </main>
   );
 }
