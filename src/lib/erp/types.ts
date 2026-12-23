@@ -555,6 +555,8 @@ export type ErpData = {
   paymentMode: "online" | "manual";
   /** Anything else buyers should know about paying the farm directly. */
   paymentNote: string;
+  /** Staff may sell to walk-in buyers; off means registered buyers only. */
+  walkIns: boolean;
   /** Manual payments: the account buyers pay into. */
   bankName: string;
   accountName: string;

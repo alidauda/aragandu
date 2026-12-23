@@ -29,6 +29,7 @@ export default function RuminantSales() {
   const [error, setError] = useState("");
   const save = async () => {
     if (!form) return;
+    if (form.cust === "" && !S.walkIns) return setError("Choose a registered buyer: walk-in sales are switched off.");
     if (form.cust === "" && !form.walkIn.trim()) return setError("Choose the buyer, or enter the walk-in buyer's name.");
     if (form.animals.length === 0) return setError("Choose the animals sold.");
     const price = Number(form.price);
@@ -83,9 +84,9 @@ export default function RuminantSales() {
               label="Buyer"
               value={form.cust}
               onChange={(v) => setForm({ ...form, cust: v })}
-              options={[{ label: "Walk-in buyer", value: "" }, ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))]}
+              options={[{ label: S.walkIns ? "Walk-in buyer" : "Choose a buyer…", value: "" }, ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))]}
             />
-            {form.cust === "" ? <TextField label="Walk-in buyer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} /> : null}
+            {form.cust === "" && S.walkIns ? <TextField label="Walk-in buyer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} /> : null}
             <TextField label="Price a head ₦" type="number" value={form.price} onChange={(v) => setForm({ ...form, price: v })} placeholder="85000" />
             {form.animals.length && Number(form.price) > 0 ? (
               <div className="-mt-1 text-[13px] text-[#465657]">

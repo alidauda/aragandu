@@ -39,7 +39,8 @@ export default function LayersManure() {
     if (kind === "sold") {
       if (!Number.isInteger(price) || price <= 0) return setError("Enter the price per bag in whole naira.");
       if (bags > inStore(batch || undefined)) return setError(`Only ${inStore(batch || undefined)} bags in store for that.`);
-      if (form.cust === "" && !form.walkIn.trim()) return setError("Choose the buyer, or enter the walk-in buyer's name.");
+      if (form.cust === "" && !S.walkIns) return setError("Choose a registered buyer: walk-in sales are switched off.");
+    if (form.cust === "" && !form.walkIn.trim()) return setError("Choose the buyer, or enter the walk-in buyer's name.");
     }
     // A sale goes on an invoice, so its money is followed like any other sale.
     const r =
@@ -102,9 +103,9 @@ export default function LayersManure() {
               label="Buyer"
               value={form.cust}
               onChange={(v) => setForm({ ...form, cust: v })}
-              options={[{ label: "Walk-in buyer", value: "" }, ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))]}
+              options={[{ label: S.walkIns ? "Walk-in buyer" : "Choose a buyer…", value: "" }, ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))]}
             />
-            {form.cust === "" ? (
+            {form.cust === "" && S.walkIns ? (
               <TextField label="Walk-in buyer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} />
             ) : null}
             {Number(form.bags) > 0 && Number(form.price) > 0 ? (

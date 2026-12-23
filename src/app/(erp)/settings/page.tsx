@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { runsFarm } from "@/lib/access";
 import { useErp } from "@/lib/erp/store";
 import { fmtD, fmtN } from "@/lib/erp/derive";
 import { Card, CardTitle, PageHeader } from "@/components/erp/ui";
@@ -38,8 +39,9 @@ const BANKS = [
 export default function Settings() {
   return (
     <>
-      <PageHeader eyebrow="Admin" title="Settings" sub="How buyers pay the farm, and the price of eggs" />
+      <PageHeader eyebrow="Admin" title="Settings" sub="How buyers pay the farm, who staff may sell to, and the price of eggs" />
       <PaymentSettings />
+      <WalkInSales />
       <EggSettings />
       <ClearSampleData />
     </>
@@ -197,6 +199,45 @@ function PaymentSettings() {
         </button>
         {saved ? <span className="text-[13px] font-semibold text-[#016559]">Saved ✓</span> : null}
       </div>
+    </Card>
+  );
+}
+
+/** Whether staff may sell to walk-in buyers, or only to registered buyers. */
+function WalkInSales() {
+  const S = useErp();
+  const [error, setError] = useState("");
+  const can = runsFarm(S.viewer.grants);
+  const flip = async () => {
+    setError("");
+    const r = await S.setWalkIns(!S.walkIns);
+    if (!r.ok) setError(r.error);
+  };
+  return (
+    <Card className="mb-4 px-5 py-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-[560px]">
+          <CardTitle>Walk-in buyers</CardTitle>
+          <p className="mt-1 text-[13.5px] text-[#5d6b6b]">
+            {S.walkIns
+              ? "On: staff can sell to anyone at the gate, writing down the buyer's name. Walk-ins pay cash, and an admin confirms the money."
+              : "Off: staff can only sell to registered buyers, on the website and in the app. Add new buyers on Customers first."}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={S.walkIns}
+          aria-label="Walk-in buyers"
+          disabled={!can || S.saving}
+          onClick={() => void flip()}
+          className={`relative h-[30px] w-[52px] shrink-0 rounded-full transition-colors disabled:opacity-50 ${S.walkIns ? "bg-[#055a5b]" : "bg-[#cfd8d6]"}`}
+        >
+          <span className={`absolute top-[3px] size-6 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-[left] ${S.walkIns ? "left-[25px]" : "left-[3px]"}`} />
+        </button>
+      </div>
+      {!can ? <p className="mt-2 text-[12.5px] text-[#84908f]">Only the owner or a farm-wide admin can change this.</p> : null}
+      {error ? <p className="mt-2 text-[13px] text-[#c7402f]">{error}</p> : null}
     </Card>
   );
 }

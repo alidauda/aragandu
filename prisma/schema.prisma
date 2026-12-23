@@ -151,6 +151,8 @@ model Settings {
   accountNumber String @default("")
   /// Anything else buyers should know about paying (optional).
   paymentNote   String @default("")
+  /// Staff may sell to walk-in buyers (no account). Off: registered buyers only.
+  walkIns       Boolean @default(true)
 
   @@map("settings")
 }

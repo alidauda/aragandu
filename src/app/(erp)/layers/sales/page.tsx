@@ -58,7 +58,7 @@ export default function LayersSales() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const blank = {
-    cust: "walk-in",
+    cust: S.walkIns ? "walk-in" : "",
     walkIn: "",
     product: EGGS,
     qty: "",
@@ -93,6 +93,8 @@ export default function LayersSales() {
   const save = async () => {
     const qty = Number(form.qty);
     const cust = form.cust === "walk-in" ? null : +form.cust;
+    if (form.cust === "") return setError("Choose the buyer.");
+    if (cust === null && !S.walkIns) return setError("Choose a registered buyer: walk-in sales are switched off.");
     if (cust === null && !form.walkIn.trim()) return setError("Enter the walk-in buyer's name.");
     if (!Number.isInteger(qty) || qty <= 0) return setError("Enter a whole number above 0.");
     const price = form.price.trim() ? Number(form.price) : undefined;
@@ -166,7 +168,7 @@ export default function LayersSales() {
           value={form.cust}
           onChange={(v) => setForm({ ...form, cust: v })}
           options={[
-            { label: "Walk-in (pays cash)", value: "walk-in" },
+            ...(S.walkIns ? [{ label: "Walk-in (pays cash)", value: "walk-in" }] : [{ label: "Choose a buyer…", value: "" }]),
             ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) })),
           ]}
         />

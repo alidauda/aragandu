@@ -48,6 +48,7 @@ export default function BroilerSales() {
 
   const save = async () => {
     if (!form) return;
+    if (form.cust === "" && !S.walkIns) return setError("Choose a registered buyer: walk-in sales are switched off.");
     if (form.cust === "" && !form.walkIn.trim()) return setError("Choose the buyer, or enter the walk-in buyer's name.");
     const paid = money && form.paid ? { method: form.paid as "cash", reference: form.reference.trim() } : undefined;
     const buyer = { cust: form.cust === "" ? null : Number(form.cust), walkIn: form.walkIn.trim() };
@@ -144,11 +145,11 @@ export default function BroilerSales() {
               value={form.cust}
               onChange={(v) => setForm({ ...form, cust: v })}
               options={[
-                { label: "Walk-in buyer", value: "" },
+                { label: S.walkIns ? "Walk-in buyer" : "Choose a buyer…", value: "" },
                 ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) })),
               ]}
             />
-            {form.cust === "" ? (
+            {form.cust === "" && S.walkIns ? (
               <TextField label="Walk-in buyer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} placeholder="Musa Abdullahi" />
             ) : null}
             {live || (part?.key === "carcass" && form.pricing === "bird") ? (

@@ -257,6 +257,7 @@ const ACTION_RULE: Record<string, [Area | null, TeamLevel]> = {
   undoOrderPayment: ["money", "admin"],
   clearEggData: [null, "staff"],
   setFeedBagKg: ["layers", "admin"],
+  setWalkIns: [null, "admin"],
   setUserPassword: [null, "staff"],
   emailInvite: [null, "staff"],
   deleteEntry: [null, "admin"],
@@ -667,6 +668,15 @@ export const setPaymentSettings = act(
     log(parts.join(" · ") || "payment settings updated");
   }
 );
+
+/** Whether staff may sell to walk-in buyers (people with no account), or only to registered buyers. */
+export const setWalkIns = act("setWalkIns", z.object({ on: z.boolean() }), async ({ on }, { grants, note }) => {
+  if (!grants.owner && grants.farm !== "admin") {
+    throw new ForbiddenError("Only the owner or a farm-wide admin can switch walk-in sales on or off.");
+  }
+  await prisma.settings.upsert({ where: { id: 1 }, create: { id: 1, cratePrice: 0, walkIns: on }, update: { walkIns: on } });
+  note(on ? "walk-in sales switched on" : "walk-in sales switched off: registered buyers only");
+});
 
 /** Kg in a bag of feed (Layers enter and see feed in bags). */
 export const setFeedBagKg = act("setFeedBagKg", z.object({ kg: whole.positive().max(1000) }), async ({ kg }, { note }) => {
@@ -1097,6 +1107,12 @@ export const refundCredit = dated(
   },
 );
 
+/** Sales to walk-in buyers, unless an admin has switched them off on Settings. */
+async function assertWalkIns(tx: Prisma.TransactionClient) {
+  const s = await tx.settings.findUnique({ where: { id: 1 }, select: { walkIns: true } });
+  if (s && !s.walkIns) throw new RuleError("Walk-in sales are switched off. Choose a registered buyer, or ask an admin to switch walk-ins on in Settings.");
+}
+
 /**
  * A sale at the counter.
  * - Crates to a registered buyer go through the order gate (allocation,
@@ -1126,6 +1142,7 @@ export const addInvoice = dated(
     .refine((v) => v.cust !== null || v.walkIn, "Enter the walk-in buyer's name."),
   ({ cust, walkIn, product, qty, price, batch, house, manureFrom, paid }, { today, staffName, isAdmin, grants, note }) =>
     prisma.$transaction(async (tx) => {
+      if (cust === null) await assertWalkIns(tx);
       if (paid && !canAct(grants, "money", "admin")) throw new RuleError("Only an admin can record a payment.");
       const eggs = product === EGG_PRODUCT;
       if (eggs && price !== undefined && !isAdmin) {
@@ -3134,6 +3151,7 @@ export const sellBroilers = dated(
   (v, { today, staffName, grants, note }) =>
     prisma
       .$transaction(async (tx) => {
+        if (v.cust === null) await assertWalkIns(tx);
         if (v.paid && !canAct(grants, "money", "admin")) throw new RuleError("Only an admin can record a payment.");
         const now = await broilerBatchNow(tx, v.batch);
         // Broilers are sold by Broilers and the sales unit; Brooding sells its own birds.
@@ -3460,6 +3478,7 @@ export const sellFish = dated(
   (v, { today, staffName, grants, note }) =>
     prisma
       .$transaction(async (tx) => {
+        if (v.cust === null) await assertWalkIns(tx);
         if (v.paid && !canAct(grants, "money", "admin")) throw new RuleError("Only an admin can record a payment.");
         const now = await fishBatchNow(tx, v.batch);
         if (now.status !== "active") throw new RuleError(`${v.batch} is closed.`);
@@ -3670,6 +3689,7 @@ export const sellProcessed = dated(
   (v, { today, staffName, grants, note }) =>
     prisma
       .$transaction(async (tx) => {
+        if (v.cust === null) await assertWalkIns(tx);
         if (v.paid && !canAct(grants, "money", "admin")) throw new RuleError("Only an admin can record a payment.");
         await tx.$queryRaw`SELECT pg_advisory_xact_lock(${PARTS_LOCK})::text`;
         const part = partOf(v.part);
@@ -4020,6 +4040,7 @@ export const sellAnimals = dated(
   (v, { today, staffName, grants, note }) =>
     prisma
       .$transaction(async (tx) => {
+        if (v.cust === null) await assertWalkIns(tx);
         if (v.paid && !canAct(grants, "money", "admin")) throw new RuleError("Only an admin can record a payment.");
         const rows = await tx.animal.findMany({ where: { id: { in: v.animals } } });
         if (rows.length !== v.animals.length) throw new RuleError("Some of those animals no longer exist.");

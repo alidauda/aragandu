@@ -45,6 +45,7 @@ type ErpState = ErpData & {
   fulfilRequest: (q: FeedRequest) => Promise<ActionResult>;
   setCratePrice: (price: number) => Promise<ActionResult>;
   setFeedBagKg: (kg: number) => Promise<ActionResult>;
+  setWalkIns: (on: boolean) => Promise<ActionResult>;
   setPaymentSettings: (s: In<typeof actions.setPaymentSettings>) => Promise<ActionResult>;
   rejectProof: (id: number, reason: string) => Promise<ActionResult>;
   addAssets: (a: In<typeof actions.addAssets>) => Promise<ActionResult>;
@@ -237,6 +238,7 @@ export function ErpProvider({
       fulfilRequest: (q) => run(() => actions.fulfilRequest(q.id)),
       setCratePrice: (price) => run(() => actions.setCratePrice(price)),
       setFeedBagKg: (kg) => run(() => actions.setFeedBagKg({ kg })),
+      setWalkIns: (on) => run(() => actions.setWalkIns({ on })),
       setPaymentSettings: (s) => run(() => actions.setPaymentSettings(s)),
       rejectProof: (id, reason) => run(() => actions.rejectProof({ id, reason })),
       addAssets: (a) => run(() => actions.addAssets(a)),

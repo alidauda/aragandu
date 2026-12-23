@@ -45,6 +45,7 @@ export default function FishSales() {
 
   const save = async () => {
     if (!form) return;
+    if (form.cust === "" && !S.walkIns) return setError("Choose a registered buyer: walk-in sales are switched off.");
     if (form.cust === "" && !form.walkIn.trim()) return setError("Choose the buyer, or enter the walk-in buyer's name.");
     if (!batch) return setError("Stock a pond first.");
     if (!Number.isInteger(fish) || fish <= 0) return setError("Enter how many fish were sold.");
@@ -102,9 +103,9 @@ export default function FishSales() {
               label="Buyer"
               value={form.cust}
               onChange={(v) => setForm({ ...form, cust: v })}
-              options={[{ label: "Walk-in buyer", value: "" }, ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))]}
+              options={[{ label: S.walkIns ? "Walk-in buyer" : "Choose a buyer…", value: "" }, ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))]}
             />
-            {form.cust === "" ? <TextField label="Walk-in buyer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} placeholder="Mama Ngozi" /> : null}
+            {form.cust === "" && S.walkIns ? <TextField label="Walk-in buyer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} placeholder="Mama Ngozi" /> : null}
             <FieldRow>
               <TextField label="Fish" type="number" value={form.fish} onChange={(v) => setForm({ ...form, fish: v })} placeholder="300" />
               <TextField label="Their weight (kg)" type="number" value={form.kg} onChange={(v) => setForm({ ...form, kg: v })} placeholder="330" />
