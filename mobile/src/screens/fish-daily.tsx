@@ -67,14 +67,14 @@ function Stepper({ label, value, onChange, step, decimal }: { label: string; val
       accessibilityLabel={`${sign === "+" ? "More" : "Less"} ${label.toLowerCase()}`}
       onPress={() => bump(by)}
       hitSlop={4}
-      style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 12, borderCurve: "continuous", backgroundColor: pressed ? color.brandSoft : color.bg, alignItems: "center", justifyContent: "center" })}>
+      style={({ pressed }) => ({ width: 40, height: 44, borderRadius: 11, borderCurve: "continuous", backgroundColor: pressed ? color.brandSoft : color.bg, alignItems: "center", justifyContent: "center" })}>
       <Text style={{ fontSize: 22, fontWeight: "500", color: color.ink, lineHeight: 26 }}>{sign}</Text>
     </Pressable>
   );
   return (
-    <View style={{ flex: 1, minWidth: 140, gap: space.xs }}>
+    <View style={{ flex: 1, minWidth: 136, gap: space.xs }}>
       <Text style={{ fontSize: font.small, color: color.muted }}>{label}</Text>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: color.line, borderRadius: 14, borderCurve: "continuous", padding: 4, backgroundColor: color.card }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 2, borderWidth: 1, borderColor: color.line, borderRadius: 14, borderCurve: "continuous", padding: 3, backgroundColor: color.card }}>
         {key("−", -step)}
         <TextInput
           accessibilityLabel={label}
@@ -85,7 +85,7 @@ function Stepper({ label, value, onChange, step, decimal }: { label: string; val
           keyboardType={decimal ? "decimal-pad" : "number-pad"}
           inputMode={decimal ? "decimal" : "numeric"}
           selectTextOnFocus
-          style={{ flex: 1, minWidth: 0, textAlign: "center", fontSize: 22, fontFamily: family["600"], color: color.ink, fontVariant: ["tabular-nums"], paddingVertical: 6 }}
+          style={{ flex: 1, minWidth: 0, textAlign: "center", fontSize: value.length > 4 ? 16 : 20, fontFamily: family["600"], color: color.ink, fontVariant: ["tabular-nums"], paddingVertical: 6 }}
         />
         {key("+", step)}
       </View>
