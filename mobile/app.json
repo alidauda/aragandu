@@ -47,6 +47,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "14ed5c48-ec01-4369-a8ed-8035fdd20a03"
+      }
+    },
+    "owner": "arandufarmsapps"
   }
 }
