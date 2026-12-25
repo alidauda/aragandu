@@ -1,96 +1,41 @@
-# Argandu Farms — landing page content
+# Landing page content
 
 ## Navigation
 
-- Our story
-- What we raise
-- Buy eggs
-- Visit
-- Staff sign in (small) · **Buyer sign in** (button)
+Buyer sign in · Staff sign in (links)
 
-## Hero
+## First screen
 
-Label: A legacy rooted in Bauchi
+# Fresh eggs from our farm in Bauchi State
 
-# Old ways, new abundance.
+We sell eggs by the crate to shops, kitchens and families in Abuja, Jos and
+Bauchi.
 
-Argandu Farms is a working farm and ranch in Bauchi State: laying houses,
-cattle and goats on open land, maize and greenhouses, and our own feed mill.
+Button: Message us on WhatsApp
 
-**Buy fresh eggs** · Walk the farm
+Then the drone video of the farm.
 
-Photo caption: The farm from above, Bauchi State
+## The farm
 
-## Our story
+Argandu Farms is a farm and ranch. Eggs are what we sell today. We also keep
+cattle and goats, grow maize in fields and greenhouses, and make our own feed.
 
-Label: Our story
+Photos: Laying hens, Cattle and goats, Maize and greenhouses (stand-in),
+Feed mill.
 
-## Honoring a royal agricultural legacy
+## How to buy
 
-Inspiring a new kind of agriculture, one that honors the intelligence of old
-ways while quietly shaping a future where tradition and innovation grow side by
-side.
+1. Message us. We open a buyer account for you with a set number of crates
+   each week.
+2. Order and pay. Order online and pay by card, transfer or USSD.
+3. Collect or get delivery. Pick up in Asokoro, Abuja, or ask us to deliver.
 
-One farm feeding itself: the field grows the maize, the mill makes the feed,
-the birds lay the eggs, and the manure goes back to the soil.
+## Contact
 
-## What we raise
-
-Label: What we raise
-
-## One farm, many hands
-
-1. **Poultry.** Laying houses and brooders. *Eggs on sale now.*
-2. **Livestock.** Cattle and goats on open range.
-3. **Crops.** Maize fields and greenhouses.
-4. **Feed mill.** Our own feed, milled on the farm.
-5. **Fishery.** Catfish and tilapia ponds.
-6. **Manure.** Back to the soil.
-
-## Buy eggs
-
-Label: Buy from us
-
-## Fresh eggs, ordered your way
-
-For shops, kitchens and families who buy by the crate. Once you have a buyer
-account, you order, pay and follow every crate online.
-
-1. **Message us for a buyer account.** We set you up with a weekly allowance.
-2. **Order and pay online.** Card, transfer or USSD. Your price is fixed when
-   you order.
-3. **Pick up or get it delivered.** Pickup in Asokoro, Abuja. Delivery across
-   Abuja, Jos and Bauchi.
-
-Facts: 30 eggs a crate · 100% halal · 3 cities
-
-**Become a buyer** (WhatsApp) · I already buy from you (buyer portal)
-
-## Visit
-
-Label: Visit us
-
-## Come and see where your eggs come from
-
-- The farm: Bauchi State, Nigeria
-- Egg pickup: Asokoro, Abuja
-- Open: Monday to Saturday 9am–6pm, Sunday 11am–4pm
 - WhatsApp: 0814 239 6062
-- Email: argandupoultry@gmail.com · Instagram @argandu.poultry
+- Email: argandupoultry@gmail.com
+- Opening hours: Monday to Saturday, 9am to 6pm; Sunday, 11am to 4pm
 
 ## Footer
 
-© 2026 Argandu Farms · Buyer sign in · Staff sign in · Privacy
-
-## Images
-
-`~/Documents/sms/instagram/argandu.poultry/design/`
-
-- farm-houses.jpg — aerial of the laying houses (hero)
-- cow-road.jpg — white cow on the farm road
-- goat.jpg — goat on the rocks
-- landscape.jpg / crop-field-top.jpg / crop-rows.jpg — the land and crops
-- silo.jpg — the feed mill silo
-- laying-house.jpg, chicks.jpg, eggs.jpg, team-crate.jpg — poultry
-- compound.jpg — the office compound from above
-- Missing: greenhouses, maize close-up, fish ponds, cattle herd.
+© 2026 Argandu Farms, Privacy
