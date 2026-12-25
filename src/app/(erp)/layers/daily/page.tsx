@@ -4,7 +4,7 @@ import { Fragment, useState } from "react";
 
 import { useErp } from "@/lib/erp/store";
 import { fmtBags, fmtD, fmtEggs, fmtK, layersFeedPosition, withdrawals } from "@/lib/erp/derive";
-import { Entry, Card, Note, PageHeader, usePaged, useStackLabels } from "@/components/erp/ui";
+import { Entry, Card, PageHeader, usePaged, useStackLabels } from "@/components/erp/ui";
 import { DayInput } from "@/components/erp/Drawer";
 
 const fieldInput =
@@ -17,7 +17,7 @@ const FIELDS: { key: keyof Line; label: string; step?: string; housed?: boolean 
   { key: "crates", label: "Crates", housed: true },
   { key: "pieces", label: "Pieces", housed: true },
   { key: "rejects", label: "Rejects", housed: true },
-  { key: "feedBags", label: "Feed intake (bags)", step: "0.5", housed: true },
+  { key: "feedBags", label: "Feed (bags)", step: "0.5", housed: true },
   { key: "died", label: "Mortality" },
   { key: "culled", label: "Culls" },
   { key: "litres", label: "Water (litres)", housed: true },
@@ -58,7 +58,6 @@ export default function LayersDaily() {
   const typeOf = (r: { key: string; batch: string }) =>
     Number(lines[r.key]?.feedType || S.feedUse.find((u) => u.batch === r.batch && u.product)?.product || S.products[0]?.id || 0);
   const eggsOf = (l?: Line) => num(l?.crates) * S.eggsPerCrate + num(l?.pieces);
-  const emptyHouses = S.houses.filter((h) => !rows.some((r) => r.house === h.code)).length;
 
   const totals = rows.reduce(
     (a, r) => {
@@ -122,28 +121,24 @@ export default function LayersDaily() {
   return (
     <>
       <PageHeader
-        eyebrow="Layers"
         title="Daily entry"
-        sub="The whole day in one go — one line for each flock in each house"
+        help="Leave blank anything you didn't record. Everything saves together, so if one figure is refused nothing is saved."
       />
 
       <Card className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3.5">
         <label className="flex items-center gap-2.5">
-          <span className="text-[13px] font-semibold text-[#5e6b66]">Day</span>
+          <span className="text-[13px] font-semibold text-[#5e6b66]">Date</span>
           <DayInput value={day} onChange={setDay} className={`${fieldInput} w-auto`} />
         </label>
-        {date !== S.today ? (
-          <span className="text-[13px] font-semibold text-[#9a6a12]">Recording for {fmtD(date)}, not today</span>
-        ) : null}
         <span className="ml-auto text-[13px] text-[#5e6b66]">
-          Feed on hand: <span className="font-semibold">{fmtBags(Math.max(0, feed.stockKg), bagKg)}</span>
-          {feed.daysCover ? <span className="text-[#8d9893]"> · about {feed.daysCover} days</span> : null}
+          Feed in store: <span className="font-semibold">{fmtBags(Math.max(0, feed.stockKg), bagKg)}</span>
+          {feed.daysCover ? <span className="text-[#8d9893]">, enough for about {feed.daysCover} days</span> : null}
         </span>
       </Card>
 
       {held.size ? (
         <div className="mb-4 rounded-2xl border border-[#f0cfc9] bg-[#fde8ec] px-4 py-3 text-[14px] text-[#a3203f]">
-          Drug withdrawal on {fmtD(date)}: {[...held].map(([h]) => h).join(", ")} — good eggs from{" "}
+          Drug withdrawal on {fmtD(date)} for {[...held].map(([h]) => h).join(", ")}. Good eggs from{" "}
           {held.size > 1 ? "these houses" : "this house"} are recorded as withheld.
         </div>
       ) : null}
@@ -151,7 +146,7 @@ export default function LayersDaily() {
       <Entry>
         <Card className="mb-4 overflow-x-auto px-4 py-4">
           {rows.length === 0 ? (
-            <p className="text-[13.5px] text-[#8d9893]">No active flocks. Add one on Batches.</p>
+            <p className="text-[13.5px] text-[#8d9893]">No active flocks. Add one on Flocks.</p>
           ) : (
             <table ref={table} className="stack-table w-full border-collapse">
               <thead>
@@ -170,8 +165,9 @@ export default function LayersDaily() {
                   <tr key={r.key} className="border-t border-[#e8ecea]">
                     <td className="px-2 py-2 whitespace-nowrap">
                       <div className="font-semibold">{r.batch}</div>
-                      <div className="text-[12px] text-[#8d9893]">
-                        {r.house || "not in a house"} · {fmtK(r.birds)} birds
+                      <div className="flex gap-2 text-[12px] text-[#8d9893]">
+                        <span>{r.house || "Not in a house"}</span>
+                        <span>{fmtK(r.birds)} birds</span>
                       </div>
                     </td>
                     {FIELDS.map((f) => (
@@ -217,11 +213,23 @@ export default function LayersDaily() {
         </Card>
 
         {totals.eggs || totals.kg || totals.died || totals.culled || totals.litres ? (
-          <p className="mb-3 text-[13.5px] text-[#5e6b66]">
-            Day&apos;s total: <span className="font-semibold">{fmtEggs(totals.eggs, S.eggsPerCrate)}</span> ·{" "}
-            <span className="font-semibold">{fmtBags(totals.kg, bagKg)}</span> of feed ·{" "}
-            <span className="font-semibold">{totals.died}</span> died · <span className="font-semibold">{totals.culled}</span>{" "}
-            culled · <span className="font-semibold">{fmtK(totals.litres)} L</span> water
+          <p className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-[#5e6b66]">
+            <span>Day&apos;s total</span>
+            <span>
+              <span className="font-semibold">{fmtEggs(totals.eggs, S.eggsPerCrate)}</span>
+            </span>
+            <span>
+              <span className="font-semibold">{fmtBags(totals.kg, bagKg)}</span> of feed
+            </span>
+            <span>
+              <span className="font-semibold">{totals.died}</span> died
+            </span>
+            <span>
+              <span className="font-semibold">{totals.culled}</span> culled
+            </span>
+            <span>
+              <span className="font-semibold">{fmtK(totals.litres)} L</span> water
+            </span>
           </p>
         ) : null}
 
@@ -239,12 +247,6 @@ export default function LayersDaily() {
         </div>
       </Entry>
 
-      <Note>
-        Each line is saved against its flock, so flocks can be compared on Flock analysis. Leave anything you didn&apos;t
-        record empty. Everything saves together — if one figure is refused (say, more feed than is in store), nothing is
-        saved and the message says why. Each entry still shows on its own page, where an admin can delete a wrong one.
-        {emptyHouses ? ` ${emptyHouses} house${emptyHouses === 1 ? " has" : "s have"} no birds, so ${emptyHouses === 1 ? "isn't" : "aren't"} listed.` : ""}
-      </Note>
     </>
   );
 }

@@ -66,20 +66,9 @@ function scaleY(values: (number | null)[], top: number, height: number) {
   };
 }
 
-/** A smooth line through the points (Catmull-Rom as cubic Béziers). */
-function smoothPath(p: { x: number; y: number }[]) {
-  if (p.length === 0) return "";
-  if (p.length < 3) return p.map((q, i) => `${i ? "L" : "M"}${q.x},${q.y}`).join(" ");
-  let d = `M${p[0].x},${p[0].y}`;
-  for (let i = 0; i < p.length - 1; i++) {
-    const p0 = p[i - 1] ?? p[i];
-    const p1 = p[i];
-    const p2 = p[i + 1];
-    const p3 = p[i + 2] ?? p2;
-    const t = 0.18;
-    d += ` C${p1.x + (p2.x - p0.x) * t},${p1.y + (p2.y - p0.y) * t} ${p2.x - (p3.x - p1.x) * t},${p2.y - (p3.y - p1.y) * t} ${p2.x},${p2.y}`;
-  }
-  return d;
+/** A straight line through the points. */
+function linePath(p: { x: number; y: number }[]) {
+  return p.map((q, i) => `${i ? "L" : "M"}${q.x},${q.y}`).join(" ");
 }
 
 function Panel({
@@ -104,7 +93,7 @@ function Panel({
     .map((d, i) => ({ v: pick(d), x: xOf(i) }))
     .filter((p): p is { v: number; x: number } => p.v !== null);
   const xy = pts.map((p) => ({ x: p.x, y: s.y(p.v) }));
-  const path = smoothPath(xy);
+  const path = linePath(xy);
   const bottom = top + PANEL_H;
   // The area under the line, for the soft fill.
   const area = xy.length > 1 ? `${path} L${xy[xy.length - 1].x},${bottom} L${xy[0].x},${bottom} Z` : "";
@@ -114,7 +103,7 @@ function Panel({
   return (
     <g>
       {/* Panel title with its swatch — identity by text, never color alone. */}
-      <circle cx={PAD_L + 4} cy={top - 13} r={4} fill={color} />
+      <rect x={PAD_L} y={top - 17} width={8} height={8} fill={color} />
       <text
         x={PAD_L + 14}
         y={top - 9.5}
@@ -154,13 +143,14 @@ function Panel({
         </linearGradient>
       </defs>
       {area ? <path d={area} fill={`url(#${gradId})`} stroke="none" /> : null}
-      <path d={path} fill="none" stroke={color} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={path} fill="none" stroke={color} strokeWidth={2.2} strokeLinejoin="miter" strokeLinecap="butt" />
       {pts.map((p, i) => (
-        <circle
+        <rect
           key={i}
-          cx={p.x}
-          cy={s.y(p.v)}
-          r={3.6}
+          x={p.x - 3.5}
+          y={s.y(p.v) - 3.5}
+          width={7}
+          height={7}
           fill="#ffffff"
           stroke={color}
           strokeWidth={2}
@@ -232,17 +222,12 @@ export function EggsFeedChart({
   return (
     <Card className="overflow-hidden">
       <div className="flex items-center justify-between px-4 pt-3.5">
-        <div>
-          <CardTitle>Eggs vs feed — daily</CardTitle>
-          <div className="mt-0.5 text-xs text-[#8d9893]">
-            When the feed line moves and the egg line doesn&apos;t follow, ask why
-          </div>
-        </div>
+        <CardTitle>Eggs and feed by day</CardTitle>
         <button
           onClick={() => setView(view === "chart" ? "table" : "chart")}
           className="rounded-lg border border-[#d7ddda] bg-white px-3 py-1.5 text-xs font-semibold text-[#5e6b66]"
         >
-          {view === "chart" ? "Table" : "Chart"}
+          {view === "chart" ? "Show table" : "Show chart"}
         </button>
       </div>
 
@@ -253,7 +238,7 @@ export function EggsFeedChart({
               <Th>Date</Th>
               <Th right>Eggs</Th>
               <Th right>Feed (bags)</Th>
-              <Th right>g / bird</Th>
+              <Th right>g per bird</Th>
             </THead>
             <tbody>
               {paged.rows.map((d) => (
@@ -336,16 +321,16 @@ export function EggsFeedChart({
                 {fmtD(hovered.date)}
               </div>
               <div className="font-data mt-1 flex items-center gap-1.5 text-[12px] text-[#111814]">
-                <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: EGGS }} />
-                {hovered.eggs != null ? fmtEggs(hovered.eggs, eggsPerCrate) : "no entry"}
+                <span className="inline-block h-2.5 w-2.5" style={{ background: EGGS }} />
+                {hovered.eggs != null ? fmtEggs(hovered.eggs, eggsPerCrate) : "No entry"}
               </div>
               <div className="font-data mt-0.5 flex items-center gap-1.5 text-[12px] text-[#111814]">
-                <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: FEED }} />
-                {hovered.feedKg != null ? `${fmtK(Math.round(toBags(hovered.feedKg) * 10) / 10)} bags feed` : "no entry"}
+                <span className="inline-block h-2.5 w-2.5" style={{ background: FEED }} />
+                {hovered.feedKg != null ? `${fmtK(Math.round(toBags(hovered.feedKg) * 10) / 10)} bags of feed` : "No entry"}
               </div>
               {gPerBird != null ? (
                 <div className="font-data mt-0.5 text-[11px] text-[#8d9893]">
-                  ≈ {gPerBird} g/bird
+                  {gPerBird} g per bird
                 </div>
               ) : null}
             </div>

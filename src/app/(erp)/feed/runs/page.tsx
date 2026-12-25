@@ -16,7 +16,6 @@ import {
 import {
   Card,
   DeleteButton,
-  Note,
   PageHeader,
   Recorded,
   Table,
@@ -111,15 +110,12 @@ export default function FeedRuns() {
     setOpen(false);
   };
 
-  const chargedPreview = lines.reduce((a, l) => a + (parseFloat(l.kg) || 0), 0);
-
   const paged = usePaged(rows);
   return (
     <>
       <PageHeader
-        eyebrow="Feed Mill"
         title="Production runs"
-        sub="Charged in, weighed out, costed at the day's prices"
+        help="Each run is costed at the ingredient prices entered on it, so later price changes don't alter past runs."
         action={
           <NewButton
             onClick={() => {
@@ -129,15 +125,14 @@ export default function FeedRuns() {
               setOpen(true);
             }}
           >
-            New run
+            Record run
           </NewButton>
         }
       />
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        title="New production run"
-        sub="Each line snapshots its price — repricing later never restates this run"
+        title="Record production run"
         onSubmit={save}
         submitLabel="Record run"
       >
@@ -163,7 +158,7 @@ export default function FeedRuns() {
             placeholder="Musa I."
           />
           <TextField
-            label="Output kg (weighed off)"
+            label="Output (kg)"
             type="number"
             value={output}
             onChange={setOutput}
@@ -173,7 +168,7 @@ export default function FeedRuns() {
 
         <div>
           <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">
-            Ingredients charged
+            Ingredients
           </div>
           <div className="flex flex-col gap-2">
             {lines.map((l, i) => (
@@ -217,12 +212,8 @@ export default function FeedRuns() {
             }
             className="mt-2 text-[12.5px] font-semibold text-[#055a5b]"
           >
-            + Add ingredient line
+            Add ingredient
           </button>
-          <div className="font-data mt-2 text-[11px] text-[#8d9893]">
-            {fmtK(chargedPreview)} kg into the mixer · ₦/kg pre-fills from the
-            latest delivery
-          </div>
           <div className="mt-3">
             <DayField label="Run date" value={day} onChange={setDay} />
           </div>
@@ -238,7 +229,7 @@ export default function FeedRuns() {
             <Th>Date</Th>
             <Th>Product</Th>
             <Th>Operator</Th>
-            <Th right>Charged kg</Th>
+            <Th right>Input kg</Th>
             <Th right>Output kg</Th>
             <Th right>Yield</Th>
             <Th right>Material cost</Th>
@@ -277,10 +268,6 @@ export default function FeedRuns() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Costing uses each line&apos;s price snapshot from the day the ingredient
-        was charged.
-      </Note>
     </>
   );
 }

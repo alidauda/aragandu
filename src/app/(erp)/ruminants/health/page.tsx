@@ -6,12 +6,11 @@ import { speciesOf } from "@/lib/erp/broilers";
 import { fmtD } from "@/lib/erp/derive";
 import { useErp } from "@/lib/erp/store";
 import { AnimalPicker } from "@/components/erp/AnimalPicker";
-import { Badge, Card, DeleteButton, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, DeleteButton, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 import { drawFrom, StoreDraw, useStoreItems } from "@/components/erp/StoreDraw";
 
 const blank = { animals: [] as number[], kind: "vaccine", product: "", dosage: "", notes: "", date: "", item: "", qty: "" };
-const TONE = { vaccine: ["#e4f0ef", "#044a4b"], treatment: ["#fcf2de", "#7a5410"], deworming: ["#e8ecea", "#5e6b66"] } as const;
 
 /** Vaccines, treatments and deworming, for one animal or many at once. */
 export default function RuminantHealth() {
@@ -52,9 +51,7 @@ export default function RuminantHealth() {
   return (
     <>
       <PageHeader
-        eyebrow="Ruminants"
         title="Health"
-        sub="Vaccines, treatments and deworming"
         action={
           <NewButton
             onClick={() => {
@@ -66,7 +63,7 @@ export default function RuminantHealth() {
           </NewButton>
         }
       />
-      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record treatment" sub="Choose every animal that got it" onSubmit={() => void save()} submitLabel="Record">
+      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record treatment" onSubmit={() => void save()} submitLabel="Record treatment">
         {form ? (
           <>
             <FieldRow>
@@ -127,9 +124,7 @@ export default function RuminantHealth() {
                     <span className="font-semibold">{a?.tag ?? "—"}</span>
                     <div className="text-[12px] text-[#8d9893]">{a ? speciesOf(a.species).one : ""}</div>
                   </Td>
-                  <Td>
-                    <Badge label={h.kind} bg={TONE[h.kind][0]} fg={TONE[h.kind][1]} />
-                  </Td>
+                  <Td className="capitalize">{h.kind}</Td>
                   <Td>
                     {h.product}
                     {h.notes ? <div className="text-[12px] text-[#8d9893]">{h.notes}</div> : null}
@@ -149,10 +144,6 @@ export default function RuminantHealth() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        One line per animal, so each animal&apos;s history shows on Animals → View. What was drawn from the Ruminants store or the
-        main store comes off Inventory, each animal&apos;s share on its own line; deleting a line puts that share back.
-      </Note>
     </>
   );
 }

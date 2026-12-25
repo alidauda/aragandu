@@ -5,7 +5,7 @@ import { useState } from "react";
 import { broilersAlive, fmtKg, partsInStore } from "@/lib/erp/broilers";
 import { fmtD, fmtK, fmtN } from "@/lib/erp/derive";
 import { useBirdUnit } from "@/components/erp/useUnit";
-import { DeleteButton, Card, Kpi, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { DeleteButton, Card, Kpi, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 
 const blank = { batch: "", birds: "", liveKg: "", carcassKg: "", headFeetKg: "", gizzardKg: "", cost: "", date: "" };
@@ -60,9 +60,8 @@ export default function BroilerProcessing() {
   return (
     <>
       <PageHeader
-        eyebrow={S.u.label}
         title="Processing"
-        sub="Live birds in; carcass, head and feet and gizzard out, ready to sell"
+        help="The carcass, head and feet and gizzard go into store and are sold on Sales."
         action={
           <NewButton
             onClick={() => {
@@ -79,9 +78,8 @@ export default function BroilerProcessing() {
         open={form !== null}
         onClose={() => setForm(null)}
         title="Record processing"
-        sub="The birds come off their batch; what they give goes into store"
         onSubmit={() => void save()}
-        submitLabel="Record"
+        submitLabel="Record processing"
       >
         {form ? (
           <>
@@ -100,12 +98,6 @@ export default function BroilerProcessing() {
               <TextField label="Head and feet (kg)" type="number" value={form.headFeetKg} onChange={(v) => setForm({ ...form, headFeetKg: v })} placeholder="30" />
               <TextField label="Gizzard (kg)" type="number" value={form.gizzardKg} onChange={(v) => setForm({ ...form, gizzardKg: v })} placeholder="12" />
             </FieldRow>
-            {n(form.liveKg) > 0 && n(form.carcassKg) > 0 ? (
-              <div className="-mt-1 text-[13px] text-[#5e6b66]">
-                Carcass is <span className="font-semibold">{pctOf(n(form.carcassKg), n(form.liveKg))}</span> of live weight
-                {n(form.birds) > 0 ? ` · ${fmtKg(n(form.carcassKg) / n(form.birds), 2)} a bird` : ""}
-              </div>
-            ) : null}
             <TextField label="Cost of processing ₦" type="number" value={form.cost} onChange={(v) => setForm({ ...form, cost: v })} placeholder="40000" />
             <DayField value={form.date} onChange={(v) => setForm({ ...form, date: v })} />
           </>
@@ -115,9 +107,9 @@ export default function BroilerProcessing() {
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         {store.map((p) => (
-          <Kpi key={p.key} label={`${p.label} in store`} value={fmtKg(p.stock, 1)} sub={`${fmtKg(p.sold, 1)} sold so far`} color="#055a5b" />
+          <Kpi key={p.key} label={`${p.label} in store`} value={fmtKg(p.stock, 1)} color="#055a5b" />
         ))}
-        <Kpi label="Yield this month" value={pctOf(carcass, live)} sub={`${fmtKg(carcass, 0)} carcass from ${fmtKg(live, 0)} live`} />
+        <Kpi label="Yield this month" value={pctOf(carcass, live)} help="Carcass weight as a share of live weight." />
       </div>
 
       <Card className="overflow-hidden [&_td]:px-2.5 [&_th]:px-2.5">
@@ -173,10 +165,6 @@ export default function BroilerProcessing() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Yield is carcass ÷ live weight. The carcass, head and feet and gizzard are sold from store on Broilers → Sales,
-        by the kg (or carcass by the bird). The cost of processing counts in the batch&apos;s costs on Analysis.
-      </Note>
     </>
   );
 }

@@ -7,7 +7,7 @@ import { daysIn, FISH_SPECIES, fishAlive, fishSpeciesOf, fmtG, POND_KINDS, pondK
 import { useErp } from "@/lib/erp/store";
 import type { FishBatch } from "@/lib/erp/types";
 import { confirmDialog } from "@/components/Dialogs";
-import { Badge, Card, CardTitle, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Badge, Card, CardTitle, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { Drawer, FieldRow, FormError, NewButton, SecondButton, SelectField, TextField } from "@/components/erp/Drawer";
 
 const blank = { batch: "", code: "", species: "catfish", supplier: "", fish: "", pond: "", stocked: "", startWeightG: "5" };
@@ -86,15 +86,14 @@ export default function FishPonds() {
 
   return (
     <>
-      <PageHeader eyebrow="Fish" title="Ponds & stockings" sub="Each stocking from the day it went in until its last fish is sold" action={<NewButton onClick={openAdd}>Stock a pond</NewButton>} />
+      <PageHeader title="Ponds and stockings" action={<NewButton onClick={openAdd}>Stock a pond</NewButton>} />
 
       <Drawer
         open={form !== null}
         onClose={() => setForm(null)}
         title={editing ? `Edit ${editing.batch}` : "Stock a pond"}
-        sub={editing ? "Corrections — its records follow a new code" : "Fingerlings or juveniles put into a pond"}
         onSubmit={() => void save()}
-        submitLabel="Save"
+        submitLabel={editing ? "Save stocking" : "Stock pond"}
       >
         {form ? (
           <>
@@ -119,9 +118,6 @@ export default function FishPonds() {
               <TextField label="Stocked on" type="date" value={form.stocked || S.today} onChange={(v) => setForm({ ...form, stocked: v })} />
               <TextField label="Weight of one (grams)" type="number" value={form.startWeightG} onChange={(v) => setForm({ ...form, startWeightG: v })} />
             </FieldRow>
-            <div className="-mt-2 text-[12px] text-[#8d9893]">
-              Used to work out how much the fish have gained, for FCR. Fingerlings are usually 3–10 g; juveniles 20–50 g.
-            </div>
           </>
         ) : null}
         <FormError message={error} />
@@ -131,9 +127,8 @@ export default function FishPonds() {
         open={pond !== null}
         onClose={() => setPond(null)}
         title={pond?.was ? `Edit ${pond.was}` : "Add pond"}
-        sub="A pond or tank the farm keeps fish in"
         onSubmit={() => void savePond()}
-        submitLabel="Save"
+        submitLabel={pond?.was ? "Save pond" : "Add pond"}
       >
         {pond ? (
           <>
@@ -177,9 +172,9 @@ export default function FishPonds() {
                 <TRow key={b.batch}>
                   <Td>
                     <span className="font-semibold">{b.batch}</span>
-                    <div className="text-[12px] text-[#8d9893]">
-                      {fishSpeciesOf(b.species).label}
-                      {b.supplier && b.supplier !== "—" ? ` · ${b.supplier}` : ""}
+                    <div className="flex gap-2.5 text-[12px] text-[#8d9893]">
+                      <span>{fishSpeciesOf(b.species).label}</span>
+                      {b.supplier && b.supplier !== "—" ? <span>{b.supplier}</span> : null}
                     </div>
                   </Td>
                   <Td>{b.pond ?? "—"}</Td>
@@ -188,7 +183,7 @@ export default function FishPonds() {
                   <Td right>{fmtG(b.startWeightG)}</Td>
                   <Td right>{fmtK(b.fish)}</Td>
                   <Td right>{fmtK(n)}</Td>
-                  <Td>{b.st === "active" ? <Badge label="growing" bg="#e4f0ef" fg="#044a4b" /> : <Badge label={`closed ${b.closedAt ? fmtD(b.closedAt) : ""}`} bg="#e8ecea" fg="#5e6b66" />}</Td>
+                  <Td>{b.st === "active" ? null : <Badge label={`Closed ${b.closedAt ? fmtD(b.closedAt) : ""}`} bg="#e8ecea" fg="#5e6b66" />}</Td>
                   <Td right className="whitespace-nowrap">
                     {b.st === "active" && n === 0 ? (
                       <button
@@ -254,7 +249,7 @@ export default function FishPonds() {
               {S.fishPonds.length === 0 ? (
                 <TRow>
                   <Td colSpan={6} className="text-[#8d9893]">
-                    No ponds yet — add one before stocking.
+                    No ponds yet.
                   </Td>
                 </TRow>
               ) : null}
@@ -297,10 +292,6 @@ export default function FishPonds() {
           </Table>
         </div>
       </Card>
-      <Note>
-        A stocking closes once every fish has been sold or died. Admins can correct a stocking or a pond; deleting a
-        stocking is refused once fish were sold from it.
-      </Note>
     </>
   );
 }

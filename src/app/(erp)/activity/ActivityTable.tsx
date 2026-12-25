@@ -2,9 +2,12 @@
 
 import { useRouter } from "next/navigation";
 
-import { Card, Note, PageHeader, Table, THead, TRow, Td, Th, usePaged } from "@/components/erp/ui";
+import { Card, PageHeader, Table, THead, TRow, Td, Th, usePaged } from "@/components/erp/ui";
 
 type Entry = { id: number; at: string; actor: string; action: string; summary: string; details: string };
+
+/** Logged summaries join their parts with " · "; show them as a plain list. */
+const plain = (summary: string) => summary.replaceAll(" · ", ", ");
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", {
@@ -29,9 +32,8 @@ export function ActivityTable({
   return (
     <>
       <PageHeader
-        eyebrow="Enterprise"
         title="Activity"
-        sub="Who did what, and when — every change in the ERP and portal"
+        help="The latest 300 changes. A deleted record's details keep a copy of what was removed."
         action={
           <select
             value={actor}
@@ -73,13 +75,13 @@ export function ActivityTable({
                 <Td className="!whitespace-normal text-[12.5px] text-[#5e6b66]">
                   {e.details ? (
                     <details>
-                      <summary className="cursor-pointer">{e.summary || "details"}</summary>
+                      <summary className="cursor-pointer">{plain(e.summary) || "Details"}</summary>
                       <pre className="mt-1 max-w-[520px] overflow-x-auto whitespace-pre-wrap rounded bg-[#f3f5f4] p-2 text-[11.5px]">
                         {e.details}
                       </pre>
                     </details>
                   ) : (
-                    e.summary
+                    plain(e.summary)
                   )}
                 </Td>
               </TRow>
@@ -87,7 +89,6 @@ export function ActivityTable({
           </tbody>
         </Table>
       </Card>
-      <Note>The latest 300 entries. Deletes keep a copy of what was removed.</Note>
     </>
   );
 }

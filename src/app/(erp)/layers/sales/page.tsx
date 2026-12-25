@@ -23,7 +23,6 @@ import {
   Card,
   CardTitle,
   DeleteButton,
-  Note,
   PageHeader,
   Recorded,
   Table,
@@ -93,14 +92,14 @@ export default function LayersSales() {
   const save = async () => {
     const qty = Number(form.qty);
     const cust = form.cust === "walk-in" ? null : +form.cust;
-    if (form.cust === "") return setError("Choose the buyer.");
-    if (cust === null && !S.walkIns) return setError("Choose a registered buyer: walk-in sales are switched off.");
-    if (cust === null && !form.walkIn.trim()) return setError("Enter the walk-in buyer's name.");
+    if (form.cust === "") return setError("Choose the customer.");
+    if (cust === null && !S.walkIns) return setError("Walk-in sales are switched off. Choose a customer.");
+    if (cust === null && !form.walkIn.trim()) return setError("Enter the walk-in customer's name.");
     if (!Number.isInteger(qty) || qty <= 0) return setError("Enter a whole number above 0.");
     const price = form.price.trim() ? Number(form.price) : undefined;
     if (!eggs && !(price && price > 0)) return setError(`Enter the price per ${unitWord}.`);
     if (eggs && form.otherPrice && !(price && price > 0)) return setError("Enter the price per crate.");
-    if (hens && !batch) return setError("There's no active batch to sell hens from.");
+    if (hens && !batch) return setError("There's no active flock to sell hens from.");
     if (form.product === MANURE && qty > manureLeft(manureFrom || undefined)) {
       return setError(`Only ${manureLeft(manureFrom || undefined)} bags of manure in store there.`);
     }
@@ -131,9 +130,8 @@ export default function LayersSales() {
   return (
     <>
       <PageHeader
-        eyebrow="Layers"
-        title="Sales & invoices"
-        sub="Crates, cracked eggs, manure and spent hens, payments and what's owed"
+        title="Sales"
+        help="Crate sales to a customer count against their weekly allowance and are blocked while they're on debt hold. Money paid over a customer's balance is kept as credit for their next invoice."
         action={
           S.canDo("eggsales") ? (
             <NewButton
@@ -153,13 +151,6 @@ export default function LayersSales() {
         open={open}
         onClose={() => setOpen(false)}
         title="Record sale"
-        sub={
-          eggs && form.cust !== "walk-in"
-            ? "Crates to a buyer go through their allocation and debt hold, like an order"
-            : form.cust === "walk-in"
-              ? "Walk-ins pay cash — an admin confirms the money"
-              : "Spent hens come out of a batch"
-        }
         onSubmit={() => void save()}
         submitLabel="Record sale"
       >
@@ -168,7 +159,7 @@ export default function LayersSales() {
           value={form.cust}
           onChange={(v) => setForm({ ...form, cust: v })}
           options={[
-            ...(S.walkIns ? [{ label: "Walk-in (pays cash)", value: "walk-in" }] : [{ label: "Choose a buyer…", value: "" }]),
+            ...(S.walkIns ? [{ label: "Walk-in", value: "walk-in" }] : [{ label: "Choose a customer", value: "" }]),
             ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) })),
           ]}
         />
@@ -204,18 +195,17 @@ export default function LayersSales() {
           <div className="rounded-[10px] bg-[#f3f5f4] px-3 py-2.5 text-[13.5px] text-[#5e6b66]">
             {form.otherPrice ? (
               <TextField
-                label="Price per crate ₦ (admin)"
+                label="Price per crate ₦"
                 type="number"
                 value={form.price}
                 onChange={(v) => setForm({ ...form, price: v })}
               />
             ) : (
               <>
-                {buyer?.price ? `At ${buyer.name}'s own price, ` : "At the crate price, "}
+                {buyer?.price ? `${buyer.name}'s price per crate: ` : "Price per crate: "}
                 <span className="font-semibold text-[#111814]">
-                  {(buyer?.price ?? S.cratePrice) > 0 ? fmtN(buyer?.price ?? S.cratePrice) : "not set yet"}
+                  {(buyer?.price ?? S.cratePrice) > 0 ? fmtN(buyer?.price ?? S.cratePrice) : "Not set"}
                 </span>
-                .
                 {S.isAdmin ? (
                   <button
                     type="button"
@@ -227,12 +217,6 @@ export default function LayersSales() {
                 ) : null}
               </>
             )}
-            {buyer ? (
-              <div className="mt-1 text-[12.5px] text-[#8d9893]">
-                {buyer.name}: {buyer.alloc} crates a week
-                {buyer.credit > 0 ? ` · ${fmtN(buyer.credit)} credit is applied automatically` : ""}
-              </div>
-            ) : null}
           </div>
         ) : form.product === MANURE ? (
           <FieldRow>
@@ -247,14 +231,14 @@ export default function LayersSales() {
         ) : form.product === CRACKED ? (
           <FieldRow>
             <div className="self-end pb-2.5 text-[13.5px] text-[#5e6b66]">
-              <span className="font-semibold">{crackedCrates}</span> crates of cracked eggs in store
+              <span className="font-semibold">{crackedCrates}</span> crates in store
             </div>
             <TextField label="Price per crate ₦" type="number" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
           </FieldRow>
         ) : (
           <FieldRow>
             <SelectField
-              label="From batch"
+              label="From flock"
               value={batch?.batch ?? ""}
               onChange={(v) => setForm({ ...form, batch: v, house: "" })}
               options={activeBatches.map((b) => ({
@@ -286,7 +270,7 @@ export default function LayersSales() {
               checked={form.paidNow}
               onChange={(e) => setForm({ ...form, paidNow: e.target.checked })}
             />
-            Money received now (admin)
+            Paid now
           </label>
         ) : null}
         {money && form.paidNow ? (
@@ -319,7 +303,7 @@ export default function LayersSales() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>Cash to confirm</CardTitle>
             <span className="text-[13px] text-[#8d9893]">
-              {fmtN(cashDue.reduce((a, v) => a + balance(v), 0))} from walk-in sales
+              {fmtN(cashDue.reduce((a, v) => a + balance(v), 0))}
             </span>
           </div>
           <div className="mt-2 flex flex-col">
@@ -328,9 +312,12 @@ export default function LayersSales() {
                 key={v.id}
                 className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e8ecea] py-2.5 text-[14px]"
               >
-                <span>
-                  {fmtD(v.date)} · <span className="font-semibold">{v.name}</span> · {v.qty}{" "}
-                  {v.unit || "crates"}
+                <span className="flex flex-wrap items-center gap-3">
+                  <span>{fmtD(v.date)}</span>
+                  <span className="font-semibold">{v.name}</span>
+                  <span>
+                    {v.qty} {v.unit || "crates"}
+                  </span>
                 </span>
                 <span className="flex items-center gap-3">
                   <span className="font-semibold">{fmtN(balance(v))}</span>
@@ -343,7 +330,7 @@ export default function LayersSales() {
                       Confirm cash
                     </button>
                   ) : (
-                    <span className="text-[12.5px] text-[#8d9893]">awaiting an admin</span>
+                    <span className="text-[12.5px] text-[#8d9893]">Waiting for an admin</span>
                   )}
                 </span>
               </div>
@@ -391,19 +378,13 @@ export default function LayersSales() {
                     )}
                   </Td>
                   <Td>
-                    <Badge
-                      label={
-                        v.status === "pending"
-                          ? v.cust === null
-                            ? "cash due"
-                            : v.paid > 0
-                              ? "part-paid"
-                              : "pending"
-                          : "paid"
-                      }
-                      bg={b.bg}
-                      fg={b.fg}
-                    />
+                    {v.status === "pending" ? (
+                      <Badge
+                        label={v.cust === null ? "cash due" : v.paid > 0 ? "part-paid" : "pending"}
+                        bg={b.bg}
+                        fg={b.fg}
+                      />
+                    ) : null}
                     {/* Receipts for this invoice, or for the order it came from. */}
                     <ReceiptChip proofs={receiptsOf(S.proofs, v)} />
                     {/* Walk-in buyers have no account, so the seller uploads their receipt. */}
@@ -438,7 +419,7 @@ export default function LayersSales() {
                         v.orderId
                           ? " (its order goes back to pending)"
                           : v.unit === "birds"
-                            ? " (the hens go back to their batch)"
+                            ? " (the hens go back to their flock)"
                             : ""
                       }`}
                     />
@@ -457,11 +438,6 @@ export default function LayersSales() {
           Collected this month: <span className="font-bold text-[#055a5b]">{fmtN(collected)}</span>
         </div>
       </div>
-      <Note>
-        Crate sales to a registered buyer count against their weekly allocation and are blocked while
-        they&apos;re on debt hold. Only an admin records money received; anything over a buyer&apos;s
-        balance is kept as their credit and used on their next invoice.
-      </Note>
     </>
   );
 }

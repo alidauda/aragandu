@@ -7,15 +7,15 @@ import { INV_CATEGORIES, INV_CATEGORY_LABEL, type InvCategory } from "@/lib/erp/
 import { useErp } from "@/lib/erp/store";
 import { InventoryTabs } from "@/components/erp/InventoryTabs";
 import { fmtD, fmtK, fmtN, inventoryPositions, locationPositions, newestFirst, stBadge } from "@/lib/erp/derive";
-import { locationsOf, SCOPE_LABEL } from "@/lib/access";
+import { locationsOf } from "@/lib/access";
 import {
   Badge,
   Card,
   CardTitle,
   DeleteButton,
   EditButton,
+  Help,
   Kpi,
-  Note,
   PageHeader,
   Recorded,
   Table,
@@ -37,6 +37,9 @@ import {
 import { confirmDialog } from "@/components/Dialogs";
 
 const LOCATIONS = ["store", "layers", "broilers", "brooding", "ruminants", "fish", "crops", "orchard", "feed"];
+
+/** A location as people say it: "Main store", "Feed mill", "Layers". */
+const placeName = (l: string) => (l === "store" ? "Main store" : l === "feed" ? "Feed mill" : l[0].toUpperCase() + l.slice(1));
 
 const SKU_PREFIX: Record<InvCategory, string> = {
   medication: "MED",
@@ -121,7 +124,7 @@ export default function Inventory() {
     const qty = parseFloat(move.qty);
     if (!moveItem) return setMoveError("Add an item first.");
     if (move.from === "outside" && move.to === "used")
-      return setMoveError("A receipt goes into a location first, then gets used from there.");
+      return setMoveError("Stock from outside goes into a store first, then gets used from there.");
     if (move.from === move.to) return setMoveError("From and to must be different.");
     if (!qty || qty <= 0) return setMoveError("Enter a quantity above 0.");
     setMoveError("");
@@ -159,7 +162,7 @@ export default function Inventory() {
     if (!edit) return;
     const reorder = Number(edit.reorder || 0);
     const cost = Number(edit.cost || 0);
-    if (!edit.sku.trim()) return setEditError("Enter the SKU.");
+    if (!edit.sku.trim()) return setEditError("Enter the code.");
     if (!edit.name.trim()) return setEditError("Enter the item name.");
     if (!edit.unit.trim()) return setEditError("Enter the unit.");
     if (!Number.isFinite(reorder) || reorder < 0) return setEditError("Reorder level must be 0 or more.");
@@ -203,13 +206,8 @@ export default function Inventory() {
   return (
     <>
       <PageHeader
-        eyebrow={own ? SCOPE_LABEL[own as keyof typeof SCOPE_LABEL] : "Central store"}
-        title="Inventory"
-        sub={
-          own
-            ? `What's at ${own === "feed" ? "the mill" : `the ${own} store`} — moved in from the central store, less what's been used`
-            : "Medication, equipment, packaging and supplies — one ledger"
-        }
+        title={own ? `${placeName(own)} store` : "Inventory"}
+        help={own ? "Stock moved in from the main store, less what has been used." : undefined}
         action={
           <>
             {mine && mine.length > 1 ? (
@@ -221,7 +219,7 @@ export default function Inventory() {
               >
                 {mine.map((l) => (
                   <option key={l} value={l}>
-                    {SCOPE_LABEL[l as keyof typeof SCOPE_LABEL] ?? l} store
+                    {placeName(l)} store
                   </option>
                 ))}
               </select>
@@ -240,7 +238,7 @@ export default function Inventory() {
                 setOpenItem(true);
               }}
             >
-              New item
+              Add item
             </NewButton>
           </>
         }
@@ -252,13 +250,13 @@ export default function Inventory() {
         onClose={() => setEdit(null)}
         title="Edit item"
         onSubmit={() => void saveEdit()}
-        submitLabel="Save"
+        submitLabel="Save item"
       >
         {edit ? (
           <>
             <FieldRow>
               <TextField label="Name" value={edit.name} onChange={(v) => setEdit({ ...edit, name: v })} />
-              <TextField label="SKU" value={edit.sku} onChange={(v) => setEdit({ ...edit, sku: v })} />
+              <TextField label="Code" value={edit.sku} onChange={(v) => setEdit({ ...edit, sku: v })} />
             </FieldRow>
             <FieldRow>
               <SelectField
@@ -271,7 +269,7 @@ export default function Inventory() {
             </FieldRow>
             <FieldRow>
               <TextField
-                label="Reorder at"
+                label="Reorder level"
                 type="number"
                 value={edit.reorder}
                 onChange={(v) => setEdit({ ...edit, reorder: v })}
@@ -301,17 +299,17 @@ export default function Inventory() {
               </FieldRow>
             ) : null}
             <div className="rounded-xl border border-[#e8ecea] px-3 py-3">
-              <div className="text-[13.5px] font-semibold text-[#111814]">Stock count (optional)</div>
-              <div className="mt-0.5 text-[12.5px] text-[#5e6b66]">
-                Counted it and the figure is off? Enter what&apos;s really there; the difference is recorded as a movement.
+              <div className="flex items-center gap-1 text-[13.5px] font-semibold text-[#111814]">
+                Stock count (optional)
+                <Help>Enter what is really there. The difference is recorded as a movement.</Help>
               </div>
               <div className="mt-2.5">
                 <FieldRow>
                   <SelectField
-                    label={`Location (books say ${fmtK(booked(edit.id, edit.countAt))})`}
+                    label="Location"
                     value={edit.countAt}
                     onChange={(v) => setEdit({ ...edit, countAt: v })}
-                    options={locations.map((l) => ({ label: l, value: l }))}
+                    options={locations.map((l) => ({ label: placeName(l), value: l }))}
                   />
                   <TextField
                     label="Actual count"
@@ -337,7 +335,7 @@ export default function Inventory() {
               }}
               className="self-start text-[12.5px] font-semibold text-[#b3473a]"
             >
-              Delete this item
+              Delete item
             </button>
             <FormError message={editError} />
           </>
@@ -346,8 +344,7 @@ export default function Inventory() {
       <Drawer
         open={openItem}
         onClose={() => setOpenItem(false)}
-        title="New item"
-        sub="A catalog entry — stock arrives through movements"
+        title="Add item"
         onSubmit={saveItem}
         submitLabel="Add item"
       >
@@ -373,7 +370,7 @@ export default function Inventory() {
         </FieldRow>
         <FieldRow>
           <TextField
-            label="Reorder at"
+            label="Reorder level"
             type="number"
             value={item.reorder}
             onChange={(v) => setItem({ ...item, reorder: v })}
@@ -388,32 +385,27 @@ export default function Inventory() {
           />
         </FieldRow>
         <TextField
-          label="SKU (optional)"
+          label="Code (optional)"
           value={item.sku}
           onChange={(v) => setItem({ ...item, sku: v })}
           placeholder="Made from the name if left empty"
         />
         {item.cat === "medication" ? (
-          <>
-            <FieldRow>
-              <TextField
-                label="Egg withdrawal (days)"
-                type="number"
-                value={item.withdrawal}
-                onChange={(v) => setItem({ ...item, withdrawal: v })}
-                placeholder="0"
-              />
-              <TextField
-                label="Expires (optional)"
-                type="date"
-                value={item.expires}
-                onChange={(v) => setItem({ ...item, expires: v })}
-              />
-            </FieldRow>
-            <div className="-mt-2 text-[12px] text-[#8d9893]">
-              Days after a dose before eggs can be sold. Expired stock can&apos;t be used.
-            </div>
-          </>
+          <FieldRow>
+            <TextField
+              label="Egg withdrawal (days)"
+              type="number"
+              value={item.withdrawal}
+              onChange={(v) => setItem({ ...item, withdrawal: v })}
+              placeholder="0"
+            />
+            <TextField
+              label="Expires (optional)"
+              type="date"
+              value={item.expires}
+              onChange={(v) => setItem({ ...item, expires: v })}
+            />
+          </FieldRow>
         ) : null}
         <FormError message={itemError} />
       </Drawer>
@@ -422,7 +414,6 @@ export default function Inventory() {
         open={openMove}
         onClose={() => setOpenMove(false)}
         title="Record movement"
-        sub="Receipt, transfer or write-off — the only way stock changes"
         onSubmit={saveMove}
         submitLabel="Record movement"
       >
@@ -441,8 +432,8 @@ export default function Inventory() {
             value={move.from}
             onChange={(v) => setMove({ ...move, from: v })}
             options={[
-              { label: "Outside (receipt)", value: "outside" },
-              ...locations.map((l) => ({ label: l, value: l })),
+              { label: "Outside", value: "outside" },
+              ...locations.map((l) => ({ label: placeName(l), value: l })),
             ]}
           />
           <SelectField
@@ -450,8 +441,8 @@ export default function Inventory() {
             value={move.to}
             onChange={(v) => setMove({ ...move, to: v })}
             options={[
-              ...locations.map((l) => ({ label: l, value: l })),
-              { label: "Used (write-off)", value: "used" },
+              ...locations.map((l) => ({ label: placeName(l), value: l })),
+              { label: "Used", value: "used" },
             ]}
           />
         </FieldRow>
@@ -467,22 +458,16 @@ export default function Inventory() {
       </Drawer>
 
       <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <Kpi label="Items tracked" value={String(pos.length)} sub="4 categories" />
+        <Kpi label="Items" value={String(pos.length)} />
+        <Kpi label="Stock value" value={fmtN(value)} help="On hand times unit cost, for every item" />
         <Kpi
-          label="Stock value"
-          value={fmtN(value)}
-          formula="Σ on hand × unit cost"
-        />
-        <Kpi
-          label="Needs attention"
+          label="Low or out of stock"
           value={String(attention)}
-          sub="low or out of stock"
           color={attention ? "#c7264b" : "#016559"}
         />
         <Kpi
-          label={`Movements — ${monthName(S.today)}`}
+          label={`Movements in ${monthName(S.today)}`}
           value={String(movesMonth)}
-          sub="receipts, transfers, use"
           color="#3a8bd6"
         />
       </div>
@@ -497,8 +482,8 @@ export default function Inventory() {
               <Th>Item</Th>
               <Th>Category</Th>
               <Th>Unit</Th>
-              <Th right>{own ? `At ${own}` : "On hand"}</Th>
-              <Th right>Reorder at</Th>
+              <Th right>On hand</Th>
+              <Th right>Reorder level</Th>
               <Th right>Stock value</Th>
               <Th>Status</Th>
             </THead>
@@ -514,7 +499,7 @@ export default function Inventory() {
                         <span
                           className={`ml-2 text-[12px] ${r.expiresOn < S.today ? "font-semibold text-[#c7264b]" : "text-[#8d9893]"}`}
                         >
-                          {r.expiresOn < S.today ? "expired" : "expires"} {fmtD(r.expiresOn)}
+                          {r.expiresOn < S.today ? "Expired" : "Expires"} {fmtD(r.expiresOn)}
                         </span>
                       ) : null}
                       {r.withdrawalDays ? (
@@ -550,7 +535,7 @@ export default function Inventory() {
                     </Td>
                     <Td right>{fmtN(r.value)}</Td>
                     <Td>
-                      <Badge label={r.st} bg={b.bg} fg={b.fg} />
+                      {r.st !== "in-stock" ? <Badge label={r.st} bg={b.bg} fg={b.fg} /> : null}
                     </Td>
                   </TRow>
                 );
@@ -562,7 +547,7 @@ export default function Inventory() {
 
       <Card className="mt-4 overflow-hidden">
         <div className="px-4 pt-3.5">
-          <CardTitle>Movement ledger</CardTitle>
+          <CardTitle>Stock movements</CardTitle>
         </div>
         <div className="mt-2">
           <Table pager={movePage.pager}>
@@ -577,10 +562,6 @@ export default function Inventory() {
             </THead>
             <tbody>
               {movePage.rows.map((m) => {
-                const toBg =
-                  m.to === null ? "#fde8ec" : m.from === null ? "#e2f0ed" : "#e8ecea";
-                const toFg =
-                  m.to === null ? "#c7264b" : m.from === null ? "#016559" : "#5e6b66";
                 return (
                   <TRow key={m.id}>
                     <Td>
@@ -590,15 +571,13 @@ export default function Inventory() {
                     <Td className="font-semibold">
                       {S.invItems.find((it) => it.id === m.item)?.name ?? "—"}
                     </Td>
-                    <Td className="capitalize text-[#5e6b66]">{m.from || "—"}</Td>
-                    <Td>
-                      <Badge label={m.to || "used"} bg={toBg} fg={toFg} />
-                    </Td>
+                    <Td className="text-[#5e6b66]">{m.from ? placeName(m.from) : "Outside"}</Td>
+                    <Td>{m.to ? placeName(m.to) : "Used"}</Td>
                     <Td right>{fmtK(m.qty)}</Td>
                     <Td className="text-[#5e6b66]">{m.by}</Td>
                     <Td right>
                       {m.health ? (
-                        <span className="text-[11.5px] text-[#8d9893]">health record</span>
+                        <span className="text-[11.5px] text-[#8d9893]">Health record</span>
                       ) : (
                         <DeleteButton kind="invMove" id={m.id} what="this movement (it's undone)" />
                       )}
@@ -610,10 +589,6 @@ export default function Inventory() {
           </Table>
         </div>
       </Card>
-      <Note>
-        Movements are the only way stock changes. Blank &quot;from&quot; =
-        receipt from outside; &quot;used&quot; = consumed or written off.
-      </Note>
     </>
   );
 }

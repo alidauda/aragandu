@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import { shortDay } from "@/lib/dates";
 import { useErp } from "@/lib/erp/store";
 import { ReceiptChip, ReceiptList, proofsFor, StaffUpload } from "@/components/erp/Receipts";
 import { blockingDebt, eggStock, fmtD, fmtN, stBadge, weekUsage } from "@/lib/erp/derive";
@@ -20,7 +19,6 @@ import {
   Card,
   CardTitle,
   DeleteButton,
-  Note,
   PageHeader,
   PrimaryButton,
   Recorded,
@@ -131,7 +129,7 @@ export default function LayersOrders() {
 
   const save = async () => {
     const crates = parseInt(form.crates, 10);
-    if (!formCust) return setOrderError("Add a buyer on the Customers page first.");
+    if (!formCust) return setOrderError("Add a customer on the Customers page first.");
     if (!crates || crates <= 0) return setOrderError("Enter a number of crates above 0.");
     setOrderError("");
     if (!(await S.addOrder({ cust: formCust.id, crates })).ok) return;
@@ -163,9 +161,8 @@ export default function LayersOrders() {
   return (
     <>
       <PageHeader
-        eyebrow="Layers"
         title="Egg orders"
-        sub={`Portal and staff orders · allocations for the week of ${shortDay(S.weekStart)}`}
+        help="Customers pay when they order, and only paid orders can be fulfilled. An unpaid order holds its crates for 24 hours, then they're released."
         action={
           work ? (
             <NewButton
@@ -174,7 +171,7 @@ export default function LayersOrders() {
                 setOpen(true);
               }}
             >
-              Order for buyer
+              Order for a customer
             </NewButton>
           ) : null
         }
@@ -182,13 +179,12 @@ export default function LayersOrders() {
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        title="Order on a buyer's behalf"
-        sub="Same rules as the portal. It's emailed to the buyer to pay — it reaches the queue once paid"
+        title="Order for a customer"
         onSubmit={save}
         submitLabel="Place order"
       >
         <SelectField
-          label="Buyer"
+          label="Customer"
           value={String(formCust?.id ?? "")}
           onChange={(v) => setForm({ ...form, cust: v })}
           options={S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))}
@@ -204,10 +200,16 @@ export default function LayersOrders() {
           <div />
         </FieldRow>
         {formCust && (formCust.price ?? S.cratePrice) > 0 ? (
-          <div className="text-[13px] text-[#5e6b66]">
-            {formCust.price ? `${formCust.name}'s own price` : "Crate price"}:{" "}
-            <span className="font-semibold">{fmtN(formCust.price ?? S.cratePrice)}</span>
-            {Number(form.crates) > 0 ? ` · total ${fmtN(Number(form.crates) * (formCust.price ?? S.cratePrice))}` : ""}
+          <div className="flex flex-wrap gap-4 text-[13px] text-[#5e6b66]">
+            <span>
+              {formCust.price ? `${formCust.name}'s price per crate` : "Price per crate"}:{" "}
+              <span className="font-semibold">{fmtN(formCust.price ?? S.cratePrice)}</span>
+            </span>
+            {Number(form.crates) > 0 ? (
+              <span>
+                Total: <span className="font-semibold">{fmtN(Number(form.crates) * (formCust.price ?? S.cratePrice))}</span>
+              </span>
+            ) : null}
           </div>
         ) : null}
         {orderError ? <div className="text-[12.5px] text-[#c7264b]">{orderError}</div> : null}
@@ -216,12 +218,11 @@ export default function LayersOrders() {
         open={priceOpen}
         onClose={() => setPriceOpen(false)}
         title="Crate price"
-        sub="The farm price, for new orders and sales. Buyers with their own price (Customers → Edit) keep theirs; orders already placed keep theirs"
         onSubmit={() => void savePrice()}
-        submitLabel="Save price"
+        submitLabel="Save crate price"
       >
         <TextField
-          label="Naira per crate"
+          label="Price per crate ₦"
           type="number"
           value={price}
           onChange={setPrice}
@@ -234,14 +235,7 @@ export default function LayersOrders() {
       <Drawer
         open={payFor !== null}
         onClose={() => setPayFor(null)}
-        title="Record payment"
-        sub={
-          payOrder
-            ? `${S.customers.find((c) => c.id === payOrder.cust)?.name} — ${payOrder.crates} crates × ${fmtN(
-                payOrder.price ?? 0
-              )}`
-            : ""
-        }
+        title={payOrder ? `Record payment from ${S.customers.find((c) => c.id === payOrder.cust)?.name}` : "Record payment"}
         onSubmit={() => void savePaid()}
         submitLabel={payOrder && payAmount > 0 && payAmount < payBalance ? "Record part-payment" : "Record payment"}
       >
@@ -265,15 +259,6 @@ export default function LayersOrders() {
           value={pay.amount}
           onChange={(v) => setPay({ ...pay, amount: v })}
         />
-        {payOrder && payAmount > 0 ? (
-          <div className={`-mt-2 text-[12.5px] font-semibold ${payAmount < payBalance ? "text-[#9a6a12]" : "text-[#016559]"}`}>
-            {payAmount < payBalance
-              ? `Part-payment: ${fmtN(payBalance - payAmount)} will still be owing. The order waits for the balance.`
-              : payAmount > payBalance
-                ? `Paid in full. The extra ${fmtN(payAmount - payBalance)} stays as their credit.`
-                : "Paid in full — the order goes to the queue."}
-          </div>
-        ) : null}
         <FieldRow>
           <SelectField
             label="Paid by"
@@ -286,7 +271,7 @@ export default function LayersOrders() {
             ]}
           />
           <TextField
-            label="Reference (optional)"
+            label="Reference"
             value={pay.reference}
             onChange={(v) => setPay({ ...pay, reference: v })}
             placeholder="Bank ref"
@@ -294,9 +279,6 @@ export default function LayersOrders() {
         </FieldRow>
         <DayField label="Received on" value={pay.date} onChange={(v) => setPay({ ...pay, date: v })} />
         {payOrder ? <ReceiptList proofs={proofsFor(S.proofs, { orderId: payOrder.id })} /> : null}
-        <div className="text-[12.5px] text-[#5e6b66]">
-          Enter only what&apos;s actually in the farm&apos;s account. The buyer sees what&apos;s paid and what&apos;s left.
-        </div>
         <FormError message={payError} />
       </Drawer>
       <Drawer
@@ -305,24 +287,17 @@ export default function LayersOrders() {
         title={fulfilWithBalance ? "Fulfil with a balance owing" : "Fulfil order"}
         sub={
           fulfilOrder
-            ? `${S.customers.find((c) => c.id === fulfilOrder.cust)?.name} ordered ${fulfilOrder.crates} crates at ${
-                fulfilOrder.price ? fmtN(fulfilOrder.price) : "the crate price"
-              } · ${stock} in store`
+            ? `${S.customers.find((c) => c.id === fulfilOrder.cust)?.name} ordered ${fulfilOrder.crates} crates. ${stock} in store.`
             : ""
         }
         onSubmit={() => void saveFulfil()}
-        submitLabel="Fulfil → invoice"
+        submitLabel="Fulfil and invoice"
       >
         <TextField label="Crates to send" type="number" value={fulfilQty} onChange={setFulfilQty} />
         {fulfilWithBalance && fulfilOrder ? (
           <div className="rounded-[10px] bg-[#fcf2de] px-3 py-2.5 text-[13px] text-[#7a5410]">
             Only {fmtN(fulfilOrder.paidSoFar)} of {fmtN(totalOf(fulfilOrder))} is paid. The invoice will show the balance
-            due, and an unpaid balance from an earlier week pauses their ordering.
-          </div>
-        ) : null}
-        {fulfilOrder && Number(fulfilQty) > 0 && Number(fulfilQty) < fulfilOrder.crates ? (
-          <div className="text-[13px] text-[#5e6b66]">
-            The other {fulfilOrder.crates - Number(fulfilQty)} crates stay pending as their own order.
+            due.
           </div>
         ) : null}
         <FormError message={fulfilError} />
@@ -334,13 +309,10 @@ export default function LayersOrders() {
             {S.cratePrice > 0 ? (
               <>
                 Crate price: {fmtN(S.cratePrice)}
-                {S.customers.some((c) => c.price && !c.archived)
-                  ? ` · ${S.customers.filter((c) => c.price && !c.archived).length} buyer(s) on their own price`
-                  : ""}
               </>
             ) : (
               <span className="font-semibold text-[#c7264b]">
-                No crate price set — orders can&apos;t be fulfilled
+                No crate price set. Orders can&apos;t be fulfilled.
               </span>
             )}
             {S.isAdmin ? (
@@ -352,7 +324,7 @@ export default function LayersOrders() {
                 }}
                 className="ml-2 font-semibold text-[#055a5b] underline"
               >
-                Change
+                Change price
               </button>
             ) : null}
           </div>
@@ -364,7 +336,7 @@ export default function LayersOrders() {
               <Th>Customer</Th>
               <Th right>Crates</Th>
               <Th right>Price</Th>
-              <Th>Weekly allocation</Th>
+              <Th>Weekly allowance</Th>
               <Th>Status</Th>
               <Th right />
             </THead>
@@ -372,7 +344,7 @@ export default function LayersOrders() {
               {rows.length === 0 ? (
                 <TRow>
                   <Td colSpan={7} className="text-[#8d9893]">
-                    No orders yet. Buyers order from the portal, or use “Order for buyer”.
+                    No orders yet.
                   </Td>
                 </TRow>
               ) : null}
@@ -392,7 +364,7 @@ export default function LayersOrders() {
                       <span className="font-semibold">{c.name}</span>
                       {hold ? (
                         <span className="ml-2 rounded-full bg-[#fde8ec] px-2 py-0.5 text-[11px] font-bold text-[#c7264b]">
-                          Debt hold — {fmtN(debt[o.cust])}
+                          Debt hold, owes {fmtN(debt[o.cust])}
                         </span>
                       ) : null}
                       {o.notes ? (
@@ -408,7 +380,7 @@ export default function LayersOrders() {
                     </Td>
                     <Td>
                       {paid ? (
-                        <Badge label="paid · to fulfil" bg="#e8f1fb" fg="#2f6fb3" />
+                        <Badge label="to fulfil" bg="#e8f1fb" fg="#2f6fb3" />
                       ) : awaiting ? (
                         <>
                           <Badge
@@ -418,19 +390,19 @@ export default function LayersOrders() {
                           />
                           {o.paidSoFar > 0 ? (
                             <div className="mt-1 text-[12px] font-semibold text-[#9a6a12]">
-                              {fmtN(o.paidSoFar)} paid · {fmtN(balanceOf(o))} to pay
+                              {fmtN(balanceOf(o))} left to pay
                             </div>
                           ) : null}
                           {o.payBy ? (
-                            <div className="mt-1 text-[12px] text-[#8d9893]">released {payByTime(o.payBy)} if unpaid</div>
+                            <div className="mt-1 text-[12px] text-[#8d9893]">Released {payByTime(o.payBy)} if unpaid</div>
                           ) : null}
                           <div className="mt-0.5">
                             <StaffUpload kind="order" id={o.id} due={balanceOf(o)} />
                           </div>
                         </>
-                      ) : (
+                      ) : o.status !== "fulfilled" ? (
                         <Badge label={o.status} bg={b.bg} fg={b.fg} />
-                      )}
+                      ) : null}
                       {o.status === "declined" && o.declineReason ? (
                         <div className="mt-1 text-[12px] text-[#8d9893]">{o.declineReason}</div>
                       ) : null}
@@ -438,7 +410,7 @@ export default function LayersOrders() {
                       <ReceiptChip proofs={proofsFor(S.proofs, { orderId: o.id })} />
                       {o.status === "fulfilled" ? (
                         <div className="mt-1 text-[12px] text-[#8d9893]">
-                          {o.deliveredAt ? "Buyer confirmed receipt" : "Not confirmed by buyer"}
+                          {o.deliveredAt ? "Customer confirmed delivery" : "Not confirmed by customer"}
                         </div>
                       ) : null}
                     </Td>
@@ -454,7 +426,7 @@ export default function LayersOrders() {
                                 setFulfilError("");
                               }}
                             >
-                              Fulfil → invoice
+                              Fulfil and invoice
                             </PrimaryButton>
                           ) : !paid && money ? (
                             <button
@@ -485,10 +457,10 @@ export default function LayersOrders() {
                                 const ok = await confirmDialog({
                                   title: `Decline this ${paid ? "paid" : o.paidSoFar > 0 ? "part-paid" : "unpaid"} order?`,
                                   body: paid
-                                    ? `The buyer's ${fmtN(totalOf(o))} stays as their credit (refund it from Customers if they ask).`
+                                    ? `The customer's ${fmtN(totalOf(o))} stays as their credit.`
                                     : o.paidSoFar > 0
-                                      ? `The ${fmtN(o.paidSoFar)} paid stays as their credit, and the crates go back on their allocation.`
-                                      : "Its crates go back on the buyer's allocation.",
+                                      ? `The ${fmtN(o.paidSoFar)} paid stays as their credit, and the crates go back on their allowance.`
+                                      : "Its crates go back on the customer's allowance.",
                                   confirmLabel: "Decline order",
                                   danger: true,
                                 });
@@ -514,7 +486,7 @@ export default function LayersOrders() {
                               disabled={S.saving}
                               className="ml-1.5 text-[12px] font-semibold text-[#5e6b66] underline"
                             >
-                              undo payment
+                              Undo payment
                             </button>
                           ) : null}
                         </>
@@ -531,14 +503,6 @@ export default function LayersOrders() {
           </Table>
         </div>
       </Card>
-      <Note>
-        Orders are paid up front: a buyer pays when they order (online, or from their credit), and
-        only paid orders can be fulfilled. Unpaid orders hold their crates for 24 hours and are then
-        released; a part-paid order waits for its balance, and an admin can fulfil it with the balance
-        owing on the invoice. Fulfilling raises the invoice, settled from what they paid; part of an order can be
-        fulfilled and the rest stays paid and pending. Declining a paid order keeps the money as the
-        buyer&apos;s credit. Each order keeps the crate price from when it was placed.
-      </Note>
     </>
   );
 }

@@ -4,12 +4,13 @@ import { useState } from "react";
 
 import { runsFarm } from "@/lib/access";
 import { useErp } from "@/lib/erp/store";
-import { fmtD, fmtN } from "@/lib/erp/derive";
-import { Card, CardTitle, PageHeader } from "@/components/erp/ui";
+import { fmtD } from "@/lib/erp/derive";
+import { Card, CardTitle, Help, PageHeader } from "@/components/erp/ui";
 
 const field =
   "w-full rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#055a5b] focus:ring-2 focus:ring-[#055a5b]/15";
 const label = "mb-1.5 block text-[13px] font-semibold text-[#5e6b66]";
+const labelRow = "mb-1.5 flex items-center gap-1 text-[13px] font-semibold text-[#5e6b66]";
 
 /** Common Nigerian banks, as suggestions — any name can be typed. */
 const BANKS = [
@@ -39,7 +40,7 @@ const BANKS = [
 export default function Settings() {
   return (
     <>
-      <PageHeader eyebrow="Admin" title="Settings" sub="How buyers pay the farm, who staff may sell to, and the price of eggs" />
+      <PageHeader title="Settings" />
       <PaymentSettings />
       <WalkInSales />
       <EggSettings />
@@ -81,7 +82,7 @@ function PaymentSettings() {
     setTimeout(() => setSaved(false), 2500);
   };
 
-  const option = (value: "online" | "manual", title: string, help: string) => (
+  const option = (value: "online" | "manual", title: string, help: string, warning?: string) => (
     <label
       className={`flex cursor-pointer items-start gap-2.5 rounded-xl border px-3.5 py-3 ${
         form.mode === value ? "border-[#055a5b] bg-[#f3f8f7]" : "border-[#e8ecea]"
@@ -95,8 +96,11 @@ function PaymentSettings() {
         className="mt-1 accent-[#055a5b]"
       />
       <span>
-        <span className="block font-sub text-[14.5px] text-[#111814]">{title}</span>
-        <span className="block text-[12.5px] text-[#5e6b66]">{help}</span>
+        <span className="flex items-center gap-1 font-sub text-[14.5px] text-[#111814]">
+          {title}
+          <Help>{help}</Help>
+        </span>
+        {warning ? <span className="block text-[12.5px] text-[#b8610f]">{warning}</span> : null}
       </span>
     </label>
   );
@@ -104,26 +108,24 @@ function PaymentSettings() {
   return (
     <Card className="mb-4 px-5 py-5">
       <CardTitle>Payments</CardTitle>
-      <p className="mt-1 text-[13.5px] text-[#5e6b66]">How buyers pay for their orders and invoices in the portal.</p>
 
       <div className="mt-4 grid gap-2.5 md:grid-cols-2">
         {option(
           "online",
-          "Online — Paystack",
-          S.paystackReady
-            ? "Buyers pay by card, transfer or USSD in the portal. Paystack takes the money and the payment records itself — nothing else to set up."
-            : "Paystack's key (PAYSTACK_SECRET_KEY) isn't set on the server yet — until it is, buyers are shown manual payment."
+          "Online with Paystack",
+          "Customers pay by card, transfer or USSD, and the payment records itself.",
+          S.paystackReady ? undefined : "Paystack isn't set up yet, so customers pay into the farm's account."
         )}
         {option(
           "manual",
-          "Manual — into the farm's account",
-          "No online checkout. Buyers pay into the account below, upload the receipt, and staff mark it paid."
+          "Into the farm's account",
+          "Customers pay into the account below and upload the receipt. Staff mark it paid."
         )}
       </div>
 
       {manual ? (
         <div className="mt-5">
-          <div className="font-sub text-[14.5px] text-[#111814]">Account buyers pay into</div>
+          <div className="font-sub text-[14.5px] text-[#111814]">Account customers pay into</div>
           <div className="mt-2.5 grid gap-3 md:grid-cols-3">
             <label className="block">
               <span className={label}>Bank</span>
@@ -162,7 +164,7 @@ function PaymentSettings() {
             </label>
           </div>
           <label className="mt-3 block">
-            <span className={label}>Anything else buyers should know (optional)</span>
+            <span className={label}>Note for customers (optional)</span>
             <textarea
               value={form.note}
               onChange={(e) => setForm({ ...form, note: e.target.value })}
@@ -173,7 +175,7 @@ function PaymentSettings() {
           </label>
 
           <div className="mt-4 rounded-xl border border-[#cfe3df] bg-[#f3f8f7] px-4 py-3">
-            <div className="text-[12px] font-semibold uppercase tracking-wide text-[#5e6b66]">What buyers see</div>
+            <div className="text-[12.5px] font-semibold text-[#5e6b66]">What customers see</div>
             <div className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[14px]">
               <span className="text-[#5e6b66]">Bank</span>
               <span className="font-semibold">{form.bankName || "—"}</span>
@@ -195,7 +197,7 @@ function PaymentSettings() {
           disabled={S.saving || !changed}
           className="rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] font-semibold text-white disabled:opacity-50"
         >
-          Save
+          Save payment settings
         </button>
         {saved ? <span className="text-[13px] font-semibold text-[#016559]">Saved ✓</span> : null}
       </div>
@@ -216,19 +218,18 @@ function WalkInSales() {
   return (
     <Card className="mb-4 px-5 py-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-[560px]">
-          <CardTitle>Walk-in buyers</CardTitle>
-          <p className="mt-1 text-[13.5px] text-[#5e6b66]">
-            {S.walkIns
-              ? "On: staff can sell to anyone at the gate, writing down the buyer's name. Walk-ins pay cash, and an admin confirms the money."
-              : "Off: staff can only sell to registered buyers, on the website and in the app. Add new buyers on Customers first."}
-          </p>
+        <div className="flex max-w-[560px] items-center gap-1">
+          <CardTitle>Walk-in customers</CardTitle>
+          <Help>
+            When on, staff can sell to anyone at the gate and write down the customer&apos;s name. Walk-ins pay cash, and an
+            admin confirms the money. When off, staff sell only to registered buyers.
+          </Help>
         </div>
         <button
           type="button"
           role="switch"
           aria-checked={S.walkIns}
-          aria-label="Walk-in buyers"
+          aria-label="Walk-in customers"
           disabled={!can || S.saving}
           onClick={() => void flip()}
           className={`relative h-[30px] w-[52px] shrink-0 rounded-full transition-colors disabled:opacity-50 ${S.walkIns ? "bg-[#055a5b]" : "bg-[#cfd8d6]"}`}
@@ -262,13 +263,15 @@ function EggSettings() {
   return (
     <Card className="px-5 py-5">
       <CardTitle>Eggs and feed</CardTitle>
-      <p className="mt-1 text-[13.5px] text-[#5e6b66]">
-        The farm&apos;s crate price for new orders and sales. Orders already placed keep their price
-        {own ? `; ${own} buyer${own === 1 ? " has" : "s have"} their own price (Customers → Edit)` : ""}.
-      </p>
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <label className="block">
-          <span className={label}>Price per crate (₦)</span>
+          <span className={labelRow}>
+            Price per crate (₦)
+            <Help>
+              For new orders and sales. Orders already placed keep their price.
+              {own ? ` ${own} customer${own === 1 ? " has" : "s have"} their own price, set on Customers.` : ""}
+            </Help>
+          </span>
           <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} className={`${field} w-48`} />
         </label>
         <button
@@ -277,9 +280,9 @@ function EggSettings() {
           disabled={S.saving || Number(price) === S.cratePrice}
           className="rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] font-semibold text-white disabled:opacity-50"
         >
-          Save
+          Save price
         </button>
-        {saved ? <span className="pb-2.5 text-[13px] font-semibold text-[#016559]">Saved ✓ — now {fmtN(S.cratePrice)}</span> : null}
+        {saved ? <span className="pb-2.5 text-[13px] font-semibold text-[#016559]">Saved ✓</span> : null}
       </div>
       {error ? <p className="mt-2 text-[13px] text-[#c7264b]">{error}</p> : null}
       <FeedBag />
@@ -304,13 +307,12 @@ function FeedBag() {
   };
   return (
     <div className="mt-5 border-t border-[#e8ecea] pt-4">
-      <p className="text-[13.5px] text-[#5e6b66]">
-        Layers record feed in bags — used, delivered and in store. The app keeps the weight too, so feed cost per crate
-        stays right.
-      </p>
-      <div className="mt-3 flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-3">
         <label className="block">
-          <span className={label}>Kg in one bag of feed</span>
+          <span className={labelRow}>
+            Kg in one bag of feed
+            <Help>Layers record feed in bags. The weight is kept too, so feed cost per crate stays right.</Help>
+          </span>
           <input type="number" value={kg} onChange={(e) => setKg(e.target.value)} className={`${field} w-48`} />
         </label>
         <button
@@ -319,7 +321,7 @@ function FeedBag() {
           disabled={S.saving || Number(kg) === S.feedBagKg}
           className="rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] font-semibold text-white disabled:opacity-50"
         >
-          Save
+          Save bag size
         </button>
         {saved ? <span className="pb-2.5 text-[13px] font-semibold text-[#016559]">Saved ✓</span> : null}
       </div>
@@ -356,15 +358,17 @@ function ClearSampleData() {
     const r = await S.clearEggData(upTo, word.trim());
     if (!r.ok) return setError(r.error);
     setWord("");
-    setDone(`Cleared ${total} records up to ${fmtD(upTo)}. The summary is in Activity.`);
+    setDone(`Cleared ${total} records up to ${fmtD(upTo)}.`);
   };
 
   return (
     <Card className="mt-4 border-[#f0cfc9] px-5 py-5">
-      <CardTitle>Clear sample data</CardTitle>
+      <div className="flex items-center gap-1">
+        <CardTitle>Clear sample data</CardTitle>
+        <Help>Also removes customer credit and receipts. Customers, houses, flocks, feed and inventory stay.</Help>
+      </div>
       <p className="mt-1 text-[13.5px] text-[#5e6b66]">
-        Removes every egg and sales record dated up to the day you pick: collections, the egg store, orders, invoices,
-        payments, buyer credit and receipts. Buyers, houses, flocks, feed and inventory stay.{" "}
+        Removes every egg and sales record up to the day you pick.{" "}
         <span className="font-semibold text-[#b3473a]">This can&apos;t be undone.</span>
       </p>
       <div className="mt-3 flex flex-wrap items-end gap-3">
@@ -380,7 +384,7 @@ function ClearSampleData() {
         </label>
         <label className="block">
           <span className={label}>Type CLEAR to confirm</span>
-          <input value={word} onChange={(e) => setWord(e.target.value)} placeholder="CLEAR" className={`${field} w-48`} />
+          <input value={word} onChange={(e) => setWord(e.target.value)} className={`${field} w-48`} />
         </label>
         <button
           type="button"

@@ -7,7 +7,7 @@ import { fmtD, fmtK } from "@/lib/erp/derive";
 import { daysIn, fishAlive, fmtG } from "@/lib/erp/fish";
 import { useErp } from "@/lib/erp/store";
 import type { FishSampling } from "@/lib/erp/types";
-import { Card, DeleteButton, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, DeleteButton, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 import { EditFishSampling } from "@/components/erp/EditEntry";
 
@@ -53,9 +53,8 @@ export default function FishSamplingPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Fish"
         title="Sampling"
-        sub="Net a few fish, weigh them together; the average is worked out for you"
+        help="Every two weeks or so, net fish from different parts of the pond and weigh them together. The latest sample sets each stocking's weight in the pond."
         action={
           <NewButton
             onClick={() => {
@@ -68,10 +67,10 @@ export default function FishSamplingPage() {
         }
       />
 
-      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record sample" sub="Fish netted from around the pond and weighed together" onSubmit={() => void save()} submitLabel="Record">
+      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record sample" onSubmit={() => void save()} submitLabel="Record sample">
         {form ? (
           <>
-            <SelectField label="Stocking" value={batch} onChange={(v) => setForm({ ...form, batch: v })} options={active.map((b) => ({ label: `${b.batch}${b.pond ? ` · ${b.pond}` : ""}`, value: b.batch }))} />
+            <SelectField label="Stocking" value={batch} onChange={(v) => setForm({ ...form, batch: v })} options={active.map((b) => ({ label: `${b.batch}${b.pond ? ` in ${b.pond}` : ""}`, value: b.batch }))} />
             <FieldRow>
               <TextField label="Fish weighed" type="number" value={form.fish} onChange={(v) => setForm({ ...form, fish: v })} placeholder="30" />
               <TextField label="Their weight (kg)" type="number" value={form.kg} onChange={(v) => setForm({ ...form, kg: v })} placeholder="7.5" />
@@ -96,7 +95,7 @@ export default function FishSamplingPage() {
             <Th right>Fish weighed</Th>
             <Th right>Weight</Th>
             <Th right>Average</Th>
-            <Th right>Growth a day</Th>
+            <Th right>Gain a day</Th>
             <Th right />
           </THead>
           <tbody>
@@ -134,10 +133,6 @@ export default function FishSamplingPage() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Sample every two weeks or so, netting fish from different parts of the pond so the average is fair. The latest
-        sample sets each stocking&apos;s weight in the pond and its FCR on the Overview, and how much to feed.
-      </Note>
     </>
   );
 }

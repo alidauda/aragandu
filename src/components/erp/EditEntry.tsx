@@ -73,7 +73,6 @@ export function EditButton({
           setError("");
         }}
         disabled={S.saving}
-        title="Edit (admin)"
         className="rounded-md px-1.5 text-[12px] font-semibold text-[#055a5b] opacity-70 transition-opacity hover:opacity-100 disabled:opacity-30"
       >
         Edit
@@ -82,7 +81,6 @@ export function EditButton({
         open={values !== null}
         onClose={() => setValues(null)}
         title={`Edit ${what}`}
-        sub="A correction — the Activity log keeps what it was"
         onSubmit={() => void submit()}
         submitLabel="Save changes"
       >
@@ -338,15 +336,15 @@ export function EditBroilerDaily({ r }: { r: BroilerDaily }) {
         { key: "bags", label: `Feed (bags of ${S.feedBagKg} kg)`, value: bagsOf(r.feedKg, S.feedBagKg) },
         feedType(S.products, r.product),
         { key: "litres", label: "Water (litres)", value: String(r.litres) },
-        { key: "died", label: "Mortality", value: String(r.died) },
+        { key: "died", label: "Died", value: String(r.died) },
         { key: "culled", label: "Culls", value: String(r.culled) },
       ]}
       save={(v) => {
         const [died, culled] = [v.died, v.culled].map(wholeOf);
         const [bags, litres] = [Number(v.bags || 0), Number(v.litres || 0)];
-        if (died === null || culled === null) return "Mortality and culls are whole numbers.";
+        if (died === null || culled === null) return "Died and culled are whole numbers.";
         if (!(bags >= 0) || !(litres >= 0)) return "Figures can't be negative.";
-        if (!bags && !litres && !died && !culled) return "Enter at least one figure — or delete the record.";
+        if (!bags && !litres && !died && !culled) return "Enter at least one figure, or delete the record.";
         if (bags > 0 && !v.product) return "Choose the feed type.";
         return {
           kind: "broilerDaily",
@@ -392,14 +390,14 @@ export function EditFishDaily({ r }: { r: FishDaily }) {
         day(r.date),
         { key: "kg", label: "Feed (kg)", value: String(r.feedKg) },
         feedType(S.products, r.product),
-        { key: "died", label: "Deaths", value: String(r.died) },
+        { key: "died", label: "Died", value: String(r.died) },
       ]}
       save={(v) => {
         const died = wholeOf(v.died);
         const kg = Number(v.kg || 0);
-        if (died === null) return "Deaths are a whole number.";
+        if (died === null) return "Died must be a whole number.";
         if (!(kg >= 0)) return "Feed can't be negative.";
-        if (!kg && !died) return "Enter at least one figure — or delete the record.";
+        if (!kg && !died) return "Enter at least one figure, or delete the record.";
         if (kg > 0 && !v.product) return "Choose the feed type.";
         return { kind: "fishDaily", id: r.id, date: v.date, feedKg: kg, product: productOf(v.product), died };
       }}

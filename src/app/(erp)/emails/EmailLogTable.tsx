@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { Badge, Card, Kpi, Note, PageHeader, Table, THead, TRow, Td, Th, usePaged } from "@/components/erp/ui";
+import { Badge, Card, Kpi, PageHeader, Table, THead, TRow, Td, Th, usePaged } from "@/components/erp/ui";
 
 type Entry = {
   id: number;
@@ -29,8 +29,8 @@ const KIND: Record<string, string> = {
   invoice: "Invoice",
   "payment-receipt": "Payment receipt",
   "credit-receipt": "Credit receipt",
-  "admin-new-order": "Admin · new order",
-  "admin-alert": "Admin · alert",
+  "admin-new-order": "New order alert",
+  "admin-alert": "Alert",
   other: "Other",
 };
 
@@ -71,9 +71,8 @@ export function EmailLogTable({
   return (
     <>
       <PageHeader
-        eyebrow="Enterprise"
         title="Email log"
-        sub="Every email the app sent — invites, resets, orders, receipts and alerts"
+        help="The latest 300 emails. Sent means the email went out; it can still bounce if the address is wrong."
         action={
           <>
             <form
@@ -104,19 +103,19 @@ export function EmailLogTable({
 
       {!enabled ? (
         <div className="mb-4 rounded-2xl border border-[#f0e2bf] bg-[#fcf6e8] px-4 py-3 text-[14px] text-[#7a5410]">
-          Email is switched off — nothing is being sent. Set the email key and EMAIL_FROM on the server to turn it on.
+          Email is switched off, so nothing is being sent.
         </div>
       ) : null}
 
       <div className="stagger mb-4 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         <Kpi label="Sent today" value={String(stats.sentToday)} color="#016559" />
         <Kpi
-          label="Failed — last 7 days"
+          label="Failed in the last 7 days"
           value={String(stats.failedWeek)}
-          sub={stats.failedWeek ? "Open them below to see why" : "Everything went through"}
+          help={stats.failedWeek ? "Open a failed email below to see why." : undefined}
           color={stats.failedWeek ? "#c7264b" : "#111814"}
         />
-        <Kpi label="This month" value={String(stats.monthCount)} sub="Emails attempted" />
+        <Kpi label="Emails this month" value={String(stats.monthCount)} />
       </div>
 
       <Card className="overflow-hidden">
@@ -144,9 +143,7 @@ export function EmailLogTable({
                 <Td className="!whitespace-normal max-w-[360px] text-[13px]">{e.subject}</Td>
                 <Td className="!whitespace-normal">
                   {e.status === "sent" ? (
-                    <span title={e.providerId ? `Provider id: ${e.providerId}` : undefined}>
-                      <Badge label="sent" bg="#e2f0ed" fg="#016559" />
-                    </span>
+                    <span className="text-[13px] text-[#5e6b66]">Sent</span>
                   ) : (
                     <details>
                       <summary className="cursor-pointer list-none">
@@ -161,10 +158,6 @@ export function EmailLogTable({
           </tbody>
         </Table>
       </Card>
-      <Note>
-        The latest 300. &quot;Sent&quot; means the email service accepted it; bounces show in the provider&apos;s own
-        dashboard. Email bodies aren&apos;t stored — reset links are private.
-      </Note>
     </>
   );
 }

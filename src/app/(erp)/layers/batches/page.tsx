@@ -60,7 +60,7 @@ function SplitEditor({
               placeholder="0"
               className="w-28 rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2 text-[14px]"
             />
-            <span className="text-[12px] text-[#8d9893]">room for {fmtK(Math.max(0, room(h.code)))}</span>
+            <span className="text-[12px] text-[#8d9893]">Room for {fmtK(Math.max(0, room(h.code)))}</span>
           </div>
         ))}
       </div>
@@ -92,8 +92,8 @@ function DeleteBatch({ batch, onError }: { batch: string; onError: (text: string
       onClick={async () => {
         const ok = await confirmDialog({
           title: `Delete ${batch}?`,
-          body: "It goes completely, with its birds-out records. For a real flock that left, use Close batch instead.",
-          confirmLabel: "Delete batch",
+          body: "It goes completely, with its birds-out records. For a real flock that left, use Close flock instead.",
+          confirmLabel: "Delete flock",
           danger: true,
         });
         if (!ok) return;
@@ -174,10 +174,10 @@ export default function LayersBatches() {
   };
   const saveEdit = async () => {
     if (!edit || !editing) return;
-    if (!edit.code.trim()) return setEditError("Enter the batch number.");
+    if (!edit.code.trim()) return setEditError("Enter the flock number.");
     if (!Number.isInteger(editBirds) || editBirds <= 0) return setEditError("Enter the number of birds placed.");
     if (editBirds < editing.mortality) {
-      return setEditError(`${fmtK(editing.mortality)} birds have already left — it can't be fewer.`);
+      return setEditError(`${fmtK(editing.mortality)} birds have already left, so it can't be fewer.`);
     }
     if (edit.received > S.today) return setEditError("The arrival date can't be in the future.");
     if (edit.inLay && edit.inLay < edit.received) return setEditError("Laying can't start before the flock arrived.");
@@ -249,7 +249,7 @@ export default function LayersBatches() {
 
   const save = async () => {
     const birds = Number(form.birds);
-    if (!form.batch.trim()) return setError("Enter the batch number.");
+    if (!form.batch.trim()) return setError("Enter the flock number.");
     if (!Number.isInteger(birds) || birds <= 0) return setError("Enter the number of birds.");
     const received = form.received || S.today;
     if (received > S.today) return setError("The arrival date can't be in the future.");
@@ -278,9 +278,7 @@ export default function LayersBatches() {
   return (
     <>
       <PageHeader
-        eyebrow="Layers"
-        title="Batches"
-        sub="Flocks placed — birds now, birds out, house, when they started laying"
+        title="Flocks"
         action={
           <NewButton
             onClick={() => {
@@ -288,21 +286,20 @@ export default function LayersBatches() {
               setOpen(true);
             }}
           >
-            New batch
+            Add batch
           </NewButton>
         }
       />
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        title="New batch"
-        sub="A flock placed — split it over several houses if you need to"
+        title="Add flock"
         onSubmit={save}
-        submitLabel="Place batch"
+        submitLabel="Add flock"
       >
         <FieldRow>
           <TextField
-            label="Batch number"
+            label="Flock number"
             value={form.batch}
             onChange={(v) => setForm({ ...form, batch: v })}
             placeholder="B-2608"
@@ -352,25 +349,20 @@ export default function LayersBatches() {
           />
         </FieldRow>
         <TextField
-          label="Started laying (optional)"
+          label="Started laying"
           type="date"
           value={form.inLay}
           onChange={(v) => setForm({ ...form, inLay: v })}
         />
-        <div className="-mt-2 text-[12px] text-[#8d9893]">
-          Leave “started laying” empty for pullets — mark the batch in lay when it starts, so %
-          production isn&apos;t diluted.
-        </div>
         <FormError message={error} />
       </Drawer>
 
       <Drawer
         open={deathsFor !== null}
         onClose={() => setDeathsFor(null)}
-        title={`Birds out — ${deathsFor ?? ""}`}
-        sub="Deaths and culls on one day. Sales of spent hens go through Record sale."
+        title={`Birds out of ${deathsFor ?? ""}`}
         onSubmit={() => void saveDeaths()}
-        submitLabel="Record"
+        submitLabel="Record birds out"
       >
         {deathsBatch && deathsBatch.placements.length > 1 ? (
           <SelectField
@@ -399,15 +391,14 @@ export default function LayersBatches() {
       <Drawer
         open={edit !== null}
         onClose={() => setEdit(null)}
-        title={`Edit ${edit?.batch ?? "batch"}`}
-        sub="Corrections — its records follow a new number"
+        title={`Edit ${edit?.batch ?? "flock"}`}
         onSubmit={() => void saveEdit()}
-        submitLabel="Save"
+        submitLabel="Save changes"
       >
         {edit && editing ? (
           <>
             <FieldRow>
-              <TextField label="Batch number" value={edit.code} onChange={(v) => setEdit({ ...edit, code: v })} />
+              <TextField label="Flock number" value={edit.code} onChange={(v) => setEdit({ ...edit, code: v })} />
               <SelectField
                 label="Breed"
                 value={edit.breed}
@@ -435,7 +426,7 @@ export default function LayersBatches() {
               />
             </FieldRow>
             <TextField
-              label="Started laying (empty = not yet)"
+              label="Started laying"
               type="date"
               value={edit.inLay}
               onChange={(v) => setEdit({ ...edit, inLay: v })}
@@ -446,16 +437,6 @@ export default function LayersBatches() {
               value={edit.birds}
               onChange={(v) => setEdit({ ...edit, birds: v })}
             />
-            <div className="-mt-2 text-[12px] text-[#8d9893]">
-              {fmtK(editing.mortality)} have left so far, so it has{" "}
-              {Number.isInteger(editBirds) && editBirds >= editing.mortality
-                ? `${fmtK(editBirds - editing.mortality)} birds now`
-                : "—"}
-              .
-              {editing.st === "active" && editing.placements.length === 1
-                ? ` ${editing.placements[0].house} changes with it.`
-                : ""}
-            </div>
             {needsSplit && editBirds >= editing.mortality ? (
               <SplitEditor
                 split={editSplit}
@@ -472,10 +453,9 @@ export default function LayersBatches() {
       <Drawer
         open={placeFor !== null}
         onClose={() => setPlaceFor(null)}
-        title={`Houses — ${placeFor ?? ""}`}
-        sub="Move the batch, or split its birds over several houses"
+        title={`Houses for ${placeFor ?? ""}`}
         onSubmit={() => void savePlace()}
-        submitLabel="Save"
+        submitLabel="Save houses"
       >
         {placing ? (
           <SplitEditor
@@ -491,10 +471,9 @@ export default function LayersBatches() {
       <Drawer
         open={layFor !== null}
         onClose={() => setLayFor(null)}
-        title={`In lay — ${layFor ?? ""}`}
-        sub="From this date the flock counts toward % production"
+        title={`Mark ${layFor ?? ""} in lay`}
         onSubmit={() => void saveLay()}
-        submitLabel="Save"
+        submitLabel="Mark in lay"
       >
         <TextField label="Started laying" type="date" value={layDate} onChange={setLayDate} />
         <FormError message={layError} />
@@ -510,10 +489,11 @@ export default function LayersBatches() {
                   {b.batch}
                   <EditButton onClick={() => openEdit(b)} />
                 </div>
-                <Badge label={b.st} bg={s.bg} fg={s.fg} />
+                {b.st !== "active" ? <Badge label={b.st} bg={s.bg} fg={s.fg} /> : null}
               </div>
-              <div className="mt-0.5 text-[12.5px] text-[#8d9893]">
-                {b.breed} · {b.supplier}
+              <div className="mt-0.5 flex flex-wrap gap-3 text-[12.5px] text-[#8d9893]">
+                <span>{b.breed}</span>
+                {b.supplier !== "—" ? <span>{b.supplier}</span> : null}
               </div>
               <Recorded at={b.createdAt} />
               <div className="mt-3.5 grid grid-cols-2 gap-2">
@@ -534,7 +514,7 @@ export default function LayersBatches() {
                         b.out.sold && `${b.out.sold} sold`,
                       ]
                         .filter(Boolean)
-                        .join(", ") || "recorded before reasons"}
+                        .join(", ")}
                     </div>
                   ) : null}
                 </div>
@@ -572,7 +552,7 @@ export default function LayersBatches() {
                   <div className={label}>In lay</div>
                   <div className="font-data text-sm font-semibold">
                     {b.inLay ? (
-                      `since ${fmtD(b.inLay)}`
+                      `Since ${fmtD(b.inLay)}`
                     ) : b.st === "active" ? (
                       <button
                         onClick={() => {
@@ -616,7 +596,7 @@ export default function LayersBatches() {
                       const ok = await confirmDialog({
                         title: `Close ${b.batch}?`,
                         body: `It leaves ${b.placements.length ? b.house : "its house"} and stops counting as birds in lay.`,
-                        confirmLabel: "Close batch",
+                        confirmLabel: "Close flock",
                         danger: true,
                       });
                       if (ok) void S.closeBatch(b.batch);

@@ -7,7 +7,7 @@ import { fmtAge, ageOn, fmtD, fmtK } from "@/lib/erp/derive";
 import { useBirdUnit } from "@/components/erp/useUnit";
 import type { BroilerBatch } from "@/lib/erp/types";
 import { confirmDialog } from "@/components/Dialogs";
-import { Badge, Card, CardTitle, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Badge, Card, CardTitle, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { Drawer, FieldRow, FormError, NewButton, SecondButton, SelectField, TextField } from "@/components/erp/Drawer";
 
 const blank = { batch: "", code: "", breed: BROILER_BREEDS[0], supplier: "", birds: "", house: "", received: "", ageOnArrival: "", chickWeight: "40" };
@@ -93,9 +93,8 @@ export default function BroilerBatches() {
   return (
     <>
       <PageHeader
-        eyebrow={S.u.label}
         title="Batches"
-        sub="Each batch from arrival until its last birds are sold"
+        help="A batch can be closed once every bird has been sold, died or been culled."
         action={<NewButton onClick={openAdd}>Add batch</NewButton>}
       />
 
@@ -103,9 +102,8 @@ export default function BroilerBatches() {
         open={form !== null}
         onClose={() => setForm(null)}
         title={editing ? `Edit ${editing.batch}` : "Add batch"}
-        sub={editing ? "Corrections — its records follow a new number" : "Chicks placed in a house"}
         onSubmit={() => void save()}
-        submitLabel="Save"
+        submitLabel={editing ? "Save batch" : "Add batch"}
       >
         {form ? (
           <>
@@ -147,7 +145,6 @@ export default function BroilerBatches() {
               value={form.chickWeight}
               onChange={(v) => setForm({ ...form, chickWeight: v })}
             />
-            <div className="-mt-2 text-[12px] text-[#8d9893]">Used to work out the weight the batch has gained, for FCR. Day-old chicks weigh about 40 g.</div>
           </>
         ) : null}
         <FormError message={error} />
@@ -157,9 +154,8 @@ export default function BroilerBatches() {
         open={house !== null}
         onClose={() => setHouse(null)}
         title={house?.was ? `Edit ${house.was}` : "Add house"}
-        sub={`A ${S.u.label} house, apart from the layer halls`}
         onSubmit={() => void saveHouse()}
-        submitLabel="Save"
+        submitLabel={house?.was ? "Save house" : "Add house"}
       >
         {house ? (
           <FieldRow>
@@ -205,9 +201,7 @@ export default function BroilerBatches() {
                   <Td right>{fmtK(b.birds)}</Td>
                   <Td right>{fmtK(n)}</Td>
                   <Td>
-                    {b.st === "active" ? (
-                      <Badge label="growing" bg="#e4f0ef" fg="#044a4b" />
-                    ) : (
+                    {b.st === "active" ? null : (
                       <Badge label={`closed ${b.closedAt ? fmtD(b.closedAt) : ""}`} bg="#e8ecea" fg="#5e6b66" />
                     )}
                   </Td>
@@ -281,7 +275,7 @@ export default function BroilerBatches() {
               {S.broilerHouses.length === 0 ? (
                 <TRow>
                   <Td colSpan={4} className="text-[#8d9893]">
-                    No broiler houses yet — add one before placing a batch.
+                    No houses yet.
                   </Td>
                 </TRow>
               ) : null}
@@ -322,10 +316,6 @@ export default function BroilerBatches() {
           </Table>
         </div>
       </Card>
-      <Note>
-        A batch closes once every bird has been sold, died or been culled. Admins can correct a batch or a house;
-        deleting a batch is refused once birds were sold from it.
-      </Note>
     </>
   );
 }

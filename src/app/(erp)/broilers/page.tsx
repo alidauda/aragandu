@@ -5,7 +5,7 @@ import Link from "next/link";
 import { broilerFeedPosition, broilerStats, fmtKg as kg } from "@/lib/erp/broilers";
 import { addDays, fmtAge, fmtBags, fmtD, fmtK } from "@/lib/erp/derive";
 import { useBirdUnit } from "@/components/erp/useUnit";
-import { Card, CardTitle, Kpi, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, CardTitle, Help, Kpi, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 
 /** Broilers at a glance: birds, weight, feed and how each batch is doing. */
 export default function BroilersOverview() {
@@ -20,9 +20,7 @@ export default function BroilersOverview() {
   return (
     <>
       <PageHeader
-        eyebrow={S.u.label}
         title="Overview"
-        sub={`Birds, weight and feed across the ${S.u.label.toLowerCase()} houses`}
         action={
           <Link
             href={`${S.u.base}/daily`}
@@ -34,20 +32,24 @@ export default function BroilersOverview() {
       />
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Kpi label="Birds alive" value={fmtK(alive)} sub={`${stats.length} ${stats.length === 1 ? "batch" : "batches"} growing`} color="#055a5b" />
+        <Kpi label="Birds alive" value={fmtK(alive)} color="#055a5b" />
         <Kpi
           label="Feed stock"
           value={fmtBags(Math.max(0, feed.stockKg), S.feedBagKg)}
-          sub={feed.daysCover ? `about ${feed.daysCover} days` : "no recent use"}
+          help={feed.daysCover ? `Enough for about ${feed.daysCover} days at recent use.` : undefined}
           color={feed.stockKg < 0 ? "#c7264b" : undefined}
         />
-        <Kpi label="Died this week" value={fmtK(diedWeek)} sub="last 7 days" color={diedWeek ? "#c7264b" : undefined} />
-        <Kpi label="Used today" value={fmtBags(feed.usedToday, S.feedBagKg)} sub="all batches" color="#9a6a12" />
+        <Kpi label="Died in the last 7 days" value={fmtK(diedWeek)} color={diedWeek ? "#c7264b" : undefined} />
+        <Kpi label="Feed used today" value={fmtBags(feed.usedToday, S.feedBagKg)} color="#9a6a12" />
       </div>
 
       <Card className="overflow-hidden">
-        <div className="px-4 pt-3.5">
+        <div className="flex items-center gap-1.5 px-4 pt-3.5">
           <CardTitle>Batches growing</CardTitle>
+          <Help>
+            Average weight is the latest sample weighed. FCR is the feed eaten for each kg of weight the batch has put
+            on: lower is better. EPEF combines liveability, weight, age and FCR into one score: higher is better.
+          </Help>
         </div>
         <div className="mt-2">
           <Table pager={paged.pager}>
@@ -65,7 +67,10 @@ export default function BroilersOverview() {
               {stats.length === 0 ? (
                 <TRow>
                   <Td colSpan={8} className="text-[#8d9893]">
-                    No batches growing. Add one on Batches.
+                    No batches growing.{" "}
+                    <Link href={`${S.u.base}/batches`} className="font-semibold text-[#055a5b]">
+                      Add a batch
+                    </Link>
                   </Td>
                 </TRow>
               ) : null}
@@ -73,8 +78,9 @@ export default function BroilersOverview() {
                 <TRow key={b.batch}>
                   <Td>
                     <span className="font-semibold">{b.batch}</span>
-                    <div className="text-[12px] text-[#8d9893]">
-                      {b.house ?? "no house"} · {b.breed}
+                    <div className="flex gap-2 text-[12px] text-[#8d9893]">
+                      <span>{b.house ?? "No house"}</span>
+                      <span>{b.breed}</span>
                     </div>
                   </Td>
                   <Td right>{b.ageDays === null ? "—" : fmtAge(b.ageDays)}</Td>
@@ -93,11 +99,6 @@ export default function BroilersOverview() {
           </Table>
         </div>
       </Card>
-      <Note>
-        Average weight is the latest sample weighed. FCR is feed ÷ the live weight the batch has put on (sold, plus birds
-        on the farm at their last weight, less their weight as chicks): lower is better. EPEF combines liveability,
-        weight, age and FCR into one score: higher is better.
-      </Note>
     </>
   );
 }

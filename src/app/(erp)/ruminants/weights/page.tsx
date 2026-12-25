@@ -6,7 +6,7 @@ import { speciesOf } from "@/lib/erp/broilers";
 import { animalAge } from "@/lib/erp/ruminants";
 import { fmtD } from "@/lib/erp/derive";
 import { useErp } from "@/lib/erp/store";
-import { Card, DeleteButton, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, DeleteButton, Help, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 import { EditAnimalWeight } from "@/components/erp/EditEntry";
 
@@ -37,9 +37,7 @@ export default function RuminantWeights() {
   return (
     <>
       <PageHeader
-        eyebrow="Ruminants"
         title="Weights"
-        sub="Weigh an animal; its gain since last time is worked out for you"
         action={
           <NewButton
             onClick={() => {
@@ -51,14 +49,14 @@ export default function RuminantWeights() {
           </NewButton>
         }
       />
-      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record weight" sub="One animal at a time; the drawer stays open for the next" onSubmit={() => void save()} submitLabel="Record">
+      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record weight" onSubmit={() => void save()} submitLabel="Record weight">
         {form ? (
           <>
             <SelectField
               label="Animal"
               value={String(animal)}
               onChange={(v) => setForm({ ...form, animal: v })}
-              options={on.map((a) => ({ label: `${a.tag} · ${speciesOf(a.species).one}${a.pen ? ` · ${a.pen}` : ""}`, value: String(a.id) }))}
+              options={on.map((a) => ({ label: `${a.tag} (${speciesOf(a.species).one}${a.pen ? `, ${a.pen}` : ""})`, value: String(a.id) }))}
             />
             <TextField label="Weight (kg)" type="number" value={form.kg} onChange={(v) => setForm({ ...form, kg: v })} placeholder="28.5" />
             <DayField value={form.date} onChange={(v) => setForm({ ...form, date: v })} />
@@ -73,7 +71,12 @@ export default function RuminantWeights() {
             <Th>Animal</Th>
             <Th right>Age</Th>
             <Th right>Weight</Th>
-            <Th right>Gain a day</Th>
+            <Th right>
+              <span className="inline-flex items-center gap-1">
+                Gain a day
+                <Help>Since the animal&apos;s weight before this one.</Help>
+              </span>
+            </Th>
             <Th right />
           </THead>
           <tbody>
@@ -113,7 +116,6 @@ export default function RuminantWeights() {
           </tbody>
         </Table>
       </Card>
-      <Note>Gain a day is since that animal&apos;s weight before this one.</Note>
     </>
   );
 }

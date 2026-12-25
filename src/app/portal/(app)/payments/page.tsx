@@ -1,4 +1,4 @@
-import { Kpi, Note, PageHeader } from "@/components/erp/ui";
+import { Kpi, PageHeader } from "@/components/erp/ui";
 import {
   CreditTable,
   HowToPay,
@@ -28,31 +28,29 @@ export default async function PortalPayments(props: PageProps<"/portal/payments"
   return (
     <>
       <PageHeader
-        eyebrow="Buyer portal"
         title="Payments"
-        sub={d.payOnline ? "Your invoices — pay online with card, transfer or USSD" : "Your invoices and payments"}
+        help="Anything you pay over an invoice is kept as credit for your next order."
       />
       <PaymentNotice result={typeof payment === "string" ? payment : undefined} />
       {!d.payOnline ? <HowToPay payTo={d.payTo} /> : null}
 
       <div className="stagger grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <Kpi
-          label="Outstanding"
+          label="You owe"
           value={naira.format(owed)}
-          sub={`${unpaid.length} unpaid invoice${unpaid.length === 1 ? "" : "s"}`}
           color={owed > 0 ? "#9a6a12" : "#016559"}
         />
         <Kpi
           label="Overdue"
           value={naira.format(overdue)}
-          sub={overdue > 0 ? "From previous weeks — pauses ordering" : "Nothing overdue"}
+          help="Unpaid from previous weeks. You can't order until it's paid."
           color={overdue > 0 ? "#c7264b" : "#111814"}
         />
-        <Kpi label="Paid this month" value={naira.format(paidThisMonth)} sub="Money received by the farm" color="#016559" />
+        <Kpi label="Paid this month" value={naira.format(paidThisMonth)} color="#016559" />
         <Kpi
           label="Credit"
           value={naira.format(Math.max(0, d.credit))}
-          sub="Used on your next invoice"
+          help="Used first on your next order."
           color={d.credit > 0 ? "#016559" : "#111814"}
         />
       </div>
@@ -71,19 +69,12 @@ export default async function PortalPayments(props: PageProps<"/portal/payments"
 
       {d.credits.length ? (
         <div className="mt-4">
-          <Section title="Credit account">
+          <Section title="Credit history">
             <CreditTable credits={d.credits} />
           </Section>
         </div>
       ) : null}
 
-      <Note>
-        {d.payOnline
-          ? "Pay now opens Paystack's secure checkout; your invoice updates as soon as the payment is confirmed. "
-          : "Pay the farm directly — they record it once received. "}
-        Anything paid over an invoice is kept as credit and used on your next one. An invoice still unpaid
-        when a new week starts is overdue and pauses ordering until it&apos;s paid.
-      </Note>
     </>
   );
 }

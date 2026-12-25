@@ -1,10 +1,8 @@
 import type { waterIssues } from "@/lib/erp/fish";
 
-/** What a water reading says, as small tags that wrap on a narrow screen. */
-export function WaterFlags({ issues, fine = true }: { issues: ReturnType<typeof waterIssues>; fine?: boolean }) {
-  if (!issues.length) {
-    return fine ? <span className="rounded-full bg-[#e4f0ef] px-2.5 py-1 text-[12px] font-semibold text-[#044a4b]">fine</span> : null;
-  }
+/** What a water reading flags, as small tags that wrap on a narrow screen. Nothing when the water is fine. */
+export function WaterFlags({ issues }: { issues: ReturnType<typeof waterIssues> }) {
+  if (!issues.length) return null;
   return (
     <div className="flex flex-wrap gap-1">
       {issues.map((i) => (

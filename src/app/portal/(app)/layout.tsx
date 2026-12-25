@@ -8,8 +8,8 @@ import { getBuyer } from "@/lib/portal-data";
 import { portalBase } from "@/lib/portal-host";
 
 export const metadata: Metadata = {
-  title: "Argandu Farms — Buyer Portal",
-  description: "Order eggs from Argandu Farms within your weekly allocation.",
+  title: "Argandu Farms buyer portal",
+  description: "Order eggs from Argandu Farms within your weekly allowance.",
 };
 
 /** The buyer's dashboard shell. Signed out, any portal page is the sign-in. */

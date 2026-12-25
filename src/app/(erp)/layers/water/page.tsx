@@ -11,7 +11,6 @@ import {
   flocksIn,
   HouseSelect,
   Kpi,
-  Note,
   PageHeader,
   Recorded,
   Table,
@@ -62,24 +61,20 @@ export default function LayersWater() {
     }
     if (!(await S.addWaterLog({ house, batch: flock || undefined, litres: n, date: day || undefined })).ok) return setMsg("");
     setLitres("");
-    setMsg("Logged ✓");
+    setMsg("Recorded ✓");
   };
 
   const paged = usePaged(S.waterLogs);
   return (
     <>
-      <PageHeader
-        eyebrow="Layers"
-        title="Water"
-        sub="Metering, not stock — litres per house"
-      />
+      <PageHeader title="Water" />
 
       <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <Kpi label="Used today" value={`${fmtK(today)} L`} sub="across all houses" />
+        <Kpi label="Used today" value={`${fmtK(today)} L`} />
         <Kpi
           label="Daily average"
           value={`${fmtK(avg)} L`}
-          sub="recent logged days"
+          help="Average of the days that have a water record."
           color="#3a8bd6"
         />
       </div>
@@ -117,7 +112,7 @@ export default function LayersWater() {
             disabled={S.saving}
             className="rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044a4b] disabled:opacity-50"
           >
-            Log water
+            Record water
           </button>
           <div className="ml-auto text-[12.5px] text-[#8d9893]">{msg}</div>
         </Card>
@@ -144,14 +139,13 @@ export default function LayersWater() {
                 <Td right>{fmtK(w.litres)}</Td>
                 <Td right className="whitespace-nowrap">
                   <EditWater w={w} />
-                  <DeleteButton kind="water" id={w.id} what={`the ${fmtD(w.date)} ${w.house} water log`} />
+                  <DeleteButton kind="water" id={w.id} what={`the ${fmtD(w.date)} ${w.house} water record`} />
                 </Td>
               </TRow>
             ))}
           </tbody>
         </Table>
       </Card>
-      <Note>Water is metering, not stock — a plain log, no ledger.</Note>
     </>
   );
 }

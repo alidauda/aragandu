@@ -83,18 +83,18 @@ export const LIMIT_AREAS = [
 export type LimitArea = (typeof LIMIT_AREAS)[number];
 /** Each part's name, and the pages it holds. */
 export const AREA_LABEL: Record<LimitArea, { name: string; pages: string }> = {
-  layers: { name: "Layers — daily records", pages: "Daily entry, production, flocks, egg store, feed, health" },
-  eggsales: { name: "Layers — sales", pages: "Egg orders, sales & invoices" },
-  broilers: { name: "Broilers — daily records", pages: "Daily entry, batches, weighing, feed, health, processing" },
-  broilersales: { name: "Broilers — sales", pages: "Live birds and processed chicken" },
-  brooding: { name: "Brooding — daily records", pages: "Daily entry, batches, weighing, feed, health, dispatch" },
-  broodingsales: { name: "Brooding — sales", pages: "Birds sold from brooding" },
-  ruminants: { name: "Ruminants — records", pages: "Animals, weights, health, feed" },
-  ruminantsales: { name: "Ruminants — sales", pages: "Animals sold" },
-  fish: { name: "Fish — records", pages: "Ponds, stockings, daily entry, water, sampling, feed, health" },
-  fishsales: { name: "Fish — sales", pages: "Fish harvested and sold" },
-  feed: { name: "Feed mill — production", pages: "Ingredients, deliveries, runs, products" },
-  feedsales: { name: "Feed mill — sales", pages: "Finished feed & sales" },
+  layers: { name: "Layers records", pages: "Daily entry, production, flocks, egg store, feed, health" },
+  eggsales: { name: "Layers sales", pages: "Egg orders, sales and invoices" },
+  broilers: { name: "Broilers records", pages: "Daily entry, batches, weighing, feed, health, processing" },
+  broilersales: { name: "Broilers sales", pages: "Live birds and processed chicken" },
+  brooding: { name: "Brooding records", pages: "Daily entry, batches, weighing, feed, health, dispatch" },
+  broodingsales: { name: "Brooding sales", pages: "Birds sold from brooding" },
+  ruminants: { name: "Ruminants records", pages: "Animals, weights, health, feed" },
+  ruminantsales: { name: "Ruminants sales", pages: "Animals sold" },
+  fish: { name: "Fish records", pages: "Ponds, stockings, daily entry, water, sampling, feed, health" },
+  fishsales: { name: "Fish sales", pages: "Fish harvested and sold" },
+  feed: { name: "Feed mill production", pages: "Ingredients, deliveries, runs, products" },
+  feedsales: { name: "Feed mill sales", pages: "Finished feed and sales" },
   requests: { name: "Feed requests", pages: "Asking the mill for feed" },
   inventory: { name: "Inventory", pages: "" },
   customers: { name: "Customers", pages: "" },
@@ -340,7 +340,7 @@ export const tidyLimit = <G extends Omit<Grants, "owner">>(g: G): G => {
   return { ...g, limit };
 };
 
-/** What's been turned down for them, in words: "No Inventory", "Layers — sales: view only". */
+/** What's been turned down for them, in words: "No Inventory", "Layers sales: view only". */
 export const limitLabels = (g: Grants) =>
   g.owner
     ? []

@@ -19,7 +19,6 @@ import {
   CardTitle,
   DeleteButton,
   Kpi,
-  Note,
   PageHeader,
   Recorded,
   Table,
@@ -97,38 +96,36 @@ export default function LayersEggInventory() {
   return (
     <>
       <PageHeader
-        eyebrow="Layers"
         title="Egg inventory"
-        sub="Crates on the shelf — graded in from collections, out by sale or write-off"
+        help="Crates written off by staff wait for an admin's approval before they leave stock. Sales take crates out on their own."
       />
 
       <div className="stagger grid grid-cols-2 gap-3.5 lg:grid-cols-5">
         <Kpi
-          label="In stock"
+          label="In store"
           value={`${fmtK(stock)} crates`}
-          formula={`${fmtK(gradedIn)} in − ${nonSaleOut} out − ${fmtK(soldCrates)} sold`}
+          help={`${fmtK(gradedIn)} sorted in, minus ${fmtK(nonSaleOut)} written off and ${fmtK(soldCrates)} sold.`}
         />
         <Kpi
           label="Eggs not yet sorted"
           value={fmtEggs(ungraded, S.eggsPerCrate)}
-          sub={
+          help={
             ungradedHigh
-              ? `More than two days' laying — check collections against crates (${S.eggsPerCrate} a crate)`
-              : `Good eggs collected, not packed (${S.eggsPerCrate} a crate)`
+              ? "More than two days' laying. Check collections against the crates sorted in."
+              : "Good eggs collected but not yet packed into crates."
           }
           color={ungradedHigh || ungraded < 0 ? "#c7264b" : "#111814"}
         />
         <Kpi
           label="Cracked in store"
           value={fmtEggs(Math.max(0, cracked), S.eggsPerCrate)}
-          sub="from the halls and from sorting; sold by the crate"
           color="#9a6a12"
         />
-        <Kpi label="Sold" value={fmtK(soldCrates)} sub="crate invoices subtract" color="#3a8bd6" />
+        <Kpi label="Sold" value={`${fmtK(soldCrates)} crates`} color="#3a8bd6" />
         <Kpi
           label="Written off"
-          value={fmtK(nonSaleOut)}
-          sub={`${(share * 100).toFixed(1)}% of crates graded in`}
+          value={`${fmtK(nonSaleOut)} crates`}
+          help={`${(share * 100).toFixed(1)}% of crates sorted in.`}
           color={share > 0.03 ? "#c7264b" : "#9a6a12"}
         />
       </div>
@@ -142,11 +139,15 @@ export default function LayersEggInventory() {
                 key={m.id}
                 className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e8ecea] py-2.5 text-[14px]"
               >
-                <span>
-                  {fmtD(m.date)} · <span className="font-semibold">{m.crates} crates</span> · {m.reason} ·
-                  by {m.requestedBy}
+                <div>
+                  <div className="flex flex-wrap gap-x-3">
+                    <span>{fmtD(m.date)}</span>
+                    <span className="font-semibold">{m.crates} crates</span>
+                    <span>{m.reason}</span>
+                    <span>By {m.requestedBy}</span>
+                  </div>
                   <Recorded at={m.createdAt} date={m.date} />
-                </span>
+                </div>
                 {S.isAdmin ? (
                   <span className="flex gap-2">
                     <button
@@ -164,9 +165,7 @@ export default function LayersEggInventory() {
                       Reject
                     </button>
                   </span>
-                ) : (
-                  <span className="text-[12.5px] text-[#8d9893]">awaiting an admin</span>
-                )}
+                ) : null}
               </div>
             ))}
           </div>
@@ -186,9 +185,9 @@ export default function LayersEggInventory() {
               onChange={(e) => setKind(e.target.value as "in" | "out" | "opening")}
               className={fieldInput}
             >
-              <option value="in">In — sorted from collections</option>
-              <option value="out">Out — not a sale</option>
-              {S.isAdmin ? <option value="opening">Opening stock (admin)</option> : null}
+              <option value="in">Sorted in from collections</option>
+              <option value="out">Written off</option>
+              {S.isAdmin ? <option value="opening">Opening stock</option> : null}
             </select>
           </div>
           <div>
@@ -243,7 +242,7 @@ export default function LayersEggInventory() {
               </div>
               {reason === "Other" ? (
                 <div>
-                  <div className={fieldLabel}>Say what happened</div>
+                  <div className={fieldLabel}>What happened</div>
                   <input
                     value={other}
                     onChange={(e) => setOther(e.target.value)}
@@ -300,7 +299,7 @@ export default function LayersEggInventory() {
                 <Td>
                   {m.status === "approved" ? (
                     <span className="text-[13px] text-[#8d9893]">
-                      {m.reviewedBy && m.type === "out" ? `approved by ${m.reviewedBy}` : "recorded"}
+                      {m.reviewedBy && m.type === "out" ? `Approved by ${m.reviewedBy}` : null}
                     </span>
                   ) : (
                     <Badge
@@ -325,12 +324,6 @@ export default function LayersEggInventory() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Sorting in: enter the good crates, and any eggs that cracked between the halls and the store — those join
-        the cracked eggs, sold by the crate on Sales &amp; invoices. Together they can&apos;t be more than the good eggs
-        collected ({S.eggsPerCrate} eggs a crate). Crates leaving without a sale need a reason; a large write-off by staff waits for an
-        admin before it touches stock. Sales take crates out on their own.
-      </Note>
     </>
   );
 }

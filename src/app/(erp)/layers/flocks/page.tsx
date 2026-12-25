@@ -4,8 +4,8 @@ import { Fragment, useState } from "react";
 
 import { downloadCsv } from "@/lib/csv";
 import { useErp } from "@/lib/erp/store";
-import { addDays, flockStats, fmtAge, fmtBags, fmtD, fmtEggs, fmtK } from "@/lib/erp/derive";
-import { Badge, Card, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { addDays, flockStats, fmtAge, fmtBags, fmtEggs, fmtK } from "@/lib/erp/derive";
+import { Badge, Card, Help, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 
 const input = "rounded-lg border border-[#d7ddda] bg-white px-2.5 py-1.5 text-[13px]";
 
@@ -83,9 +83,8 @@ export default function FlockAnalysis() {
   return (
     <>
       <PageHeader
-        eyebrow="Layers"
         title="Flock analysis"
-        sub="How each flock is doing, whichever houses it's in"
+        help="% production is eggs divided by birds alive on the days eggs were recorded, so days left blank don't pull it down. Feed a bird a day is feed divided by days recorded and birds now. Mortality % is of the birds placed."
         action={
           <button
             type="button"
@@ -144,7 +143,7 @@ export default function FlockAnalysis() {
             {flocks.length === 0 ? (
               <TRow>
                 <Td colSpan={12} className="text-[#8d9893]">
-                  No flocks to show for this period.
+                  No flocks in this period.
                 </Td>
               </TRow>
             ) : null}
@@ -234,18 +233,12 @@ export default function FlockAnalysis() {
 
       {unlinked.eggs || unlinked.feedKg || unlinked.litres ? (
         <p className="mt-3 rounded-xl bg-[#fcf2de] px-4 py-2.5 text-[13.5px] text-[#7a5410]">
-          Not linked to a flock in this period: {fmtEggs(unlinked.eggs, per)} · {fmtBags(unlinked.feedKg, S.feedBagKg)} of feed ·{" "}
-          {fmtK(unlinked.litres)} L of water. These are older entries, or ones from a house holding several flocks; they
-          aren&apos;t in the figures above.
+          Not linked to a flock and left out of the figures above: {fmtEggs(unlinked.eggs, per)},{" "}
+          {fmtBags(unlinked.feedKg, S.feedBagKg)} of feed and {fmtK(unlinked.litres)} L of water.{" "}
+          <Help>These are older entries, or entries from a house holding several flocks.</Help>
         </p>
       ) : null}
 
-      <Note>
-        {fmtD(from)} to {fmtD(to)}. Age is on {fmtD(to)}, from the arrival date and age on arrival set on Batches. % production is eggs ÷ birds alive on the days eggs were recorded (100 birds laying
-        80 eggs a day is 80%), counting birds lost since, so days left blank don&apos;t pull it down. Share of eggs is each
-        flock&apos;s part of all eggs in the period. Feed a bird a day is feed ÷ days logged ÷ birds now; mortality % is of
-        the birds placed. A house split recently can read too high for dates before the split — pick dates after it.
-      </Note>
     </>
   );
 }

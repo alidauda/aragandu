@@ -34,13 +34,11 @@ export function InviteLink({ path, email, emailed: sentAlready = false }: { path
     <div className="flex flex-col gap-2.5">
       {emailed ? (
         <div className="rounded-lg bg-[#e2f0ed] px-3 py-2 text-[13px] text-[#016559]">
-          Invite emailed to <span className="font-semibold">{email}</span> ✓ — they choose their password from
-          the link. You can also copy it and send it on WhatsApp.
+          Invite emailed to <span className="font-semibold">{email}</span> ✓
         </div>
       ) : (
         <div className="text-[13px] text-[#5e6b66]">
-          Send this link to <span className="font-semibold text-[#111814]">{email}</span>.
-          It works once and expires in 7 days.
+          Send this link to <span className="font-semibold text-[#111814]">{email}</span>. It expires in 7 days.
         </div>
       )}
       <div className="flex items-stretch gap-2">
@@ -55,7 +53,7 @@ export function InviteLink({ path, email, emailed: sentAlready = false }: { path
           onClick={() => void copy()}
           className="shrink-0 rounded-lg bg-[#055a5b] px-3.5 text-[12.5px] font-bold text-white"
         >
-          {copied ? "Copied ✓" : "Copy"}
+          {copied ? "Copied ✓" : "Copy link"}
         </button>
       </div>
       {S.emailEnabled ? (
@@ -69,7 +67,7 @@ export function InviteLink({ path, email, emailed: sentAlready = false }: { path
         </button>
       ) : null}
       <div className="text-[12px] text-[#8d9893]">
-        You won&apos;t see this link again. Lost it? Create a new invite — it replaces this one.
+        You won&apos;t see this link again.
       </div>
     </div>
   );

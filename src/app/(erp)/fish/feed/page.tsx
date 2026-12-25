@@ -8,7 +8,7 @@ import { feedByType, fmtD, fmtN, millFeed, newestFirst } from "@/lib/erp/derive"
 import { fishFeedPosition } from "@/lib/erp/fish";
 import { useErp } from "@/lib/erp/store";
 import { feedTypeName } from "@/components/erp/FeedTypes";
-import { Card, CardTitle, DeleteButton, Kpi, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, CardTitle, DeleteButton, Kpi, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 
 const blank = { supplier: "", product: "", bags: "", bagKg: "15", price: "", date: "" };
@@ -52,9 +52,7 @@ export default function FishFeed() {
   return (
     <>
       <PageHeader
-        eyebrow="Fish"
         title="Feed"
-        sub="Fish feed bought in and from the mill, less what was fed"
         action={
           <NewButton
             onClick={() => {
@@ -67,7 +65,7 @@ export default function FishFeed() {
         }
       />
 
-      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record delivery" sub="Fish feed bought outside — the mill's transfers arrive on their own" onSubmit={() => void save()} submitLabel="Record delivery">
+      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record delivery" onSubmit={() => void save()} submitLabel="Record delivery">
         {form ? (
           <>
             <TextField label="Supplier" value={form.supplier} onChange={(v) => setForm({ ...form, supplier: v })} placeholder="Coppens, Aller Aqua, Blue Crown…" />
@@ -78,9 +76,10 @@ export default function FishFeed() {
             </FieldRow>
             <TextField label="Price per bag ₦" type="number" value={form.price} onChange={(v) => setForm({ ...form, price: v })} placeholder="28000" />
             {Number(form.bags) > 0 && Number(form.bagKg) > 0 ? (
-              <div className="-mt-1 text-[13px] text-[#5e6b66]">
+              <div className="-mt-1 flex flex-wrap gap-x-4 text-[13px] text-[#5e6b66]">
                 <span className="font-semibold">{fmtKg(Number(form.bags) * Number(form.bagKg), 1)}</span>
-                {Number(form.price) > 0 ? ` · ${fmtN(Number(form.price) / Number(form.bagKg))} a kg · ${fmtN(Number(form.bags) * Number(form.price))} in all` : ""}
+                {Number(form.price) > 0 ? <span>{fmtN(Number(form.price) / Number(form.bagKg))} a kg</span> : null}
+                {Number(form.price) > 0 ? <span>{fmtN(Number(form.bags) * Number(form.price))} in all</span> : null}
               </div>
             ) : null}
             <DayField label="Delivered on" value={form.date} onChange={(v) => setForm({ ...form, date: v })} />
@@ -90,10 +89,10 @@ export default function FishFeed() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Kpi label="Feed on hand" value={fmtKg(feed.stockKg, 1)} sub={feed.daysCover ? `about ${feed.daysCover} days` : "no recent feeding"} color={feed.stockKg < 0 ? "#c7264b" : "#055a5b"} />
+        <Kpi label="Feed on hand" value={fmtKg(feed.stockKg, 1)} help={feed.daysCover ? `Lasts about ${feed.daysCover} days at the recent rate of feeding.` : undefined} color={feed.stockKg < 0 ? "#c7264b" : "#055a5b"} />
         <Kpi label="Fed today" value={fmtKg(feed.usedToday, 1)} color="#9a6a12" />
-        <Kpi label="Bought in" value={fmtKg(feed.external, 0)} sub="all time" />
-        <Kpi label="From the mill" value={fmtKg(feed.fromMill, 0)} sub="all time" color="#3a8bd6" />
+        <Kpi label="Bought in to date" value={fmtKg(feed.external, 0)} />
+        <Kpi label="From the mill to date" value={fmtKg(feed.fromMill, 0)} color="#3a8bd6" />
       </div>
 
       <div className="flex flex-col gap-3.5">
@@ -113,7 +112,7 @@ export default function FishFeed() {
                 {byType.length === 0 ? (
                   <TRow>
                     <Td colSpan={4} className="text-[#8d9893]">
-                      No fish feed yet — record a delivery, or ask the mill on Feed requests.
+                      No fish feed yet.
                     </Td>
                   </TRow>
                 ) : null}
@@ -142,7 +141,7 @@ export default function FishFeed() {
                 <Th>Supplier</Th>
                 <Th>Feed type</Th>
                 <Th right>Weight</Th>
-                <Th right>₦/kg</Th>
+                <Th right>Price per kg</Th>
                 <Th right />
               </THead>
               <tbody>
@@ -206,10 +205,6 @@ export default function FishFeed() {
           </div>
         </Card>
       </div>
-      <Note>
-        Fish feed is counted in kg. Feed of a type can&apos;t be given beyond what&apos;s on hand of it. Ask the mill on
-        Feed requests; what it sends shows here on its own.
-      </Note>
     </>
   );
 }

@@ -52,19 +52,19 @@ function SearchBox() {
       // Buyers only for those who may open Customers.
       ...(S.can("customers") ? S.customers : [])
         .filter((c) => has(c.name) || has(c.phone))
-        .map((c) => ({ label: c.name, hint: "Buyer", href: "/customers" })),
+        .map((c) => ({ label: c.name, hint: "Customer", href: "/customers" })),
       ...S.invoices
         .filter((v) => has(invNo(v.id)) || has(v.name))
         .slice(0, 6)
         .map((v) => ({
-          label: `${invNo(v.id)} · ${v.name}`,
-          hint: "Invoice",
+          label: v.name,
+          hint: invNo(v.id),
           href: `/invoices/${v.id}`,
           newTab: true,
         })),
       ...S.batches
         .filter((b) => has(b.batch) || has(b.breed))
-        .map((b) => ({ label: b.batch, hint: `Batch · ${b.breed}`, href: "/layers/batches" })),
+        .map((b) => ({ label: b.batch, hint: `${b.breed} batch`, href: "/layers/batches" })),
     ].slice(0, 9);
   }, [q, S.customers, S.invoices, S.batches]);
 
@@ -98,7 +98,7 @@ function SearchBox() {
           else if (e.key === "Enter" && hits[active]) go(hits[active]);
           else if (e.key === "Escape") input.current?.blur();
         }}
-        placeholder="Search buyers, invoices, batches, pages…"
+        placeholder="Search"
         aria-label="Search"
         className="w-full rounded-[10px] border border-[#e8ecea] bg-[#f7f8f7] py-2 pl-10 pr-10 text-[14px] text-[#111814] outline-none transition-colors placeholder:text-[#8d9893] focus:border-[#055a5b] focus:bg-white"
       />
@@ -188,8 +188,8 @@ function UserMenu() {
             {viewer.name}
           </span>
           <span className="block truncate text-[12.5px] text-[#8d9893]">
-            {/* Their roles, shortest first: "Owner", "Layers admin · Sales". */}
-            {roleLabels(viewer.grants).slice(0, 2).join(" · ") || roleLabel(viewer.role)} · {viewer.email}
+            {/* Their roles, shortest first: "Owner", "Layers admin, Sales". */}
+            {roleLabels(viewer.grants).slice(0, 2).join(", ") || roleLabel(viewer.role)}
           </span>
         </span>
         <ChevronDown size={16} className="hidden text-[#8d9893] md:block" />
@@ -219,7 +219,6 @@ function UserMenu() {
         open={pwOpen}
         onClose={() => setPwOpen(false)}
         title="Change password"
-        sub="Your other devices are signed out"
         onSubmit={() => void savePassword()}
         submitLabel={pwDone ? "Done" : "Change password"}
       >
@@ -234,7 +233,7 @@ function UserMenu() {
               onChange={(v) => setPw({ ...pw, current: v })}
             />
             <TextField
-              label="New password (8+ characters)"
+              label="New password"
               type="password"
               value={pw.next}
               onChange={(v) => setPw({ ...pw, next: v })}

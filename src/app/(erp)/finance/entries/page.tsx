@@ -6,7 +6,7 @@ import { fmtD } from "@/lib/erp/derive";
 import { categoryLabel, EXPENSE_CATEGORIES, fmtKobo, INCOME_CATEGORIES, lastDay } from "@/lib/erp/finance";
 import { useErp } from "@/lib/erp/store";
 import { FinanceTabs, MonthSelect } from "@/components/erp/FinanceTabs";
-import { Card, DeleteButton, Kpi, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, DeleteButton, Kpi, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FormError, NewButton, SecondButton, SelectField, TextField } from "@/components/erp/Drawer";
 import { EditExpense } from "@/components/erp/EditEntry";
 
@@ -49,9 +49,8 @@ export default function FinanceEntries() {
   return (
     <>
       <PageHeader
-        eyebrow="Finance"
         title="Expenses and income"
-        sub="Salary, running costs and anything else that isn't recorded elsewhere"
+        help="For salary, running costs and anything not recorded elsewhere. Feed, eggs, manure and sold birds come from their own records, so don't enter them here."
         action={
           <div className="flex flex-wrap gap-2">
             <SecondButton onClick={() => open("income")}>Add income</SecondButton>
@@ -65,9 +64,8 @@ export default function FinanceEntries() {
         open={kind !== null}
         onClose={() => setKind(null)}
         title={kind === "income" ? "Add income" : "Add expense"}
-        sub={kind === "income" ? "Orchard and other sales" : "It appears on the month's summary"}
         onSubmit={() => void save()}
-        submitLabel="Save"
+        submitLabel={kind === "income" ? "Add income" : "Add expense"}
       >
         <SelectField
           label="Category"
@@ -81,7 +79,7 @@ export default function FinanceEntries() {
           onChange={(v) => setForm({ ...form, description: v })}
           placeholder="Repair of canter van"
         />
-        <TextField label="Amount ₦" type="number" value={form.amount} onChange={(v) => setForm({ ...form, amount: v })} placeholder="20000" />
+        <TextField label="Amount (₦)" type="number" value={form.amount} onChange={(v) => setForm({ ...form, amount: v })} placeholder="20000" />
         {kind === "expense" ? (
           <SelectField
             label="For"
@@ -102,8 +100,8 @@ export default function FinanceEntries() {
       </Card>
 
       <div className="stagger mb-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-        <Kpi label="Expenses" value={fmtKobo(total("expense"))} sub={`${rows.filter((e) => e.kind === "expense").length} entries`} color="#9a6a12" />
-        <Kpi label="Other income" value={fmtKobo(total("income"))} sub={`${rows.filter((e) => e.kind === "income").length} entries`} color="#055a5b" />
+        <Kpi label="Expenses" value={fmtKobo(total("expense"))} color="#9a6a12" />
+        <Kpi label="Other income" value={fmtKobo(total("income"))} color="#055a5b" />
       </div>
 
       <Card className="overflow-hidden">
@@ -120,7 +118,7 @@ export default function FinanceEntries() {
             {rows.length === 0 ? (
               <TRow>
                 <Td colSpan={6} className="text-[#8d9893]">
-                  Nothing recorded for this month yet.
+                  Nothing recorded this month.
                 </Td>
               </TRow>
             ) : null}
@@ -145,10 +143,6 @@ export default function FinanceEntries() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Feed, eggs, manure and sold birds come from their own records, so don&apos;t enter them here. An expense set
-        against a growing flock counts in that flock&apos;s costs and its batch estimate.
-      </Note>
     </>
   );
 }

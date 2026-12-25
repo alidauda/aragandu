@@ -28,8 +28,9 @@ export function AnimalPicker({
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between text-[13px] font-semibold text-[#5e6b66]">
-        <span>
-          {label} · {value.length} chosen
+        <span className="flex gap-2">
+          <span>{label}</span>
+          <span className="font-normal text-[#8d9893]">{value.length} chosen</span>
         </span>
         <button type="button" onClick={() => flip(shown.map((a) => a.id), !shown.every((a) => picked.has(a.id)))} className="text-[#055a5b] underline">
           {shown.length && shown.every((a) => picked.has(a.id)) ? "Clear shown" : "Choose all shown"}
@@ -48,9 +49,10 @@ export function AnimalPicker({
           <label key={a.id} className="flex cursor-pointer items-center gap-2.5 border-b border-[#f0f3f3] px-3 py-1.5 text-[13.5px] last:border-0">
             <input type="checkbox" checked={picked.has(a.id)} onChange={(e) => flip([a.id], e.target.checked)} className="size-4 accent-[#055a5b]" />
             <span className="font-semibold">{a.tag}</span>
-            <span className="text-[#8d9893]">
-              {speciesOf(a.species).one} · {a.sex}
-              {a.pen ? ` · ${a.pen}` : ""}
+            <span className="flex gap-2.5 text-[#8d9893]">
+              <span>{speciesOf(a.species).one}</span>
+              <span className="capitalize">{a.sex}</span>
+              {a.pen ? <span>{a.pen}</span> : null}
             </span>
           </label>
         ))}

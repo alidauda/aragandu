@@ -37,24 +37,22 @@ export function ResetLink({ userId, email }: { userId: string; email: string }) 
         type="button"
         onClick={() => void make()}
         disabled={S.saving}
-        title="A link to choose a new password, to send by hand"
         className="text-[11.5px] font-semibold text-[#055a5b] opacity-70 hover:opacity-100"
       >
-        reset link
+        Reset link
       </button>
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
         title="Password reset link"
-        sub={`For ${email} — send it on WhatsApp or SMS`}
+        sub={`For ${email}`}
         onSubmit={() => setOpen(false)}
         submitLabel="Done"
       >
         {url ? (
           <div className="flex flex-col gap-2.5">
             <div className="text-[13px] text-[#5e6b66]">
-              Opening it lets them choose a new password. It works once and expires in 1 hour. Anyone with the
-              link can set the password, so send it only to them.
+              Send it only to them. It expires in 1 hour.
             </div>
             <div className="flex items-stretch gap-2">
               <input
@@ -68,7 +66,7 @@ export function ResetLink({ userId, email }: { userId: string; email: string }) 
                 onClick={() => void copy()}
                 className="shrink-0 rounded-lg bg-[#055a5b] px-3.5 text-[12.5px] font-bold text-white"
               >
-                {copied ? "Copied ✓" : "Copy"}
+                {copied ? "Copied ✓" : "Copy link"}
               </button>
             </div>
           </div>
@@ -113,10 +111,9 @@ export function SetPassword({ userId, email }: { userId: string; email: string }
           setOpen(true);
         }}
         disabled={S.saving}
-        title="Choose a new password for them"
         className="text-[11.5px] font-semibold text-[#055a5b] opacity-70 hover:opacity-100"
       >
-        set password
+        Set password
       </button>
       <Drawer
         open={open}
@@ -128,9 +125,7 @@ export function SetPassword({ userId, email }: { userId: string; email: string }
       >
         {done ? (
           <div className="rounded-lg bg-[#e2f0ed] px-3 py-2.5 text-[13.5px] text-[#016559]">
-            Password changed ✓ — tell them the new password (in person or on WhatsApp). They&apos;ve been signed
-            out everywhere{S.emailEnabled ? " and emailed that it changed" : ""}, and can change it themselves
-            after signing in.
+            Password changed. Tell them the new password.
           </div>
         ) : (
           <>
@@ -147,10 +142,6 @@ export function SetPassword({ userId, email }: { userId: string; email: string }
               value={pw.confirm}
               onChange={(v) => setPw({ ...pw, confirm: v })}
             />
-            <div className="-mt-1 text-[12px] text-[#8d9893]">
-              Prefer <span className="font-semibold">reset link</span> when you can — they choose their own
-              password and you never know it.
-            </div>
             <FormError message={error} />
           </>
         )}

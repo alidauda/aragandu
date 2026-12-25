@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 
-import { shortDay } from "@/lib/dates";
 import { Activity, ClipboardList, Egg, Package, Wheat } from "lucide-react";
 
 import { useErp } from "@/lib/erp/store";
@@ -22,7 +21,7 @@ import {
   ungradedEggs,
   withdrawals,
 } from "@/lib/erp/derive";
-import { Card, CardTitle, ForestTile, Kpi, Note, PageHeader } from "@/components/erp/ui";
+import { Card, CardTitle, ForestTile, Kpi, PageHeader } from "@/components/erp/ui";
 import { EggsFeedChart } from "@/components/erp/EggsFeedChart";
 
 export default function LayersDashboard() {
@@ -37,16 +36,16 @@ export default function LayersDashboard() {
   // Things that need someone's attention today.
   const alerts: { text: string; href: string; tone: "red" | "amber" }[] = [];
   for (const [house, until] of withdrawals(S.vaccinations, S.medications, S.today)) {
-    alerts.push({ text: `${house} is in a drug withdrawal until ${fmtD(until)} — its eggs are withheld`, href: "/layers/health", tone: "red" });
+    alerts.push({ text: `${house} is in a drug withdrawal until ${fmtD(until)}, so its eggs are withheld`, href: "/layers/health", tone: "red" });
   }
   const ungraded = ungradedEggs(S.prodLog, S.eggMoves, S.eggsPerCrate);
   const perDay = dailyGoodEggs(S.prodLog, S.today);
   if (perDay > 0 && ungraded > perDay * 2) {
-    alerts.push({ text: `${fmtEggs(ungraded, S.eggsPerCrate)} of good eggs collected but not graded — more than two days' laying`, href: "/layers/egg-inventory", tone: "amber" });
+    alerts.push({ text: `${fmtEggs(ungraded, S.eggsPerCrate)} of good eggs not yet sorted, more than two days' laying`, href: "/layers/egg-inventory", tone: "amber" });
   }
   const pendingOuts = S.eggMoves.filter((m) => m.status === "pending").length;
   if (pendingOuts) {
-    alerts.push({ text: `${pendingOuts} write-off${pendingOuts > 1 ? "s" : ""} waiting for an admin`, href: "/layers/egg-inventory", tone: "amber" });
+    alerts.push({ text: `${pendingOuts} write-off${pendingOuts > 1 ? "s" : ""} waiting for approval`, href: "/layers/egg-inventory", tone: "amber" });
   }
   const overdue = S.vaccinations.filter((v) => v.status !== "done" && v.date < S.today).length;
   if (overdue) {
@@ -54,48 +53,43 @@ export default function LayersDashboard() {
   }
   const expired = pendingOrders.filter((o) => o.date < S.weekStart).length;
   if (expired) {
-    alerts.push({ text: `${expired} order${expired > 1 ? "s" : ""} from last week expired — decline ${expired > 1 ? "them" : "it"}`, href: "/layers/orders", tone: "amber" });
+    alerts.push({ text: `${expired} order${expired > 1 ? "s" : ""} from last week expired and need${expired > 1 ? "" : "s"} declining`, href: "/layers/orders", tone: "amber" });
   }
 
   return (
     <>
-      <PageHeader
-        eyebrow="Layers"
-        title="Overview"
-        sub="% production, egg stock and pending work at a glance"
-      />
+      <PageHeader title="Overview" />
 
       <div className="stagger grid grid-cols-2 lg:grid-cols-5 gap-3.5">
         <ForestTile
           label="Eggs collected today"
           value={fmtEggs(eggs, S.eggsPerCrate)}
-          sub={`${fmtK(eggs)} eggs · all houses`}
           icon={Egg}
         />
         <Kpi
           label="% production"
           value={latest?.pct != null ? `${latest.pct.toFixed(1)}%` : "—"}
-          sub={
+          help={
             latest
-              ? `${latest.day === S.today ? "today" : `on ${fmtD(latest.day)}`} · ${fmtK(latest.birds)} birds in lay`
-              : "no eggs recorded yet"
+              ? `${latest.day === S.today ? "Today" : `On ${fmtD(latest.day)}`}, with ${fmtK(latest.birds)} birds in lay.`
+              : undefined
           }
           icon={Activity}
         />
         <Kpi
           label="Eggs in store"
           value={`${fmtK(stock)} crates`}
-          sub={`and ${fmtEggs(Math.max(0, crackedInStore(S.prodLog, S.invoices, S.eggsPerCrate, S.eggMoves)), S.eggsPerCrate)} cracked`}
+          help={`Plus ${fmtEggs(Math.max(0, crackedInStore(S.prodLog, S.invoices, S.eggsPerCrate, S.eggMoves)), S.eggsPerCrate)} cracked.`}
           color="#3a8bd6"
           icon={Package}
         />
         <Kpi
           label="Feed in store"
           value={fmtBags(Math.max(0, feed.stockKg), S.feedBagKg)}
-          sub={
+          help={
             feed.daysCover
-              ? `about ${feed.daysCover} days · ${fmtBags(feed.usedToday, S.feedBagKg)} used today`
-              : `${fmtBags(feed.usedToday, S.feedBagKg)} used today`
+              ? `About ${feed.daysCover} days' worth. ${fmtBags(feed.usedToday, S.feedBagKg)} used today.`
+              : `${fmtBags(feed.usedToday, S.feedBagKg)} used today.`
           }
           color={feed.daysCover && feed.daysCover < 7 ? "#c7264b" : undefined}
           icon={Wheat}
@@ -103,7 +97,6 @@ export default function LayersDashboard() {
         <Kpi
           label="Orders waiting"
           value={String(pendingOrders.length)}
-          sub={`Week of ${shortDay(S.weekStart)}`}
           color="#9a6a12"
           icon={ClipboardList}
         />
@@ -132,6 +125,7 @@ export default function LayersDashboard() {
         <Card className="px-5 py-4">
           <CardTitle>Latest collections</CardTitle>
           <div className="mt-2.5">
+            {S.prodLog.length === 0 ? <div className="py-2 text-[13.5px] text-[#8d9893]">No eggs recorded yet.</div> : null}
             {S.prodLog.slice(0, 4).map((p, i) => (
               <div
                 key={i}
@@ -153,8 +147,9 @@ export default function LayersDashboard() {
         </Card>
 
         <Card className="px-5 py-4">
-          <CardTitle>Pending portal orders</CardTitle>
+          <CardTitle>Orders waiting</CardTitle>
           <div className="mt-2.5">
+            {pendingOrders.length === 0 ? <div className="py-2 text-[13.5px] text-[#8d9893]">No orders waiting.</div> : null}
             {pendingOrders.map((o) => {
               const c = S.customers.find((c) => c.id === o.cust)!;
               const hold = !!debt[o.cust];
@@ -169,19 +164,16 @@ export default function LayersDashboard() {
                       className="text-xs"
                       style={{ color: hold ? "#c7264b" : "#8d9893" }}
                     >
-                      {hold
-                        ? `Debt hold — ${fmtN(debt[o.cust])}`
-                        : `${fmtD(o.date)} · in allocation`}
+                      {hold ? `On hold, owes ${fmtN(debt[o.cust])}` : fmtD(o.date)}
                     </div>
                   </div>
                   <div className="text-[13.5px] font-bold tabular-nums">
-                    {o.crates} cr
+                    {o.crates} crates
                   </div>
                 </div>
               );
             })}
           </div>
-          <Note>Fulfil them under the Egg orders tab.</Note>
         </Card>
       </div>
     </>

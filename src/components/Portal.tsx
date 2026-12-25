@@ -144,7 +144,7 @@ export function PasswordDialog({ onClose }: { onClose: () => void }) {
             {(
               [
                 ["current", "Current password"],
-                ["next", "New password (8+ characters)"],
+                ["next", "New password"],
                 ["confirm", "Confirm new password"],
               ] as const
             ).map(([key, label]) => (
@@ -178,7 +178,7 @@ export function PasswordDialog({ onClose }: { onClose: () => void }) {
               disabled={busy}
               className="flex-1 rounded-[10px] bg-[#055a5b] px-4 py-2 font-semibold text-white disabled:opacity-50"
             >
-              {busy ? "Saving…" : "Change"}
+              {busy ? "Saving…" : "Change password"}
             </button>
           )}
         </div>
@@ -192,10 +192,7 @@ export function NotABuyer() {
   const signOut = useSignOut();
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#f3f5f4] p-6 text-center">
-      <p className="max-w-md text-[#5e6b66]">
-        This portal is for verified buyers. Staff should sign in to the ERP at /login —
-        ask the farm to set your account up as a buyer if that&apos;s wrong.
-      </p>
+      <p className="max-w-md text-[#5e6b66]">This account can&apos;t order eggs. Ask the farm to set it up as a buyer.</p>
       <button
         onClick={() => void signOut()}
         className="rounded-[10px] border border-[#d7ddda] px-4 py-2 font-semibold text-[#5e6b66]"

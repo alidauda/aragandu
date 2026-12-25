@@ -6,7 +6,7 @@ import { fmtK, fmtN } from "@/lib/erp/derive";
 import { fmtKobo, millSummary } from "@/lib/erp/finance";
 import { useErp } from "@/lib/erp/store";
 import { FinanceTabs, MonthSelect } from "@/components/erp/FinanceTabs";
-import { Card, CardTitle, Kpi, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, CardTitle, Help, Kpi, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 
 /** The mill's month: ingredients and running costs against each bag's selling price. */
 export default function FinanceMill() {
@@ -19,7 +19,7 @@ export default function FinanceMill() {
 
   return (
     <>
-      <PageHeader eyebrow="Finance" title="Feed mill" sub="Ingredients and running costs against the selling price of each bag" />
+      <PageHeader title="Feed mill" />
       <FinanceTabs />
 
       <Card className="mb-4 px-4 py-3.5">
@@ -27,13 +27,18 @@ export default function FinanceMill() {
       </Card>
 
       <div className="stagger mb-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Bags made" value={fmtK(m.totals.bags)} sub="from production runs" />
-        <Kpi label="Ingredients" value={fmtN(m.totals.ingredients)} sub="at each run's prices" color="#9a6a12" />
-        <Kpi label="Running costs" value={fmtN(m.runningCost)} sub="from Expenses" color="#9a6a12" />
+        <Kpi label="Bags made" value={fmtK(m.totals.bags)} />
+        <Kpi label="Ingredients" value={fmtN(m.totals.ingredients)} color="#9a6a12" />
+        <Kpi
+          label="Running costs"
+          value={fmtN(m.runningCost)}
+          help="Wages, diesel, electricity, tools and sacks entered on Expenses and income. Shared across products by bags made."
+          color="#9a6a12"
+        />
         <Kpi
           label="Margin"
           value={money(m.totals.margin)}
-          sub={`on ${fmtN(m.totals.value)} of bags`}
+          help={`Value of bags (${fmtN(m.totals.value)}) minus ingredients and running costs.`}
           color={m.totals.margin < 0 ? "#c7264b" : "#016559"}
         />
       </div>
@@ -46,7 +51,12 @@ export default function FinanceMill() {
             <Th right>Ingredients</Th>
             <Th right>Running costs</Th>
             <Th right>Cost a bag</Th>
-            <Th right>Selling price</Th>
+            <Th right>
+              <span className="inline-flex items-center gap-1">
+                Selling price
+                <Help>The month&apos;s average from feed sales, or the product&apos;s list price if none sold.</Help>
+              </span>
+            </Th>
             <Th right>Value of bags</Th>
             <Th right>Margin</Th>
           </THead>
@@ -93,7 +103,7 @@ export default function FinanceMill() {
               {m.lines.length === 0 ? (
                 <TRow>
                   <Td colSpan={2} className="text-[#8d9893]">
-                    None entered for this month.
+                    None entered this month.
                   </Td>
                 </TRow>
               ) : null}
@@ -107,11 +117,6 @@ export default function FinanceMill() {
           </Table>
         </div>
       </Card>
-      <Note>
-        Running costs are shared across products by bags made. Selling price is the month&apos;s average from feed sales, or
-        the product&apos;s list price if none sold. Enter wages, diesel and electricity, tools and sacks on Expenses and
-        income.
-      </Note>
     </>
   );
 }

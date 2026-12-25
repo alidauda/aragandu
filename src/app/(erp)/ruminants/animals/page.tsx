@@ -4,20 +4,20 @@ import { useState } from "react";
 
 import { SPECIES, speciesOf } from "@/lib/erp/broilers";
 import { animalAge, gainPerDay, weightsOf } from "@/lib/erp/ruminants";
-import { fmtD, fmtK, fmtN } from "@/lib/erp/derive";
+import { fmtD, fmtN } from "@/lib/erp/derive";
 import { useErp } from "@/lib/erp/store";
 import type { Animal } from "@/lib/erp/types";
 import { confirmDialog } from "@/components/Dialogs";
-import { Badge, Card, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Badge, Card, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SecondButton, SelectField, TextField } from "@/components/erp/Drawer";
 
 const input = "rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2 text-[14px] outline-none focus:border-[#055a5b]";
 const small = "rounded-md px-1.5 text-[12.5px] font-semibold";
 const STATUS: Record<Animal["status"], { bg: string; fg: string; label: string }> = {
-  active: { bg: "#e4f0ef", fg: "#044a4b", label: "on farm" },
-  sold: { bg: "#e2f0ed", fg: "#016559", label: "sold" },
-  died: { bg: "#fde8ec", fg: "#c7264b", label: "died" },
-  culled: { bg: "#fcf2de", fg: "#9a6a12", label: "culled" },
+  active: { bg: "#e4f0ef", fg: "#044a4b", label: "On the farm" },
+  sold: { bg: "#e2f0ed", fg: "#016559", label: "Sold" },
+  died: { bg: "#fde8ec", fg: "#c7264b", label: "Died" },
+  culled: { bg: "#fcf2de", fg: "#9a6a12", label: "Culled" },
 };
 const blankAnimal = { id: 0, tag: "", species: "goat", sex: "female", breed: "", born: "", pen: "", purchaseCost: "", notes: "", date: "" };
 
@@ -94,9 +94,7 @@ export default function RuminantAnimals() {
   return (
     <>
       <PageHeader
-        eyebrow="Ruminants"
         title="Animals"
-        sub="Every animal by its tag"
         action={
           <div className="flex flex-wrap gap-2">
             <SecondButton onClick={() => {
@@ -119,9 +117,8 @@ export default function RuminantAnimals() {
         open={form !== null}
         onClose={() => setForm(null)}
         title={form?.id ? `Edit ${S.animals.find((a) => a.id === form.id)?.tag ?? ""}` : "Add animal"}
-        sub={form?.id ? "Corrections" : "Bought in, or already on the farm"}
         onSubmit={() => void saveAnimal()}
-        submitLabel="Save"
+        submitLabel={form?.id ? "Save animal" : "Add animal"}
       >
         {form ? (
           <>
@@ -153,19 +150,19 @@ export default function RuminantAnimals() {
         <FormError message={error} />
       </Drawer>
 
-      <Drawer open={birth !== null} onClose={() => setBirth(null)} title="Record birth" sub="Each one born gets its own tag" onSubmit={() => void saveBirth()} submitLabel="Record">
+      <Drawer open={birth !== null} onClose={() => setBirth(null)} title="Record birth" onSubmit={() => void saveBirth()} submitLabel="Record birth">
         {birth ? (
           <>
             <SelectField
               label="Mother"
               value={birth.dam || dams[0]?.tag || ""}
               onChange={(v) => setBirth({ ...birth, dam: v })}
-              options={dams.map((a) => ({ label: `${a.tag} · ${speciesOf(a.species).one}${a.pen ? ` · ${a.pen}` : ""}`, value: a.tag }))}
+              options={dams.map((a) => ({ label: `${a.tag} (${speciesOf(a.species).one}${a.pen ? `, ${a.pen}` : ""})`, value: a.tag }))}
             />
             {birth.young.map((y, i) => (
               <FieldRow key={i}>
                 <TextField
-                  label={`Young ${i + 1} — tag`}
+                  label={`Young ${i + 1} tag`}
                   value={y.tag}
                   onChange={(v) => setBirth({ ...birth, young: birth.young.map((x, j) => (j === i ? { ...x, tag: v } : x)) })}
                 />
@@ -196,7 +193,7 @@ export default function RuminantAnimals() {
         <FormError message={error} />
       </Drawer>
 
-      <Drawer open={left !== null} onClose={() => setLeft(null)} title={`${left?.animal.tag ?? ""} died or was culled`} sub="It leaves the herd" onSubmit={() => void saveLeft()} submitLabel="Record">
+      <Drawer open={left !== null} onClose={() => setLeft(null)} title={`${left?.animal.tag ?? ""} died or was culled`} onSubmit={() => void saveLeft()} submitLabel={left?.status === "culled" ? "Record cull" : "Record death"}>
         {left ? (
           <>
             <SelectField
@@ -215,7 +212,7 @@ export default function RuminantAnimals() {
         <FormError message={error} />
       </Drawer>
 
-      <Drawer open={viewing !== undefined} onClose={() => setViewId(null)} title={viewing ? `${viewing.tag} · ${speciesOf(viewing.species).one}` : ""} sub={viewing ? `${viewing.sex}, ${animalAge(viewing.born, S.today)} old` : ""} onSubmit={() => setViewId(null)} submitLabel="Done">
+      <Drawer open={viewing !== undefined} onClose={() => setViewId(null)} title={viewing ? viewing.tag : ""} sub={viewing ? `${speciesOf(viewing.species).one}, ${viewing.sex}${viewing.born ? `, ${animalAge(viewing.born, S.today)} old` : ""}` : ""} onSubmit={() => setViewId(null)} submitLabel="Done">
         {viewing ? (
           <div className="flex flex-col gap-3 text-[13.5px]">
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-[#f3f5f4] px-4 py-3">
@@ -224,12 +221,12 @@ export default function RuminantAnimals() {
               <span className="text-[#8d9893]">Pen</span>
               <span>{viewing.pen || "—"}</span>
               <span className="text-[#8d9893]">{viewing.source === "born" ? "Born here to" : "Bought"}</span>
-              <span>{viewing.source === "born" ? viewing.dam : `${fmtD(viewing.joined)}${viewing.purchaseCost ? ` · ${fmtN(viewing.purchaseCost)}` : ""}`}</span>
+              <span>{viewing.source === "born" ? viewing.dam : `${fmtD(viewing.joined)}${viewing.purchaseCost ? ` for ${fmtN(viewing.purchaseCost)}` : ""}`}</span>
               <span className="text-[#8d9893]">Status</span>
               <span>
                 {STATUS[viewing.status].label}
                 {viewing.leftOn ? ` ${fmtD(viewing.leftOn)}` : ""}
-                {viewing.leftNote ? ` — ${viewing.leftNote}` : ""}
+                {viewing.leftNote ? <span className="block text-[#8d9893]">{viewing.leftNote}</span> : null}
               </span>
             </div>
             <div>
@@ -250,10 +247,11 @@ export default function RuminantAnimals() {
                 .slice(0, 8)
                 .map((h) => (
                   <div key={h.id} className="flex justify-between border-t border-[#e8ecea] py-1.5">
-                    <span>
-                      {fmtD(h.date)} · {h.product}
+                    <span className="flex gap-3">
+                      <span>{fmtD(h.date)}</span>
+                      <span>{h.product}</span>
                     </span>
-                    <span className="text-[#8d9893]">{h.kind}</span>
+                    <span className="capitalize text-[#8d9893]">{h.kind}</span>
                   </div>
                 ))}
             </div>
@@ -301,7 +299,7 @@ export default function RuminantAnimals() {
             {shown.length === 0 ? (
               <TRow>
                 <Td colSpan={7} className="text-[#8d9893]">
-                  {S.animals.length ? "No animals match." : "No animals yet — add them, or record a birth."}
+                  {S.animals.length ? "No animals match." : "No animals yet."}
                 </Td>
               </TRow>
             ) : null}
@@ -313,10 +311,10 @@ export default function RuminantAnimals() {
                 <TRow key={a.id}>
                   <Td>
                     <span className="font-semibold">{a.tag}</span>
-                    <div className="text-[12px] text-[#8d9893]">
-                      {speciesOf(a.species).one}
-                      {a.breed ? ` · ${a.breed}` : ""}
-                      {a.dam ? ` · of ${a.dam}` : ""}
+                    <div className="flex flex-wrap gap-x-2.5 text-[12px] text-[#8d9893]">
+                      <span>{speciesOf(a.species).one}</span>
+                      {a.breed ? <span>{a.breed}</span> : null}
+                      {a.dam ? <span>Mother {a.dam}</span> : null}
                     </div>
                   </Td>
                   <Td className="capitalize">{a.sex}</Td>
@@ -327,7 +325,7 @@ export default function RuminantAnimals() {
                     {gain !== null ? <div className="text-[11.5px] text-[#8d9893]">{Math.round(gain)} g a day</div> : null}
                   </Td>
                   <Td>
-                    <Badge label={st.label} bg={st.bg} fg={st.fg} />
+                    {a.status === "active" ? null : <Badge label={st.label} bg={st.bg} fg={st.fg} />}
                   </Td>
                   <Td right className="whitespace-nowrap">
                     <button type="button" onClick={() => setViewId(a.id)} className={`${small} text-[#055a5b]`}>
@@ -342,7 +340,7 @@ export default function RuminantAnimals() {
                         }}
                         className={`${small} text-[#9a6a12]`}
                       >
-                        Died / culled
+                        Died or culled
                       </button>
                     ) : null}
                     {admin ? (
@@ -387,10 +385,6 @@ export default function RuminantAnimals() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        {fmtK(S.animals.filter((a) => a.status === "active").length)} on the farm. Animals sold leave the herd on Sales; deleting
-        that invoice brings them back.
-      </Note>
     </>
   );
 }

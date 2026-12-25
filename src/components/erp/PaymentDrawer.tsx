@@ -10,7 +10,7 @@ import { DayField, Drawer, FieldRow, FormError, SelectField, TextField } from "@
 import { ReceiptList, proofsFor } from "@/components/erp/Receipts";
 import { Recorded } from "@/components/erp/ui";
 
-const METHOD = { transfer: "Bank transfer", cash: "Cash", pos: "POS", credit: "From credit", paystack: "Paystack (online)" } as const;
+const METHOD = { transfer: "Bank transfer", cash: "Cash", pos: "POS", credit: "From credit", paystack: "Paid online" } as const;
 
 /** Receipts for an invoice, or for the order it came from. */
 export const receiptsOf = (proofs: PaymentProof[], v: { id: number; orderId?: number }) => [
@@ -86,7 +86,9 @@ export function usePayments() {
             title={payInvoice?.status === "paid" ? "Payments" : "Record payment"}
             sub={
               payInvoice
-                ? `${payInvoice.name} · ${fmtN(balance(payInvoice))} outstanding of ${fmtN(payInvoice.qty * payInvoice.price)}`
+                ? payInvoice.status === "paid"
+                  ? `${payInvoice.name} paid ${fmtN(payInvoice.qty * payInvoice.price)}`
+                  : `${payInvoice.name} owes ${fmtN(balance(payInvoice))} of ${fmtN(payInvoice.qty * payInvoice.price)}`
                 : ""
             }
             onSubmit={() => void savePayment()}
@@ -96,7 +98,7 @@ export function usePayments() {
               <>
                 <FieldRow>
                   <TextField
-                    label="Amount ₦"
+                    label="Amount (₦)"
                     type="number"
                     value={payment.amount}
                     onChange={(v) => setPayment({ ...payment, amount: v })}
@@ -116,7 +118,7 @@ export function usePayments() {
                   label="Reference (optional)"
                   value={payment.reference}
                   onChange={(v) => setPayment({ ...payment, reference: v })}
-                  placeholder="Transfer ref / receipt no."
+                  placeholder="Bank ref or receipt no."
                 />
                 <DayField
                   label="Received on"
@@ -140,8 +142,11 @@ export function usePayments() {
                     className="flex items-center justify-between border-t border-[#e8ecea] py-2 text-[13.5px]"
                   >
                     <span>
-                      {fmtD(p.date)} · {METHOD[p.method]}
-                      {p.reference ? ` · ${p.reference}` : ""}
+                      <span className="flex flex-wrap gap-x-3">
+                        <span>{fmtD(p.date)}</span>
+                        <span>{METHOD[p.method]}</span>
+                        {p.reference ? <span>{p.reference}</span> : null}
+                      </span>
                       <Recorded at={p.createdAt} date={p.date} />
                     </span>
                     <span className="flex items-center gap-2">

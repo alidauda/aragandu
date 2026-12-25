@@ -6,7 +6,7 @@ import { broilersAlive, fmtKg } from "@/lib/erp/broilers";
 import { ageOn, fmtAge, fmtD, fmtK } from "@/lib/erp/derive";
 import { useErp } from "@/lib/erp/store";
 import { useBirdUnit } from "@/components/erp/useUnit";
-import { Card, DeleteButton, Kpi, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, DeleteButton, Kpi, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 
 const blank = { to: "layers", batch: "", birds: "", kg: "", code: "", house: "", date: "" };
@@ -33,8 +33,6 @@ export default function BroodingDispatch() {
   const toBroilers = form?.to === "broilers";
   const halls = toBroilers ? broilerHouses : S.houses;
   const house = form?.house || halls[0]?.code || "";
-  const b = batchOf(batch);
-  const ageThen = b ? ageOn(b, form?.date || S.today) : null;
   const save = async () => {
     if (!form) return;
     const birds = Number(form.birds);
@@ -43,7 +41,7 @@ export default function BroodingDispatch() {
     if (!Number.isInteger(birds) || birds <= 0) return setError("Enter the birds sent.");
     if (birds > alive(batch)) return setError(`${batch} only has ${fmtK(alive(batch))} birds.`);
     if (kg < 0) return setError("The weight can't be negative.");
-    if (!form.code.trim()) return setError(toBroilers ? "Enter the new Broilers batch number." : "Enter the new Layers batch number, e.g. Focus 20.");
+    if (!form.code.trim()) return setError(toBroilers ? "Enter the new Broilers batch number." : "Enter the new Layers flock number, e.g. Focus 20.");
     if (!house) return setError(toBroilers ? "Add a Broilers house first." : "Add a Layers hall first.");
     const r = await S.dispatchToLayers({
       to: toBroilers ? "broilers" : "layers",
@@ -61,9 +59,8 @@ export default function BroodingDispatch() {
   return (
     <>
       <PageHeader
-        eyebrow="Brooding"
         title="Dispatch"
-        sub="Birds sent to Layers or Broilers start a new flock there, keeping their age"
+        help="Birds sent on start a new Layers flock or Broilers batch, keeping their breed and age. Weigh them on the way out if you can: it counts toward FCR on Analysis. Mark a Layers flock in lay on Layers, Flocks when it starts laying."
         action={
           <NewButton
             onClick={() => {
@@ -80,9 +77,8 @@ export default function BroodingDispatch() {
         open={form !== null}
         onClose={() => setForm(null)}
         title="Dispatch birds"
-        sub={`They leave Brooding and start a ${toBroilers ? "Broilers batch" : "Layers flock"}`}
         onSubmit={() => void save()}
-        submitLabel="Dispatch"
+        submitLabel="Dispatch birds"
       >
         {form ? (
           <>
@@ -107,7 +103,7 @@ export default function BroodingDispatch() {
             </FieldRow>
             <FieldRow>
               <TextField
-                label={toBroilers ? "New Broilers batch" : "New Layers batch"}
+                label={toBroilers ? "New Broilers batch" : "New Layers flock"}
                 value={form.code}
                 onChange={(v) => setForm({ ...form, code: v })}
                 placeholder={toBroilers ? "BR-2612" : "FOCUS 20"}
@@ -120,21 +116,15 @@ export default function BroodingDispatch() {
               />
             </FieldRow>
             <DayField value={form.date} onChange={(v) => setForm({ ...form, date: v })} />
-            {ageThen !== null ? (
-              <div className="text-[13px] text-[#5e6b66]">
-                They go to {toBroilers ? "Broilers" : "Layers"} at <span className="font-semibold">{fmtAge(ageThen)}</span> old
-                {toBroilers ? ", starting from their weight now." : ", as a growing flock — mark it in lay on Layers → Batches when it starts laying."}
-              </div>
-            ) : null}
           </>
         ) : null}
         <FormError message={error} />
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-3">
-        <Kpi label="Sent this month" value={fmtK(sentMonth)} sub="birds to Layers and Broilers" color="#055a5b" />
-        <Kpi label="Sent in all" value={fmtK(rows.reduce((a, x) => a + x.birds, 0))} sub={`${rows.length} dispatches`} />
-        <Kpi label="Still brooding" value={fmtK(active.reduce((a, x) => a + alive(x.batch), 0))} sub={`${active.length} batches`} />
+        <Kpi label="Sent this month" value={fmtK(sentMonth)} color="#055a5b" />
+        <Kpi label="Sent in all" value={fmtK(rows.reduce((a, x) => a + x.birds, 0))} />
+        <Kpi label="Still brooding" value={fmtK(active.reduce((a, x) => a + alive(x.batch), 0))} />
       </div>
 
       <Card className="overflow-hidden">
@@ -170,7 +160,6 @@ export default function BroodingDispatch() {
                   <Td right>{age === null ? "—" : fmtAge(age)}</Td>
                   <Td right>
                     {x.kg ? fmtKg(x.kg, 1) : "—"}
-                    {x.kg ? <div className="text-[11.5px] text-[#8d9893]">{fmtKg(x.kg / x.birds, 2)} a bird</div> : null}
                   </Td>
                   <Td>
                     <span className="font-semibold">{x.layersBatch ?? x.broilerBatch}</span>
@@ -190,11 +179,6 @@ export default function BroodingDispatch() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Each dispatch creates a Layers flock (as a growing flock) or a Broilers batch in the house chosen, with the birds&apos;
-        breed and age. Weigh them on the way out if you can: it counts toward the batch&apos;s FCR on Analysis, and is where a
-        Broilers batch&apos;s gain starts from.
-      </Note>
     </>
   );
 }

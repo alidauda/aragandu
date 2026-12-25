@@ -21,10 +21,9 @@ import { ResetLink, SetPassword } from "@/components/erp/ResetLink";
 import {
   Badge,
   Card,
+  Help,
   Kpi,
-  Note,
   PageHeader,
-  Recorded,
   Table,
   Td,
   Th,
@@ -55,28 +54,27 @@ export default function Customers() {
     const ok = await confirmDialog(
       history
         ? {
-            title: `Archive ${c.name}?`,
-            body: `They have orders, invoices or payments, so they'll be archived, not deleted: hidden from lists, portal login off, unpaid orders released. Every invoice and payment stays.${
+            title: `Remove ${c.name}?`,
+            body: `They'll be hidden from lists and can't sign in to the portal. Their unpaid orders are released. Their invoices and payments are kept.${
               c.owed > 0 ? ` They still owe ${fmtN(c.owed)}.` : ""
             }`,
-            confirmLabel: "Archive buyer",
+            confirmLabel: "Remove customer",
             danger: true,
           }
         : {
             title: `Delete ${c.name}?`,
-            body: "They have no orders, invoices or payments, so they'll be removed completely, with any login and invite.",
-            confirmLabel: "Delete buyer",
+            body: "They have no orders, invoices or payments, so they'll be deleted completely, with any login and invite.",
+            confirmLabel: "Delete customer",
             danger: true,
           }
     );
     if (!ok) return;
     const r = await S.removeCustomer(c.id);
-    setRemoveMsg(r.ok ? (r.data.deleted ? `${c.name} deleted.` : `${c.name} archived — find them under Show removed.`) : "");
+    setRemoveMsg(r.ok ? (r.data.deleted ? `${c.name} deleted.` : `${c.name} removed. Find them under Show removed.`) : "");
   };
   const receivables = agg.reduce((a, c) => a + c.owed, 0);
   const onHold = agg.filter((c) => c.hold).length;
   const allocated = agg.reduce((a, c) => a + c.alloc, 0);
-  const credit = agg.reduce((a, c) => a + Math.max(0, c.credit), 0);
   const aging = receivablesAging(
     S.invoices.filter((v) => v.cust !== null),
     S.today
@@ -148,7 +146,7 @@ export default function Customers() {
   const saveEdit = async () => {
     if (!edit) return;
     const alloc = Number(edit.alloc);
-    if (!edit.name.trim()) return setEditError("Enter the buyer's name.");
+    if (!edit.name.trim()) return setEditError("Enter the customer's name.");
     if (!Number.isInteger(alloc) || alloc < 0) return setEditError("Weekly crates must be a whole number.");
     const price = edit.price.trim() ? Number(edit.price) : null;
     if (price !== null && !(price > 0)) return setEditError("Enter a crate price above 0, or leave it empty.");
@@ -214,7 +212,7 @@ export default function Customers() {
     if (newPath) return setOpen(false);
     // Only an admin sets the allocation; staff-added buyers start at 0.
     const alloc = S.isAdmin ? parseInt(form.alloc, 10) : 0;
-    if (!form.name.trim()) return setNewError("Enter the buyer's name.");
+    if (!form.name.trim()) return setNewError("Enter the customer's name.");
     if (S.isAdmin && (!alloc || alloc <= 0)) return setNewError("Enter weekly crates above 0.");
     setNewError("");
     const r = await S.addCustomer({
@@ -235,9 +233,7 @@ export default function Customers() {
   return (
     <>
       <PageHeader
-        eyebrow="Enterprise"
         title="Customers"
-        sub="Every buyer is one record — debt, history and portal access"
         action={
           <>
             {removedCount ? (
@@ -248,10 +244,10 @@ export default function Customers() {
                   onChange={(e) => setShowRemoved(e.target.checked)}
                   className="accent-[#055a5b]"
                 />
-                Show removed ({removedCount})
+                Show removed
               </label>
             ) : null}
-            {S.canDo("customers") ? <NewButton onClick={startNew}>New buyer</NewButton> : null}
+            {S.canDo("customers") ? <NewButton onClick={startNew}>Add customer</NewButton> : null}
           </>
         }
       />
@@ -259,14 +255,24 @@ export default function Customers() {
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        title="New buyer"
+        title="Add customer"
         sub={
           newPath
-            ? `${form.name.trim()} added${newEmailed ? " and invited by email" : " — now send them their portal link"}`
-            : "One record for debt, history and the portal login"
+            ? newEmailed
+              ? `${form.name.trim()} added and invited by email.`
+              : `${form.name.trim()} added. Send them their portal link.`
+            : undefined
         }
         onSubmit={() => void save()}
-        submitLabel={newPath ? "Done" : form.email.trim() ? (S.emailEnabled ? "Add buyer & email invite" : "Add buyer & create invite") : "Add buyer"}
+        submitLabel={
+          newPath
+            ? "Done"
+            : form.email.trim()
+              ? S.emailEnabled
+                ? "Add customer and email invite"
+                : "Add customer and create invite"
+              : "Add customer"
+        }
       >
         {newPath ? (
           <InviteLink path={newPath} email={form.email.trim().toLowerCase()} emailed={newEmailed} />
@@ -295,28 +301,20 @@ export default function Customers() {
                 />
               </FieldRow>
             ) : (
-              <>
-                <TextField
-                  label="Phone"
-                  value={form.phone}
-                  onChange={(v) => setForm({ ...form, phone: v })}
-                  placeholder="0801 234 5678"
-                />
-                <div className="-mt-2 text-[12px] text-[#8d9893]">
-                  The buyer can&apos;t order until an admin sets their weekly crates.
-                </div>
-              </>
+              <TextField
+                label="Phone"
+                value={form.phone}
+                onChange={(v) => setForm({ ...form, phone: v })}
+                placeholder="0801 234 5678"
+              />
             )}
             <TextField
-              label="Email for portal login (optional)"
+              label="Email (optional)"
               type="email"
               value={form.email}
               onChange={(v) => setForm({ ...form, email: v })}
               placeholder="orders@business.com"
             />
-            <div className="-mt-2 text-[12px] text-[#8d9893]">
-              Add it now to get their invite link straight away, or invite them later.
-            </div>
             {newError ? <div className="text-[12.5px] text-[#c7264b]">{newError}</div> : null}
           </>
         )}
@@ -325,10 +323,9 @@ export default function Customers() {
       <Drawer
         open={edit !== null}
         onClose={() => setEdit(null)}
-        title="Edit buyer"
-        sub="A new weekly allocation applies to this week straight away"
+        title="Edit customer"
         onSubmit={() => void saveEdit()}
-        submitLabel="Save"
+        submitLabel="Save changes"
       >
         {edit ? (
           <>
@@ -343,16 +340,12 @@ export default function Customers() {
               />
             </FieldRow>
             <TextField
-              label="Their crate price ₦"
+              label="Crate price (₦)"
               type="number"
               value={edit.price}
               onChange={(v) => setEdit({ ...edit, price: v })}
               placeholder={S.cratePrice ? `${S.cratePrice} (farm price)` : "farm price"}
             />
-            <div className="-mt-2 text-[12px] text-[#8d9893]">
-              Leave empty to use the farm&apos;s crate price{S.cratePrice ? ` (${fmtN(S.cratePrice)})` : ""}. A new
-              price applies to their next orders and sales; orders already placed keep theirs.
-            </div>
             <FormError message={editError} />
           </>
         ) : null}
@@ -362,7 +355,7 @@ export default function Customers() {
         open={advance !== null}
         onClose={() => setAdvance(null)}
         title="Record advance"
-        sub={`Held as ${advance?.name ?? "the buyer"}'s credit and drawn against their invoices`}
+        sub={advance?.name}
         onSubmit={() => void saveAdvance()}
         submitLabel="Record advance"
       >
@@ -381,7 +374,7 @@ export default function Customers() {
                 value={advance.method}
                 onChange={(v) => setAdvance({ ...advance, method: v as "transfer" | "cash" | "pos" })}
                 options={[
-                  { label: "Transfer", value: "transfer" },
+                  { label: "Bank transfer", value: "transfer" },
                   { label: "Cash", value: "cash" },
                   { label: "POS", value: "pos" },
                 ]}
@@ -398,9 +391,6 @@ export default function Customers() {
               value={advance.date}
               onChange={(v) => setAdvance({ ...advance, date: v })}
             />
-            <div className="-mt-2 text-[12px] text-[#8d9893]">
-              Anything they already owe is settled from it first, oldest invoice first.
-            </div>
             <FormError message={advanceError} />
           </>
         ) : null}
@@ -410,7 +400,7 @@ export default function Customers() {
         open={refund !== null}
         onClose={() => setRefund(null)}
         title="Refund credit"
-        sub={refund ? `${refund.name} has ${fmtN(refund.free)} of free credit. Send the money first, then record it here.` : ""}
+        sub={refund ? `${refund.name} has ${fmtN(refund.free)} of credit to refund` : ""}
         onSubmit={() => void saveRefund()}
         submitLabel="Record refund"
       >
@@ -428,7 +418,7 @@ export default function Customers() {
                 value={refund.method}
                 onChange={(v) => setRefund({ ...refund, method: v as "transfer" | "cash" | "pos" })}
                 options={[
-                  { label: "Transfer", value: "transfer" },
+                  { label: "Bank transfer", value: "transfer" },
                   { label: "Cash", value: "cash" },
                   { label: "POS", value: "pos" },
                 ]}
@@ -440,9 +430,6 @@ export default function Customers() {
               onChange={(v) => setRefund({ ...refund, reference: v })}
               placeholder="Bank ref"
             />
-            <div className="-mt-2 text-[12px] text-[#8d9893]">
-              Credit holding a paid order that hasn&apos;t been fulfilled can&apos;t be refunded — decline the order first.
-            </div>
             <FormError message={refundError} />
           </>
         ) : null}
@@ -452,7 +439,7 @@ export default function Customers() {
         open={inviteFor !== null}
         onClose={() => setInviteFor(null)}
         title="Invite to the portal"
-        sub={`${inviteCustomer?.name ?? "This buyer"} sets their own password from the link`}
+        sub={inviteCustomer?.name}
         onSubmit={() => void sendInvite()}
         submitLabel={invitePath ? "Done" : S.emailEnabled ? "Email invite" : "Create invite link"}
       >
@@ -461,7 +448,7 @@ export default function Customers() {
         ) : (
           <>
             <TextField
-              label="Buyer's email (their sign-in name)"
+              label="Email"
               type="email"
               value={inviteEmail}
               onChange={setInviteEmail}
@@ -475,41 +462,22 @@ export default function Customers() {
       </Drawer>
 
       <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <Kpi
-          label="Customers"
-          value={String(agg.length)}
-          sub="portal + walk-in buyers"
-        />
-        <Kpi
-          label="Buyer receivables"
-          value={fmtN(receivables)}
-          sub="pending invoices, excl. walk-ins"
-          color="#9a6a12"
-        />
+        <Kpi label="Customers" value={String(agg.length)} />
+        <Kpi label="Owed" value={fmtN(receivables)} help="Unpaid invoices. Walk-in sales aren't included." color="#9a6a12" />
         <Kpi
           label="On debt hold"
           value={String(onHold)}
-          sub="unpaid pre-week invoices"
+          help="Customers with an invoice unpaid from before this week. They can't order until they pay."
           color="#c7264b"
         />
-        <Kpi
-          label="Weekly crates allocated"
-          value={fmtK(allocated)}
-          sub="across portal customers"
-          color="#3a8bd6"
-        />
+        <Kpi label="Weekly crates allocated" value={fmtK(allocated)} color="#3a8bd6" />
       </div>
 
       <div className="stagger mt-3.5 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Kpi label="Owed · this week" value={fmtN(aging.current)} sub="invoices up to 7 days old" />
-        <Kpi label="Owed · 8–30 days" value={fmtN(aging.d30)} color="#9a6a12" sub="past the debt-hold line" />
-        <Kpi label="Owed · 31–60 days" value={fmtN(aging.d60)} color="#c7264b" sub="chase these" />
-        <Kpi
-          label="Owed · over 60 days"
-          value={fmtN(aging.over60)}
-          color="#c7264b"
-          sub={credit ? `${fmtN(credit)} held as buyer credit` : "no buyer credit held"}
-        />
+        <Kpi label="Owed 0–7 days" value={fmtN(aging.current)} />
+        <Kpi label="Owed 8–30 days" value={fmtN(aging.d30)} color="#9a6a12" />
+        <Kpi label="Owed 31–60 days" value={fmtN(aging.d60)} color="#c7264b" />
+        <Kpi label="Owed over 60 days" value={fmtN(aging.over60)} color="#c7264b" />
       </div>
 
       {removeMsg ? <p className="mt-4 rounded-xl bg-[#e2f0ed] px-4 py-2.5 text-[13.5px] text-[#016559]">{removeMsg}</p> : null}
@@ -517,9 +485,14 @@ export default function Customers() {
         <Table pager={paged.pager}>
           <THead>
             <Th>Customer</Th>
-            <Th right>This week</Th>
-            <Th right>Outstanding</Th>
-            <Th right>Credit</Th>
+            <Th right>Crates this week</Th>
+            <Th right>Owed</Th>
+            <Th right>
+              <span className="inline-flex items-center gap-1">
+                Credit
+                <Help>Money paid in advance or over an invoice. It&apos;s used on the customer&apos;s next invoices automatically.</Help>
+              </span>
+            </Th>
             <Th>Standing</Th>
             <Th right />
           </THead>
@@ -532,7 +505,7 @@ export default function Customers() {
                   </button>
                   {c.archived ? (
                     <span className="ml-2 rounded-full bg-[#e8ecea] px-2 py-0.5 text-[11px] font-semibold text-[#5e6b66]">
-                      removed
+                      Removed
                     </span>
                   ) : null}
                   {c.price ? (
@@ -543,15 +516,15 @@ export default function Customers() {
                       {fmtN(c.price)}/crate
                     </span>
                   ) : null}
-                  <div className="text-[12px] text-[#8d9893]">
-                    {[c.phone, c.logins.length ? "portal login" : pendingFor(c.id) ? "invited" : null].filter(Boolean).join(" · ") || "—"}
+                  <div className="flex flex-wrap gap-x-3 text-[12px] text-[#8d9893]">
+                    {c.phone ? <span>{c.phone}</span> : null}
+                    {c.logins.length ? <span>Portal login</span> : pendingFor(c.id) ? <span>Invited</span> : null}
                   </div>
                 </Td>
                 <Td right>
                   <span className="font-data">
-                    {c.used} <span className="text-[#8d9893]">/ {c.alloc}</span>
+                    {c.used} <span className="text-[#8d9893]">of {c.alloc}</span>
                   </span>
-                  <div className="text-[11.5px] text-[#8d9893]">crates</div>
                 </Td>
                 <Td right className="font-semibold">
                   <span style={{ color: c.owed ? "#9a6a12" : "#8d9893" }}>{c.owed ? fmtN(c.owed) : "—"}</span>
@@ -563,11 +536,7 @@ export default function Customers() {
                   {held(c.id) > 0 ? <div className="text-[11.5px] text-[#8d9893]">{fmtN(held(c.id))} held</div> : null}
                 </Td>
                 <Td>
-                  <Badge
-                    label={c.hold ? "debt hold" : "good standing"}
-                    bg={c.hold ? "#fde8ec" : "#e2f0ed"}
-                    fg={c.hold ? "#c7264b" : "#016559"}
-                  />
+                  {c.hold ? <Badge label="Debt hold" bg="#fde8ec" fg="#c7264b" /> : null}
                 </Td>
                 <Td right>
                   <button
@@ -588,7 +557,7 @@ export default function Customers() {
         open={viewing !== undefined}
         onClose={() => setViewFor(null)}
         title={viewing?.name ?? ""}
-        sub={viewing ? [viewing.phone, viewing.archived ? "removed — kept for the books" : null].filter(Boolean).join(" · ") : ""}
+        sub={viewing?.phone}
         onSubmit={() => setViewFor(null)}
         submitLabel="Done"
       >
@@ -598,7 +567,7 @@ export default function Customers() {
               {[
                 ["This week", `${viewing.used} of ${viewing.alloc} crates`],
                 ["Crate price", `${fmtN(viewing.price ?? S.cratePrice)}${viewing.price ? " (their own)" : ""}`],
-                ["Outstanding", viewing.owed ? fmtN(viewing.owed) : "—"],
+                ["Owed", viewing.owed ? fmtN(viewing.owed) : "—"],
                 [
                   "Credit",
                   viewing.credit > 0
@@ -606,7 +575,7 @@ export default function Customers() {
                     : "—",
                 ],
                 ["Bought, all time", fmtN(viewing.lifetime)],
-                ["Standing", viewing.hold ? "debt hold" : "good standing"],
+                ["Standing", viewing.archived ? "Removed" : viewing.hold ? "Debt hold" : "Good standing"],
               ].map(([k, v]) => (
                 <div key={k}>
                   <div className="text-[12px] text-[#8d9893]">{k}</div>
@@ -614,7 +583,6 @@ export default function Customers() {
                 </div>
               ))}
             </div>
-            <Recorded at={viewing.createdAt} />
 
             {S.isAdmin || money ? (
               <div className="flex flex-wrap gap-2">
@@ -643,7 +611,7 @@ export default function Customers() {
                       setViewFor(null);
                     }}
                   >
-                    + Advance
+                    Record advance
                   </ViewAction>
                 ) : null}
                 {money && viewing.credit - held(viewing.id) > 0 ? (
@@ -660,7 +628,7 @@ export default function Customers() {
                 ) : null}
                 {S.isAdmin ? (
                   viewing.archived ? (
-                    <ViewAction onClick={() => void S.restoreCustomer(viewing.id)}>Restore buyer</ViewAction>
+                    <ViewAction onClick={() => void S.restoreCustomer(viewing.id)}>Restore customer</ViewAction>
                   ) : (
                     <ViewAction
                       danger
@@ -670,7 +638,7 @@ export default function Customers() {
                         void removeBuyer(c);
                       }}
                     >
-                      Remove buyer
+                      Remove customer
                     </ViewAction>
                   )
                 ) : null}
@@ -709,7 +677,7 @@ export default function Customers() {
                           disabled={S.saving}
                           className="text-[11.5px] font-semibold text-[#b3473a] opacity-70 hover:opacity-100"
                         >
-                          {l.disabled ? "restore access" : "remove access"}
+                          {l.disabled ? "Restore access" : "Remove access"}
                         </button>
                       </div>
                     ) : null}
@@ -717,7 +685,7 @@ export default function Customers() {
                 ))
               ) : (
                 <div className="flex flex-wrap items-center gap-2 text-[13.5px] text-[#5e6b66]">
-                  {pendingFor(viewing.id) ? <span>Invited · {pendingFor(viewing.id)!.email}</span> : <span>No portal login yet.</span>}
+                  {pendingFor(viewing.id) ? <span>Invite sent to {pendingFor(viewing.id)!.email}</span> : <span>No portal login yet.</span>}
                   {S.canDo("eggsales") && !viewing.archived ? (
                     <ViewAction
                       onClick={() => {
@@ -726,7 +694,7 @@ export default function Customers() {
                         openInvite(id);
                       }}
                     >
-                      {pendingFor(viewing.id) ? "New link" : "Invite to the portal"}
+                      {pendingFor(viewing.id) ? "Send new invite" : "Invite to the portal"}
                     </ViewAction>
                   ) : null}
                 </div>
@@ -749,17 +717,16 @@ export default function Customers() {
                       <Link href={`/invoices/${v.id}`} className="font-medium text-[#055a5b] hover:underline">
                         {invNo(v.id)}
                       </Link>
-                      <span className="block text-[12.5px] text-[#8d9893]">
-                        {fmtD(v.date)} · {v.qty} {v.unit || "crates"}
+                      <span className="flex gap-3 text-[12.5px] text-[#8d9893]">
+                        <span>{fmtD(v.date)}</span>
+                        <span>
+                          {v.qty} {v.unit || "crates"}
+                        </span>
                       </span>
                     </span>
                     <span className="flex items-center gap-2">
                       <span className="font-semibold">{fmtN(v.qty * v.price)}</span>
-                      <Badge
-                        label={v.status === "paid" ? "paid" : "owing"}
-                        bg={v.status === "paid" ? "#e2f0ed" : "#fcf2de"}
-                        fg={v.status === "paid" ? "#016559" : "#9a6a12"}
-                      />
+                      {v.status === "paid" ? null : <Badge label="Owing" bg="#fcf2de" fg="#9a6a12" />}
                     </span>
                   </div>
                 ))
@@ -768,17 +735,11 @@ export default function Customers() {
           </>
         ) : null}
       </Drawer>
-      <Note>
-        Debt, credit, order history and the portal login all hang off one
-        customer record. Money paid in advance or over an invoice becomes
-        credit and is drawn against the buyer&apos;s next invoices
-        automatically. Walk-in sales are cash only and keep a name snapshot.
-      </Note>
     </>
   );
 }
 
-/** A button in a buyer's View panel. */
+/** A button in a customer's View panel. */
 function ViewAction({
   children,
   onClick,

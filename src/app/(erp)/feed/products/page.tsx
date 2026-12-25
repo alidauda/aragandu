@@ -12,11 +12,9 @@ import {
   TextField,
 } from "@/components/erp/Drawer";
 import {
-  Badge,
   Card,
   DeleteButton,
   EditButton,
-  Note,
   PageHeader,
   Recorded,
   Table,
@@ -39,7 +37,7 @@ export default function FeedProducts() {
   const save = async () => {
     const bag = Number(form.bag);
     const price = Number(form.price);
-    if (!form.sku.trim()) return setError("Enter a SKU, e.g. LAYER-MASH.");
+    if (!form.sku.trim()) return setError("Enter a code, e.g. LAYER-MASH.");
     if (!form.name.trim()) return setError("Enter the product name.");
     if (!(bag > 0)) return setError("Bag size must be above 0 kg.");
     if (!(price > 0)) return setError("Enter the price per bag.");
@@ -73,9 +71,7 @@ export default function FeedProducts() {
   return (
     <>
       <PageHeader
-        eyebrow="Feed Mill"
-        title="Products"
-        sub="What the mill makes — each with its own bag weight"
+        title="Feed products"
         action={
           <NewButton
             onClick={() => {
@@ -83,7 +79,7 @@ export default function FeedProducts() {
               setOpen(true);
             }}
           >
-            New product
+            Add product
           </NewButton>
         }
       />
@@ -92,9 +88,8 @@ export default function FeedProducts() {
         open={edit !== null}
         onClose={() => setEdit(null)}
         title="Edit product"
-        sub="New prices apply to sales and requests from now on"
         onSubmit={() => void saveEdit()}
-        submitLabel="Save"
+        submitLabel="Save product"
       >
         {edit ? (
           <>
@@ -112,14 +107,13 @@ export default function FeedProducts() {
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        title="New product"
-        sub="Stock arrives through production runs, never typed in"
+        title="Add product"
         onSubmit={save}
         submitLabel="Add product"
       >
         <FieldRow>
           <TextField
-            label="SKU"
+            label="Code"
             value={form.sku}
             onChange={(v) => setForm({ ...form, sku: v })}
             placeholder="LAYER-CONC"
@@ -150,13 +144,12 @@ export default function FeedProducts() {
         <Table pager={paged.pager}>
           <THead>
             <Th>Product</Th>
-            <Th>SKU</Th>
+            <Th>Code</Th>
             <Th right>Bag weight</Th>
             <Th right>Price / bag</Th>
             <Th right>Produced kg</Th>
             <Th right>Sold bags</Th>
             <Th right>In store</Th>
-            <Th>Status</Th>
           </THead>
           <tbody>
             {paged.rows.map((p) => (
@@ -180,18 +173,11 @@ export default function FeedProducts() {
                 <Td right className="font-bold">
                   {fmtK(Math.max(0, p.bags))} bags
                 </Td>
-                <Td>
-                  <Badge label="active" bg="#e2f0ed" fg="#016559" />
-                </Td>
               </TRow>
             ))}
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Bag weight is per product on purpose — a ton is always 1,000 kg, a bag
-        is not. Bags in store = bags made in production runs − bags sold.
-      </Note>
     </>
   );
 }

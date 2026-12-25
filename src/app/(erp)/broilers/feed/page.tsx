@@ -7,7 +7,7 @@ import { isDivisionBuyer } from "@/lib/erp/divisions";
 import { feedByType, fmtBags, fmtD, fmtK, fmtN, millFeed } from "@/lib/erp/derive";
 import { FeedStockCard, feedTypeName } from "@/components/erp/FeedTypes";
 import { useBirdUnit } from "@/components/erp/useUnit";
-import { Card, CardTitle, DeleteButton, Kpi, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, CardTitle, DeleteButton, Kpi, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 import { EditDelivery } from "@/components/erp/EditEntry";
 
@@ -38,7 +38,7 @@ export default function BroilerFeed() {
     if (!(n > 0)) return setError("Enter the bags delivered.");
     if (!(price > 0)) return setError("Enter the price per bag.");
     const product = Number(form.product || S.products[0]?.id || 0);
-    if (!product) return setError("Add a feed type on Feed mill → Products first.");
+    if (!product) return setError("Add a feed type to the feed mill's products first.");
     const r = await S.addBroilerFeedDelivery({ supplier: form.supplier.trim(), kg: n * bagKg, pricePerKg: price / bagKg, product, unit: S.unit, date: form.date || undefined });
     if (!r.ok) return setError(r.error);
     setForm(null);
@@ -47,9 +47,8 @@ export default function BroilerFeed() {
   return (
     <>
       <PageHeader
-        eyebrow={S.u.label}
         title="Feed"
-        sub="Feed bought in and from the mill, less what the batches ate"
+        help="Record feed bought from suppliers here. Feed from the mill is added on its own."
         action={
           <NewButton
             onClick={() => {
@@ -62,7 +61,7 @@ export default function BroilerFeed() {
         }
       />
 
-      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record delivery" sub="Feed bought outside — the mill's transfers arrive on their own" onSubmit={() => void save()} submitLabel="Record delivery">
+      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record delivery" onSubmit={() => void save()} submitLabel="Record delivery">
         {form ? (
           <>
             <TextField label="Supplier" value={form.supplier} onChange={(v) => setForm({ ...form, supplier: v })} placeholder="AgroFeeds Ltd" />
@@ -86,12 +85,12 @@ export default function BroilerFeed() {
         <Kpi
           label="Feed stock"
           value={bags(pos.stockKg)}
-          formula={`${bags(pos.external)} bought + ${bags(pos.fromMill)} mill − ${bags(pos.used)} used`}
+          help="Feed bought and from the mill, less feed used."
           color={pos.stockKg < 0 ? "#c7264b" : "#055a5b"}
         />
-        <Kpi label="Used today" value={bags(pos.usedToday)} sub={`${fmtK(pos.usedToday)} kg`} color="#9a6a12" />
-        <Kpi label="Days cover" value={String(pos.daysCover)} sub="at the last 7 days' pace" />
-        <Kpi label="From mill" value={bags(pos.fromMill)} sub="sent by the feed mill" color="#3a8bd6" />
+        <Kpi label="Used today" value={bags(pos.usedToday)} color="#9a6a12" />
+        <Kpi label="Days of feed left" value={String(pos.daysCover)} help="At the pace of the last 7 days." />
+        <Kpi label="From the mill" value={bags(pos.fromMill)} color="#3a8bd6" />
       </div>
 
       <FeedStockCard rows={byType} bagKg={bagKg} />
@@ -125,10 +124,7 @@ export default function BroilerFeed() {
                     </Td>
                     <Td className="font-semibold">{r.batch}</Td>
                     <Td>{feedTypeName(S.products, r.product)}</Td>
-                    <Td right>
-                      {bags(r.feedKg)}
-                      <div className="text-[11.5px] text-[#8d9893]">{fmtK(r.feedKg)} kg</div>
-                    </Td>
+                    <Td right>{bags(r.feedKg)}</Td>
                   </TRow>
                 ))}
               </tbody>
@@ -147,7 +143,7 @@ export default function BroilerFeed() {
                 <Th>Supplier</Th>
                 <Th>Feed type</Th>
                 <Th right>Bags</Th>
-                <Th right>₦/bag</Th>
+                <Th right>Price per bag</Th>
                 <Th right />
               </THead>
               <tbody>
@@ -201,10 +197,6 @@ export default function BroilerFeed() {
           </div>
         </Card>
       </div>
-      <Note>
-        Feed is counted in bags of {bagKg} kg (the bag size is in Settings). Ask the mill for feed on Feed requests; what
-        it sends is added here on its own.
-      </Note>
     </>
   );
 }

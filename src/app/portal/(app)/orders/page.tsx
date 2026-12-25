@@ -1,4 +1,4 @@
-import { Kpi, Note, PageHeader } from "@/components/erp/ui";
+import { Kpi, PageHeader } from "@/components/erp/ui";
 import { DebtBanner, HowToPay, NewOrderButton, OrdersTable, PaymentNotice, Section } from "@/components/portal/parts";
 import { allocationLeft, blockingDebt, cratesOrderedInWeek, debtAmount } from "@/lib/orders";
 import { getBuyer } from "@/lib/portal-data";
@@ -16,18 +16,12 @@ export default async function PortalOrders(props: PageProps<"/portal/orders">) {
   const unpaid = d.orders.filter((o) => o.status === "pending" && !o.paidAt);
   const withFarm = d.orders.filter((o) => o.status === "pending" && o.paidAt);
   const toConfirm = d.orders.filter((o) => o.status === "fulfilled" && !o.deliveredAt);
-  const month = d.today.slice(0, 7);
-  // Delivered = invoiced: counted by the invoice date, not when it was ordered.
-  const thisMonth = d.invoices
-    .filter((v) => v.unit === "crates" && v.date.startsWith(month))
-    .reduce((a, v) => a + v.qty, 0);
 
   return (
     <>
       <PageHeader
-        eyebrow="Buyer portal"
         title="Orders"
-        sub="Order within your weekly allocation and track every order"
+        help="You pay when you order. If the farm can't supply all of a paid order, the rest is kept as your credit."
         action={
           <NewOrderButton
             left={left}
@@ -48,25 +42,19 @@ export default async function PortalOrders(props: PageProps<"/portal/orders">) {
       {!d.payOnline && unpaid.length ? <HowToPay payTo={d.payTo} /> : null}
 
       <div className="stagger grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Kpi label="Ordered this week" value={`${ordered} crates`} sub={`${left} of ${d.weeklyCrates} left`} />
         <Kpi
-          label="Awaiting your payment"
+          label="Crates left this week"
+          value={`${left} of ${d.weeklyCrates}`}
+          help="Your weekly allowance resets every Monday."
+        />
+        <Kpi
+          label="Unpaid orders"
           value={String(unpaid.length)}
-          sub={unpaid.length ? "Pay now — unpaid orders are released after 24 hours" : "Nothing to pay"}
+          help="Unpaid orders are released after 24 hours."
           color={unpaid.length ? "#9a6a12" : "#111814"}
         />
-        <Kpi
-          label="Paid · with the farm"
-          value={String(withFarm.length)}
-          sub={`${withFarm.reduce((a, o) => a + o.crates, 0)} crates being prepared`}
-          color="#3a8bd6"
-        />
-        <Kpi
-          label="To confirm received"
-          value={String(toConfirm.length)}
-          sub="Fulfilled — press Mark received when they arrive"
-          color="#3a8bd6"
-        />
+        <Kpi label="Being prepared" value={String(withFarm.length)} color="#3a8bd6" />
+        <Kpi label="On its way" value={String(toConfirm.length)} color="#3a8bd6" />
 
       </div>
 
@@ -75,12 +63,6 @@ export default async function PortalOrders(props: PageProps<"/portal/orders">) {
           <OrdersTable orders={d.orders} payOnline={d.payOnline} proofs={d.proofs} />
         </Section>
       </div>
-      <Note>
-        You pay when you order — your order goes to the farm once it&apos;s paid. Unpaid orders hold
-        their crates for 24 hours. If the farm can&apos;t supply all of a paid order, what isn&apos;t
-        sent stays as your credit for the next one. Your allocation resets every Monday; the price is
-        locked in when you order. {thisMonth ? `${thisMonth} crates delivered to you this month.` : ""}
-      </Note>
     </>
   );
 }

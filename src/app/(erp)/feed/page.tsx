@@ -12,7 +12,7 @@ import {
   ingredientPositions,
   runPositions,
 } from "@/lib/erp/derive";
-import { Badge, Card, CardTitle, ForestTile, Kpi, Note, PageHeader } from "@/components/erp/ui";
+import { Card, CardTitle, ForestTile, Kpi, PageHeader } from "@/components/erp/ui";
 
 export default function FeedDashboard() {
   const S = useErp();
@@ -30,11 +30,7 @@ export default function FeedDashboard() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Feed Mill"
-        title="Overview"
-        sub="Finished feed, low ingredients and the latest runs"
-      />
+      <PageHeader title="Feed mill" />
 
       <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         {[finPos[0], finPos[1]].map((p, i) =>
@@ -43,7 +39,6 @@ export default function FeedDashboard() {
               key={p.id}
               label={p.name}
               value={`${fmtK(Math.max(0, p.bags))} bags`}
-              sub={`${fmtK(p.onHandKg)} kg in store`}
               icon={Wheat}
             />
           ) : p ? (
@@ -51,24 +46,23 @@ export default function FeedDashboard() {
               key={p.id}
               label={p.name}
               value={`${fmtK(Math.max(0, p.bags))} bags`}
-              sub={`${fmtK(p.onHandKg)} kg in store`}
               icon={Wheat}
             />
           ) : (
-            <Kpi key={`none-${i}`} label="Finished feed" value="—" sub="no product yet" />
+            <Kpi key={`none-${i}`} label="Finished feed" value="—" />
           )
         )}
         <Kpi
           label="Low ingredients"
           value={String(lowCount)}
-          sub="Below reorder level"
+          help="Below their reorder level"
           color="#c7264b"
           icon={TriangleAlert}
         />
         <Kpi
-          label={`Feed sales — ${monthName(S.today)}`}
+          label={`Feed sales in ${monthName(S.today)}`}
           value={fmtN(salesMonth)}
-          sub="To divisions and outside buyers"
+          help="Includes feed issued to the farm's own divisions"
           color="#3a8bd6"
           icon={Banknote}
         />
@@ -78,6 +72,9 @@ export default function FeedDashboard() {
         <Card className="px-5 py-4">
           <CardTitle>Latest production runs</CardTitle>
           <div className="mt-2.5">
+            {recent.length === 0 ? (
+              <div className="py-2 text-[13px] text-[#8d9893]">No production runs yet.</div>
+            ) : null}
             {recent.map((r) => (
               <div
                 key={r.id}
@@ -89,35 +86,36 @@ export default function FeedDashboard() {
                 </div>
                 <div className="flex-1 text-[13.5px]">{r.pname}</div>
                 <div className="text-[13px] tabular-nums">{fmtK(r.output)} kg</div>
-                <Badge
-                  label={`${r.yieldPct.toFixed(1)}%`}
-                  bg="#e2f0ed"
-                  fg={r.yieldPct >= 97 ? "#016559" : "#9a6a12"}
-                />
+                <div
+                  className={`text-[13px] tabular-nums ${r.yieldPct >= 97 ? "text-[#5e6b66]" : "font-semibold text-[#9a6a12]"}`}
+                >
+                  {r.yieldPct.toFixed(1)}% yield
+                </div>
               </div>
             ))}
           </div>
         </Card>
 
-        <Card className="px-5 py-4">
-          <CardTitle>Low ingredient stock</CardTitle>
-          <div className="mt-2.5">
-            {ingPos
-              .filter((i) => i.st !== "in-stock")
-              .map((i) => (
-                <div
-                  key={i.id}
-                  className="flex items-center justify-between border-b border-[#e8ecea] py-[7px]"
-                >
-                  <div className="text-[13.5px]">{i.name}</div>
-                  <div className="text-[12.5px] font-bold tabular-nums text-[#c7264b]">
-                    {fmtK(i.onHand)} kg left
+        {lowCount ? (
+          <Card className="px-5 py-4">
+            <CardTitle>Low ingredient stock</CardTitle>
+            <div className="mt-2.5">
+              {ingPos
+                .filter((i) => i.st !== "in-stock")
+                .map((i) => (
+                  <div
+                    key={i.id}
+                    className="flex items-center justify-between border-b border-[#e8ecea] py-[7px]"
+                  >
+                    <div className="text-[13.5px]">{i.name}</div>
+                    <div className="text-[12.5px] font-bold tabular-nums text-[#c7264b]">
+                      {fmtK(i.onHand)} kg left
+                    </div>
                   </div>
-                </div>
-              ))}
-          </div>
-          <Note>Below reorder level — raise a purchase order.</Note>
-        </Card>
+                ))}
+            </div>
+          </Card>
+        ) : null}
       </div>
     </>
   );

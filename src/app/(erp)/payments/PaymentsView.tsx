@@ -7,22 +7,13 @@ import { downloadCsv } from "@/lib/csv";
 import { farmStamp } from "@/lib/dates";
 import { fmtD, fmtN } from "@/lib/erp/derive";
 import { PAYMENT_METHOD } from "@/lib/orders";
-import { periodRange, type Period } from "@/lib/period";
-import { LEDGER_KIND, type LedgerEntry, type LedgerKind, type OnlineAttempt } from "@/lib/ledger";
+import type { Period } from "@/lib/period";
+import { LEDGER_KIND, type LedgerEntry, type OnlineAttempt } from "@/lib/ledger";
 import type { ledgerTotals } from "@/lib/ledger";
 import { useErp } from "@/lib/erp/store";
 import { PeriodPicker } from "@/components/erp/PeriodPicker";
-import { Badge, Card, CardTitle, Kpi, Note, PageHeader, Recorded, Table, THead, TRow, Td, Th, usePaged } from "@/components/erp/ui";
+import { Card, CardTitle, Help, Kpi, PageHeader, Recorded, Table, THead, TRow, Td, Th, usePaged } from "@/components/erp/ui";
 import { confirmDialog } from "@/components/Dialogs";
-
-const KIND_TONE: Record<LedgerKind, { bg: string; fg: string }> = {
-  invoice: { bg: "#e2f0ed", fg: "#016559" },
-  order: { bg: "#e8f1fb", fg: "#2f6fb3" },
-  advance: { bg: "#e8f1fb", fg: "#2f6fb3" },
-  overpayment: { bg: "#fcf2de", fg: "#9a6a12" },
-  refund: { bg: "#fde8ec", fg: "#c7264b" },
-  "credit-used": { bg: "#e8ecea", fg: "#5e6b66" },
-};
 
 export function PaymentsView({
   today,
@@ -70,9 +61,7 @@ export function PaymentsView({
   return (
     <>
       <PageHeader
-        eyebrow="Money"
         title="Payments"
-        sub={`Every payment in and out — ${periodRange(period)}`}
         action={
           <button
             onClick={exportCsv}
@@ -89,19 +78,26 @@ export function PaymentsView({
       </div>
 
       <div className="stagger grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Kpi label="Received" value={fmtN(totals.received)} sub={`${entries.filter((e) => e.amount > 0 && e.kind !== "credit-used").length} payments`} color="#016559" />
-        <Kpi label="Refunded" value={fmtN(totals.refunded)} sub="Paid back to buyers" color={totals.refunded ? "#c7264b" : "#111814"} />
-        <Kpi label="Net in" value={fmtN(totals.net)} sub="Received − refunded" />
-        <Kpi label="Credit used on invoices" value={fmtN(totals.creditUsed)} sub="Not new money — paid earlier" color="#5e6b66" />
+        <Kpi
+          label="Paid in"
+          value={fmtN(totals.received)}
+          help="Invoice payments, orders paid up front, advances and overpayments, on the day the money arrived."
+          color="#016559"
+        />
+        <Kpi label="Refunded" value={fmtN(totals.refunded)} color={totals.refunded ? "#c7264b" : "#111814"} />
+        <Kpi label="Net paid in" value={fmtN(totals.net)} help="Paid in minus refunded." />
+        <Kpi
+          label="Credit used on invoices"
+          value={fmtN(totals.creditUsed)}
+          help="Money paid earlier, now used on invoices. It isn't counted again in Paid in."
+          color="#5e6b66"
+        />
       </div>
       <div className="mt-3.5 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         {totals.byMethod.map((m) => (
           <Card key={m.method} className="px-5 py-3.5">
             <div className="text-[13px] text-[#5e6b66]">{m.label}</div>
             <div className="font-figure mt-0.5 text-[20px] font-bold text-[#111814]">{fmtN(m.amount)}</div>
-            <div className="text-[12px] text-[#8d9893]">
-              {totals.received ? `${Math.round((100 * m.amount) / totals.received)}% of received` : "—"}
-            </div>
           </Card>
         ))}
       </div>
@@ -110,7 +106,7 @@ export function PaymentsView({
         <div className="flex flex-wrap items-center gap-2 px-4 pt-3.5">
           <CardTitle>All payments</CardTitle>
           <span className="ml-auto" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search buyer, reference, invoice" className={`${select} w-[220px]`} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search customer, reference or invoice" className={`${select} w-[220px]`} />
           <select value={kind} onChange={(e) => setKind(e.target.value)} className={select}>
             <option value="">All types</option>
             {Object.entries(LEDGER_KIND).map(([k, v]) => (
@@ -132,19 +128,19 @@ export function PaymentsView({
           <Table pager={paged.pager}>
             <THead>
               <Th>Date</Th>
-              <Th>Buyer</Th>
+              <Th>Customer</Th>
               <Th>Type</Th>
               <Th>For</Th>
               <Th>Method</Th>
               <Th>Reference</Th>
-              <Th>By</Th>
+              <Th>Recorded by</Th>
               <Th right>Amount</Th>
             </THead>
             <tbody>
               {shown.length === 0 ? (
                 <TRow>
                   <Td colSpan={8} className="text-[#8d9893]">
-                    No payments in this period{q || kind || method ? " match the filters" : ""}.
+                    {q || kind || method ? "No payments match the filters." : "No payments in this period."}
                   </Td>
                 </TRow>
               ) : null}
@@ -155,9 +151,7 @@ export function PaymentsView({
                     <Recorded at={e.at} date={e.date} />
                   </Td>
                   <Td className="font-semibold">{e.buyer}</Td>
-                  <Td>
-                    <Badge label={LEDGER_KIND[e.kind]} bg={KIND_TONE[e.kind].bg} fg={KIND_TONE[e.kind].fg} />
-                  </Td>
+                  <Td className="text-[#5e6b66]">{LEDGER_KIND[e.kind]}</Td>
                   <Td>
                     {e.link ? (
                       <Link href={e.link} className="font-medium text-[#055a5b] hover:underline">
@@ -184,14 +178,15 @@ export function PaymentsView({
 
       {online.length ? (
         <Card className="mt-4 overflow-hidden">
-          <div className="px-4 pt-3.5">
+          <div className="flex items-center gap-1 px-4 pt-3.5">
             <CardTitle>Online checkouts not completed</CardTitle>
+            <Help>No money reached the farm from these.</Help>
           </div>
           <div className="mt-2">
             <Table pager={onlinePage.pager}>
               <THead>
                 <Th>Started</Th>
-                <Th>Buyer</Th>
+                <Th>Customer</Th>
                 <Th>For</Th>
                 <Th>Status</Th>
                 <Th>Paystack reference</Th>
@@ -203,9 +198,7 @@ export function PaymentsView({
                     <Td>{fmtD(o.at.slice(0, 10))}</Td>
                     <Td className="font-semibold">{o.buyer}</Td>
                     <Td>{o.for}</Td>
-                    <Td>
-                      <Badge label={o.status} bg="#fcf2de" fg="#9a6a12" />
-                    </Td>
+                    <Td className="capitalize text-[#5e6b66]">{o.status}</Td>
                     <Td className="font-data text-[12px] text-[#5e6b66]">{o.reference}</Td>
                     <Td right>{fmtN(o.amount)}</Td>
                   </TRow>
@@ -215,33 +208,35 @@ export function PaymentsView({
           </div>
         </Card>
       ) : null}
-      <Note>
-        Received counts money that came in: invoice payments, orders paid up front, advances and overpayments, by
-        the day they arrived. Credit used is money paid earlier being spent on an invoice, so it isn&apos;t counted
-        again. Checkouts not completed never reached the farm — no money moved.
-      </Note>
     </>
   );
 }
 
-/** How buyers pay right now — changed in Settings. */
+/** How customers pay right now, changed in Settings. */
 function HowBuyersPay() {
   const S = useErp();
   const canChange = S.can("settings");
   const live = S.paymentMode === "online" && S.paystackReady;
-  const account = [S.bankName, S.accountName, S.accountNumber].filter(Boolean).join(" · ");
+  const account = [S.bankName, S.accountName, S.accountNumber].filter(Boolean).join(", ");
   return (
     <Card className="mb-4 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
-      <p className="text-[13.5px] text-[#5e6b66]">
-        <span className="font-semibold text-[#111814]">Buyers pay: </span>
+      <p className="flex flex-wrap items-center gap-1 text-[13.5px] text-[#5e6b66]">
         {live ? (
-          "online with Paystack — payments record themselves."
+          "Customers pay online with Paystack."
         ) : S.paymentMode === "online" ? (
-          "online is chosen, but Paystack isn't set up — buyers are shown manual payment."
+          "Online payment is on, but Paystack isn't set up. Customers are shown the bank details instead."
         ) : (
           <>
-            manually{account ? <> into <span className="font-semibold">{account}</span></> : ""} — mark orders paid on
-            Egg orders, record invoice payments on Sales.
+            <span>
+              {account ? (
+                <>
+                  Customers pay by transfer into <span className="font-semibold">{account}</span>.
+                </>
+              ) : (
+                "Customers pay outside the app."
+              )}
+            </span>
+            <Help>Mark orders paid on Egg orders. Record invoice payments on Sales and invoices.</Help>
           </>
         )}
       </p>
@@ -268,7 +263,7 @@ function RowDelete({ entry }: { entry: LedgerEntry }) {
         onClick={async () => {
           const ok = await confirmDialog({
             title: `Delete this ${fmtN(Math.abs(entry.amount))}?`,
-            body: `From ${entry.buyer}. It comes off the books.`,
+            body: `From ${entry.buyer}. It's removed from the books.`,
             confirmLabel: "Delete",
             danger: true,
           });

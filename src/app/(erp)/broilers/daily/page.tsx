@@ -1,11 +1,12 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import Link from "next/link";
 
 import { broilerFeedPosition, broilersAlive } from "@/lib/erp/broilers";
 import { fmtBags, fmtD, fmtK } from "@/lib/erp/derive";
 import { useBirdUnit } from "@/components/erp/useUnit";
-import { Entry, Card, DeleteButton, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged, useStackLabels } from "@/components/erp/ui";
+import { Entry, Card, DeleteButton, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged, useStackLabels } from "@/components/erp/ui";
 import { DayInput } from "@/components/erp/Drawer";
 import { feedTypeName } from "@/components/erp/FeedTypes";
 import { EditBroilerDaily } from "@/components/erp/EditEntry";
@@ -18,8 +19,8 @@ type Line = { feedType: string; feedBags: string; litres: string; died: string; 
 const FIELDS: { key: keyof Line; label: string; step?: string }[] = [
   { key: "feedBags", label: "Feed (bags)", step: "0.5" },
   { key: "litres", label: "Water (litres)" },
-  { key: "died", label: "Mortality" },
-  { key: "culled", label: "Culls" },
+  { key: "died", label: "Died" },
+  { key: "culled", label: "Culled" },
   { key: "weighBirds", label: "Birds weighed" },
   { key: "weighKg", label: "Their weight (kg)", step: "0.01" },
 ];
@@ -53,7 +54,7 @@ export default function BroilersDaily() {
     for (const r of rows) {
       const l = lines[r.batch];
       if ([l?.died, l?.culled, l?.weighBirds].map(num).some((n) => !Number.isInteger(n) || n < 0)) {
-        return setMsg({ ok: false, text: `${r.batch}: mortality, culls and birds weighed are whole numbers.` });
+        return setMsg({ ok: false, text: `${r.batch}: died, culled and birds weighed are whole numbers.` });
       }
       if ([l?.feedBags, l?.litres, l?.weighKg].map(num).some((n) => n < 0)) {
         return setMsg({ ok: false, text: `${r.batch}: figures can't be negative.` });
@@ -91,24 +92,32 @@ export default function BroilersDaily() {
 
   return (
     <>
-      <PageHeader eyebrow={S.u.label} title="Daily entry" sub="The whole day in one go — one line for each batch" />
+      <PageHeader
+        title="Daily entry"
+        help="To weigh, put a sample of birds together (say 50) and enter how many and their total weight. The average shows on Weighing."
+      />
 
       <Card className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3.5">
         <label className="flex items-center gap-2.5">
           <span className="text-[13px] font-semibold text-[#5e6b66]">Day</span>
           <DayInput value={day} onChange={setDay} className={`${fieldInput} w-auto`} />
         </label>
-        {date !== S.today ? <span className="text-[13px] font-semibold text-[#9a6a12]">Recording for {fmtD(date)}, not today</span> : null}
+        {date !== S.today ? <span className="text-[13px] font-semibold text-[#9a6a12]">Recording for {fmtD(date)}</span> : null}
         <span className="ml-auto text-[13px] text-[#5e6b66]">
-          Feed on hand: <span className="font-semibold">{fmtBags(Math.max(0, feed.stockKg), bagKg)}</span>
-          {feed.daysCover ? <span className="text-[#8d9893]"> · about {feed.daysCover} days</span> : null}
+          Feed stock: <span className="font-semibold">{fmtBags(Math.max(0, feed.stockKg), bagKg)}</span>
+          {feed.daysCover ? <span className="text-[#8d9893]">, enough for about {feed.daysCover} days</span> : null}
         </span>
       </Card>
 
       <Entry>
         <Card className="mb-4 overflow-x-auto py-4">
           {rows.length === 0 ? (
-            <p className="px-4 text-[13.5px] text-[#8d9893]">No batches growing. Add one on Batches.</p>
+            <p className="px-4 text-[13.5px] text-[#8d9893]">
+              No batches growing.{" "}
+              <Link href={`${S.u.base}/batches`} className="font-semibold text-[#055a5b]">
+                Add a batch
+              </Link>
+            </p>
           ) : (
             <div className="px-4">
               <table ref={table} className="stack-table w-full border-collapse">
@@ -128,8 +137,9 @@ export default function BroilersDaily() {
                     <tr key={r.batch} className="border-t border-[#e8ecea]">
                       <td className="px-2 py-2 whitespace-nowrap">
                         <div className="font-semibold">{r.batch}</div>
-                        <div className="text-[12px] text-[#8d9893]">
-                          {r.house ?? "no house"} · {fmtK(r.alive)} birds
+                        <div className="flex gap-2 text-[12px] text-[#8d9893]">
+                          <span>{r.house ?? "No house"}</span>
+                          <span>{fmtK(r.alive)} birds</span>
                         </div>
                       </td>
                       {FIELDS.map((f) => (
@@ -193,8 +203,8 @@ export default function BroilersDaily() {
             <Th right>Feed</Th>
             <Th>Feed type</Th>
             <Th right>Water</Th>
-            <Th right>Mortality</Th>
-            <Th right>Culls</Th>
+            <Th right>Died</Th>
+            <Th right>Culled</Th>
             <Th right />
           </THead>
           <tbody>
@@ -226,11 +236,6 @@ export default function BroilersDaily() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Weigh a sample of birds together (say 50) and enter how many and their total weight; the average is worked out
-        for you, and shows on Weighing. Everything saves together — if one figure is refused, nothing is saved and the
-        message says why.
-      </Note>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { canSee } from "@/lib/access";
 import { grantsOf } from "@/lib/grants";
 import { getSession } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Finance — AFEMS" };
+export const metadata: Metadata = { title: "Finance" };
 
 /** Profit and loss: finance roles only. */
 export default async function FinanceLayout({ children }: { children: React.ReactNode }) {

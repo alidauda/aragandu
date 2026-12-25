@@ -9,7 +9,7 @@ import { readPeriod } from "@/lib/period";
 import { getSession } from "@/lib/session";
 import { PaymentsView } from "./PaymentsView";
 
-export const metadata: Metadata = { title: "Payments — AFEMS" };
+export const metadata: Metadata = { title: "Payments" };
 
 /** Every payment in and out for a period — the farm's money book (money roles only). */
 export default async function PaymentsPage(props: PageProps<"/payments">) {

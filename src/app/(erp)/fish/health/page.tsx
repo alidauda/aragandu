@@ -5,7 +5,7 @@ import { useState } from "react";
 import { fmtD } from "@/lib/erp/derive";
 import { daysIn, FISH_TREATMENTS } from "@/lib/erp/fish";
 import { useErp } from "@/lib/erp/store";
-import { Badge, Card, DeleteButton, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, DeleteButton, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 import { drawFrom, StoreDraw, useStoreItems } from "@/components/erp/StoreDraw";
 
@@ -49,9 +49,7 @@ export default function FishHealthPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Fish"
         title="Health"
-        sub="Medication, salt or lime, and probiotics given to each stocking"
         action={
           <NewButton
             onClick={() => {
@@ -64,17 +62,17 @@ export default function FishHealthPage() {
         }
       />
 
-      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record treatment" sub="What was given to a stocking" onSubmit={() => void save()} submitLabel="Record">
+      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record treatment" onSubmit={() => void save()} submitLabel="Record treatment">
         {form ? (
           <>
             <FieldRow>
-              <SelectField label="Stocking" value={batch} onChange={(v) => setForm({ ...form, batch: v })} options={active.map((b) => ({ label: `${b.batch}${b.pond ? ` · ${b.pond}` : ""}`, value: b.batch }))} />
+              <SelectField label="Stocking" value={batch} onChange={(v) => setForm({ ...form, batch: v })} options={active.map((b) => ({ label: `${b.batch}${b.pond ? ` in ${b.pond}` : ""}`, value: b.batch }))} />
               <SelectField label="Type" value={form.kind} onChange={(v) => setForm({ ...form, kind: v })} options={FISH_TREATMENTS.map((t) => ({ label: t.label, value: t.key }))} />
             </FieldRow>
-            <TextField label="What was given" value={form.product} onChange={(v) => setForm({ ...form, product: v })} placeholder="Oxytetracycline — or choose from the store" />
+            <TextField label="What was given" value={form.product} onChange={(v) => setForm({ ...form, product: v })} placeholder="Oxytetracycline" />
             <StoreDraw location="fish" item={form.item} qty={form.qty} onChange={(item, qty) => setForm({ ...form, item, qty })} />
             <TextField label="Dose and how (optional)" value={form.dosage} onChange={(v) => setForm({ ...form, dosage: v })} placeholder="In the feed, 5 days" />
-            <TextField label="Notes (optional)" value={form.notes} onChange={(v) => setForm({ ...form, notes: v })} placeholder="Why — what was seen" />
+            <TextField label="Notes (optional)" value={form.notes} onChange={(v) => setForm({ ...form, notes: v })} placeholder="What was seen" />
             <DayField value={form.date} onChange={(v) => setForm({ ...form, date: v })} />
           </>
         ) : null}
@@ -110,9 +108,7 @@ export default function FishHealthPage() {
                   </Td>
                   <Td className="font-semibold">{h.batch}</Td>
                   <Td right>{b ? daysIn(b, h.date) : "—"}</Td>
-                  <Td>
-                    <Badge label={KIND_LABEL[h.kind] ?? h.kind} bg={h.kind === "treatment" ? "#fcf2de" : "#e4f0ef"} fg={h.kind === "treatment" ? "#7a5410" : "#044a4b"} />
-                  </Td>
+                  <Td>{KIND_LABEL[h.kind] ?? h.kind}</Td>
                   <Td>
                     {h.product}
                     {h.notes ? <div className="text-[12px] text-[#8d9893]">{h.notes}</div> : null}
@@ -132,10 +128,6 @@ export default function FishHealthPage() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Choose what was drawn — from the Fish store or the main store — and it comes off Inventory; deleting the record
-        puts it back.
-      </Note>
     </>
   );
 }

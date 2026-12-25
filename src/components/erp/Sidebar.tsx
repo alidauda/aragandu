@@ -37,7 +37,7 @@ import {
   Wheat,
 } from "lucide-react";
 
-import { areaOf, homeOf, roleLabels, type Area } from "@/lib/access";
+import { areaOf, homeOf, type Area } from "@/lib/access";
 import { BrandBadge } from "@/components/Logo";
 import { Sticker, type StickerName } from "@/components/erp/Stickers";
 import { authClient } from "@/lib/auth-client";
@@ -63,8 +63,9 @@ const PAGE_ICON: Record<string, LucideIcon> = {
   "Flock analysis": ChartLine,
   "Egg inventory": Archive,
   "Egg orders": ShoppingBag,
-  "Sales & invoices": ReceiptText,
+  "Sales and invoices": ReceiptText,
   Batches: Layers,
+  Flocks: Layers,
   Houses: Warehouse,
   Feed: Wheat,
   Health: Stethoscope,
@@ -77,7 +78,7 @@ const PAGE_ICON: Record<string, LucideIcon> = {
   Analysis: ChartColumn,
   Dispatch: Truck,
   Animals: PawPrint,
-  "Ponds & stockings": WavesHorizontal,
+  "Ponds and stockings": WavesHorizontal,
   "Water quality": Droplets,
   Sampling: FlaskConical,
   Ingredients: Wheat,
@@ -85,7 +86,7 @@ const PAGE_ICON: Record<string, LucideIcon> = {
   "Production runs": Factory,
   Products: Package,
   Capacity: Gauge,
-  "Finished & sales": PackageCheck,
+  "Finished feed and sales": PackageCheck,
   Requests: Inbox,
 };
 
@@ -103,8 +104,8 @@ const GROUPS: Group[] = [
       { label: "Flock analysis", href: "/layers/flocks" },
       { label: "Egg inventory", href: "/layers/egg-inventory" },
       { label: "Egg orders", href: "/layers/orders" },
-      { label: "Sales & invoices", href: "/layers/sales" },
-      { label: "Batches", href: "/layers/batches" },
+      { label: "Sales and invoices", href: "/layers/sales" },
+      { label: "Flocks", href: "/layers/batches" },
       { label: "Houses", href: "/layers/houses" },
       { label: "Feed", href: "/layers/feed" },
       { label: "Health", href: "/layers/health" },
@@ -166,7 +167,7 @@ const GROUPS: Group[] = [
     items: [
       { label: "Overview", href: "/fish" },
       { label: "Daily entry", href: "/fish/daily" },
-      { label: "Ponds & stockings", href: "/fish/ponds" },
+      { label: "Ponds and stockings", href: "/fish/ponds" },
       { label: "Water quality", href: "/fish/water" },
       { label: "Sampling", href: "/fish/sampling" },
       { label: "Feed", href: "/fish/feed" },
@@ -186,7 +187,7 @@ const GROUPS: Group[] = [
       { label: "Production runs", href: "/feed/runs" },
       { label: "Products", href: "/feed/products" },
       { label: "Capacity", href: "/feed/capacity" },
-      { label: "Finished & sales", href: "/feed/finished" },
+      { label: "Finished feed and sales", href: "/feed/finished" },
       { label: "Requests", href: "/feed/requests" },
     ],
   },
@@ -218,7 +219,7 @@ export const ALL_PAGES: { label: string; href: string; section: string }[] = [
       section: g.label,
     }))
   ),
-  ...BOTTOM.map((i) => ({ label: i.label, href: i.href, section: "Shared" })),
+  ...BOTTOM.map((i) => ({ label: i.label, href: i.href, section: "Across the farm" })),
   ...ADMIN.map((i) => ({ label: i.label, href: i.href, section: "Admin" })),
 ];
 
@@ -376,7 +377,6 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const bottom = BOTTOM.filter((it) => show(it.href));
   const only = Object.keys(grants.divisions);
   const badge = farmWide || only.length !== 1 ? "farm" : only[0];
-  const caption = farmWide ? "Farm ERP" : (roleLabels(grants)[0] ?? "Farm ERP");
   const pathname = usePathname();
   const router = useRouter();
   // A tap on a link closes the phone menu.
@@ -411,7 +411,6 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           ) : (
             <BrandBadge height={34} />
           )}
-          <span className="text-[13px] leading-tight text-[#8d9893]">{caption}</span>
         </Link>
 
         <div className="mt-4 flex flex-col gap-0.5">

@@ -6,7 +6,7 @@ import { isTeam } from "@/lib/roles";
 import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = {
-  title: "Sign in — AFEMS",
+  title: "Sign in",
 };
 
 export default async function LoginPage(props: PageProps<"/login">) {

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { fmtD, fmtK, fmtN } from "@/lib/erp/derive";
 import { useErp } from "@/lib/erp/store";
 import { MANURE } from "@/lib/erp/products";
-import { Badge, Card, DeleteButton, Kpi, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Badge, Card, DeleteButton, Kpi, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SecondButton, SelectField, TextField } from "@/components/erp/Drawer";
 import { EditManure } from "@/components/erp/EditEntry";
 
@@ -39,8 +39,8 @@ export default function LayersManure() {
     if (kind === "sold") {
       if (!Number.isInteger(price) || price <= 0) return setError("Enter the price per bag in whole naira.");
       if (bags > inStore(batch || undefined)) return setError(`Only ${inStore(batch || undefined)} bags in store for that.`);
-      if (form.cust === "" && !S.walkIns) return setError("Choose a registered buyer: walk-in sales are switched off.");
-    if (form.cust === "" && !form.walkIn.trim()) return setError("Choose the buyer, or enter the walk-in buyer's name.");
+      if (form.cust === "" && !S.walkIns) return setError("Choose a registered customer: walk-in sales are switched off.");
+    if (form.cust === "" && !form.walkIn.trim()) return setError("Choose the customer, or enter the walk-in customer's name.");
     }
     // A sale goes on an invoice, so its money is followed like any other sale.
     const r =
@@ -62,9 +62,8 @@ export default function LayersManure() {
   return (
     <>
       <PageHeader
-        eyebrow="Layers"
         title="Manure"
-        sub="Bags collected from each flock, and what they sold for"
+        help="Enter manure already in store as collected, dated before the month it was carried into."
         action={
           <div className="flex flex-wrap gap-2">
             {S.canDo("eggsales") ? (<SecondButton onClick={() => open("sold")}>Record sale</SecondButton>) : null}
@@ -77,9 +76,8 @@ export default function LayersManure() {
         open={kind !== null}
         onClose={() => setKind(null)}
         title={kind === "sold" ? "Record manure sale" : "Record manure"}
-        sub={kind === "sold" ? "It comes off that flock's bags, on an invoice" : "Bags collected from a flock"}
         onSubmit={() => void save()}
-        submitLabel="Record"
+        submitLabel={kind === "sold" ? "Record sale" : "Record manure"}
       >
         <SelectField
           label="Flock"
@@ -100,17 +98,17 @@ export default function LayersManure() {
               <TextField label="Price per bag ₦" type="number" value={form.price} onChange={(v) => setForm({ ...form, price: v })} placeholder="12000" />
             </FieldRow>
             <SelectField
-              label="Buyer"
+              label="Customer"
               value={form.cust}
               onChange={(v) => setForm({ ...form, cust: v })}
-              options={[{ label: S.walkIns ? "Walk-in buyer" : "Choose a buyer…", value: "" }, ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))]}
+              options={[{ label: S.walkIns ? "Walk-in customer" : "Choose a customer…", value: "" }, ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))]}
             />
             {form.cust === "" && S.walkIns ? (
-              <TextField label="Walk-in buyer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} />
+              <TextField label="Walk-in customer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} />
             ) : null}
             {Number(form.bags) > 0 && Number(form.price) > 0 ? (
               <div className="-mt-1 text-[13px] text-[#5e6b66]">
-                <span className="font-semibold">{fmtN(Number(form.bags) * Number(form.price))}</span> on the invoice — payments are recorded on Sales &amp; invoices.
+                Total <span className="font-semibold">{fmtN(Number(form.bags) * Number(form.price))}</span>
               </div>
             ) : null}
           </>
@@ -122,7 +120,7 @@ export default function LayersManure() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-3">
-        <Kpi label="In store" value={`${fmtK(stock)} bags`} sub="all flocks and the reserve" color="#055a5b" />
+        <Kpi label="In store" value={`${fmtK(stock)} bags`} color="#055a5b" />
         <Kpi
           label="Collected this month"
           value={`${fmtK(thisMonth.filter((m) => m.kind === "produced").reduce((a, m) => a + m.bags, 0))} bags`}
@@ -130,7 +128,7 @@ export default function LayersManure() {
         <Kpi
           label="Sold this month"
           value={fmtN(thisMonth.filter((m) => m.kind === "sold").reduce((a, m) => a + m.amount, 0))}
-          sub={`${fmtK(thisMonth.filter((m) => m.kind === "sold").reduce((a, m) => a + m.bags, 0))} bags`}
+          help={`${fmtK(thisMonth.filter((m) => m.kind === "sold").reduce((a, m) => a + m.bags, 0))} bags sold.`}
           color="#016559"
         />
       </div>
@@ -143,7 +141,7 @@ export default function LayersManure() {
             <Th>Type</Th>
             <Th right>Bags</Th>
             <Th right>Amount</Th>
-            <Th>Buyer</Th>
+            <Th>Customer</Th>
             <Th right />
           </THead>
           <tbody>
@@ -186,10 +184,6 @@ export default function LayersManure() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Each flock&apos;s bags and sales go into its line on the monthly summary. Enter any manure already in store as
-        collected, dated before the month it was carried into.
-      </Note>
     </>
   );
 }

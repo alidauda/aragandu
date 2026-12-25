@@ -12,9 +12,9 @@ import {
   DeleteButton,
   FlockSelect,
   flocksIn,
+  Help,
   HouseSelect,
   Kpi,
-  Note,
   PageHeader,
   Recorded,
   Table,
@@ -110,10 +110,10 @@ export default function LayersFeed() {
       setMsg("Choose the flock.");
       return;
     }
-    if (!feedType) return setMsg("Add a feed type on Feed mill → Products first.");
+    if (!feedType) return setMsg("Add a feed type on the Feed mill products page first.");
     if (!(await S.logFeedUse(house, n * bagKg, feedType, day || undefined, flock || undefined)).ok) return setMsg("");
     setCount("");
-    setMsg("Logged ✓");
+    setMsg("Logged");
   };
 
   const [openDeliv, setOpenDeliv] = useState(false);
@@ -126,10 +126,10 @@ export default function LayersFeed() {
     if (!deliv.supplier.trim()) return setDelivError("Enter the supplier.");
     if (!n || n <= 0) return setDelivError("Enter the bags delivered.");
     const price = Number(deliv.price);
-    if (!(price > 0)) return setDelivError("Enter the price per bag — it's how feed cost per crate is worked out.");
+    if (!(price > 0)) return setDelivError("Enter the price per bag.");
     setDelivError("");
     const product = Number(deliv.product || S.products[0]?.id || 0);
-    if (!product) return setDelivError("Add a feed type on Feed mill → Products first.");
+    if (!product) return setDelivError("Add a feed type on the Feed mill products page first.");
     const r = await S.addLayersFeedDelivery({
       supplier: deliv.supplier.trim(),
       kg: n * bagKg,
@@ -145,9 +145,7 @@ export default function LayersFeed() {
   return (
     <>
       <PageHeader
-        eyebrow="Layers"
         title="Feed"
-        sub="Feed bought in and from the mill, less what the houses used"
         action={
           <NewButton onClick={() => setOpenDeliv(true)}>
             Record delivery
@@ -157,8 +155,7 @@ export default function LayersFeed() {
       <Drawer
         open={openDeliv}
         onClose={() => setOpenDeliv(false)}
-        title="Record external delivery"
-        sub="Feed bought outside — the mill's transfers arrive on their own"
+        title="Record supplier delivery"
         onSubmit={saveDeliv}
         submitLabel="Record delivery"
       >
@@ -184,12 +181,6 @@ export default function LayersFeed() {
             placeholder="14500"
           />
         </FieldRow>
-        {Number(deliv.bags) > 0 ? (
-          <div className="-mt-1 text-[12.5px] text-[#8d9893]">
-            {fmtK(Number(deliv.bags) * bagKg)} kg
-            {Number(deliv.price) > 0 ? ` · ${fmtN(Number(deliv.bags) * Number(deliv.price))} in all` : ""}
-          </div>
-        ) : null}
         <SelectField
           label="Feed type"
           value={deliv.product || String(S.products[0]?.id ?? "")}
@@ -204,25 +195,20 @@ export default function LayersFeed() {
         <Kpi
           label="Feed stock"
           value={bags(pos.stockKg)}
-          formula={`${bags(pos.external)} bought + ${bags(pos.fromMill)} mill − ${bags(pos.used)} used · ${fmtK(pos.stockKg)} kg`}
+          help={`Bags bought from suppliers plus bags from the mill, less bags used. A bag is ${bagKg} kg.`}
           color={pos.stockKg < 0 ? "#c7264b" : "#055a5b"}
         />
-        <Kpi label="Used today" value={bags(pos.usedToday)} sub={`${fmtK(pos.usedToday)} kg, all houses`} color="#9a6a12" />
-        <Kpi label="Days cover" value={String(pos.daysCover)} sub="at the last 7 days' pace" />
+        <Kpi label="Used today" value={bags(pos.usedToday)} color="#9a6a12" />
+        <Kpi label="Days cover" value={String(pos.daysCover)} help="At the rate of the last 7 days" />
         <Kpi
-          label={`Feed cost per crate — ${monthName(S.today)}`}
+          label={`Feed cost per crate in ${monthName(S.today)}`}
           value={cost.perCrate ? fmtN(cost.perCrate) : "—"}
-          sub={
-            cost.crates
-              ? `${bags(cost.used)} at ${fmtN(cost.perKg * bagKg)}/bag ÷ ${fmtK(cost.crates)} crates graded`
-              : "No crates graded this month yet"
-          }
+          help="Cost of the feed used this month divided by the crates graded"
           color="#055a5b"
         />
         <Kpi
           label="From mill"
           value={bags(pos.fromMill)}
-          sub="sent by the feed mill"
           color="#3a8bd6"
         />
       </div>
@@ -282,7 +268,7 @@ export default function LayersFeed() {
       <div className="stagger flex flex-col gap-3.5">
         <Card className="overflow-hidden">
           <div className="px-4 pt-3.5">
-            <CardTitle>Consumption log</CardTitle>
+            <CardTitle>Feed used</CardTitle>
           </div>
           {usedBulk.bar}
           <div className="mt-2">
@@ -315,10 +301,7 @@ export default function LayersFeed() {
                     <Td className="font-semibold">{u.house}</Td>
                     <Td className="text-[#5e6b66]">{u.batch ?? "—"}</Td>
                     <Td>{feedTypeName(S.products, u.product)}</Td>
-                    <Td right>
-                      {bags(u.kg)}
-                      <div className="text-[11.5px] text-[#8d9893]">{fmtK(u.kg)} kg</div>
-                    </Td>
+                    <Td right>{bags(u.kg)}</Td>
                     <Td right className="whitespace-nowrap">
                       <EditFeedUse u={u} />
                       <DeleteButton kind="feedUse" id={u.id} what={`the ${fmtD(u.date)} ${u.house} feed entry`} />
@@ -332,8 +315,9 @@ export default function LayersFeed() {
 
         <div className="flex flex-col gap-3.5">
           <Card className="overflow-hidden">
-            <div className="px-4 pt-3.5">
+            <div className="flex items-center gap-1.5 px-4 pt-3.5">
               <CardTitle>From the mill</CardTitle>
+              <Help>These come from the feed mill&apos;s records, so only a feed mill admin can delete one.</Help>
             </div>
             {millBulk.bar}
             <div className="mt-2">
@@ -381,7 +365,7 @@ export default function LayersFeed() {
 
           <Card className="overflow-hidden">
             <div className="px-4 pt-3.5">
-              <CardTitle>External deliveries</CardTitle>
+              <CardTitle>Supplier deliveries</CardTitle>
             </div>
             {delivBulk.bar}
             <div className="mt-2">
@@ -396,7 +380,7 @@ export default function LayersFeed() {
                   <Th>Supplier</Th>
                   <Th>Feed type</Th>
                   <Th right>Bags</Th>
-                  <Th right>₦/bag</Th>
+                  <Th right>Price per bag</Th>
                   <Th right />
                 </THead>
                 <tbody>
@@ -413,10 +397,7 @@ export default function LayersFeed() {
                       </Td>
                       <Td>{d.supplier}</Td>
                       <Td>{feedTypeName(S.products, d.product)}</Td>
-                      <Td right>
-                        {bags(d.kg)}
-                        <div className="text-[11.5px] text-[#8d9893]">{fmtK(d.kg)} kg</div>
-                      </Td>
+                      <Td right>{bags(d.kg)}</Td>
                       <Td right>{d.pricePerKg ? fmtN(d.pricePerKg * bagKg) : "—"}</Td>
                       <Td right className="whitespace-nowrap">
                         <EditDelivery kind="layersFeedDelivery" d={d} />
@@ -430,11 +411,6 @@ export default function LayersFeed() {
           </Card>
         </div>
       </div>
-      <Note>
-        Feed is counted in bags of {bagKg} kg (the bag size is in Settings). Stock = bags bought in + bags sent by
-        the mill − bags used. The mill&apos;s transfers aren&apos;t re-entered here — they come from the feed sales
-        ledger, so only a Feed Mill admin can delete one.
-      </Note>
     </>
   );
 }

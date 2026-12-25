@@ -18,23 +18,28 @@ import {
 import { useErp } from "@/lib/erp/store";
 import { roleLabels } from "@/lib/access";
 import { FullReportCard } from "@/components/report/FullReportCard";
-import { Card, CardTitle, Kpi, Note, PageHeader, Table, THead, TRow, Td, Th, usePaged } from "@/components/erp/ui";
+import { Card, CardTitle, Help, Kpi, PageHeader, Table, THead, TRow, Td, Th, usePaged } from "@/components/erp/ui";
 
 const METHOD = { transfer: "Bank transfer", cash: "Cash", pos: "POS", credit: "From credit", paystack: "Paystack (online)" } as const;
 
 function Section({
   title,
+  help,
   onCsv,
   children,
 }: {
   title: string;
+  help?: React.ReactNode;
   onCsv?: () => void;
   children: React.ReactNode;
 }) {
   return (
     <Card className="mt-4 px-5 py-4">
       <div className="flex items-center justify-between">
-        <CardTitle>{title}</CardTitle>
+        <div className="flex items-center gap-1">
+          <CardTitle>{title}</CardTitle>
+          {help ? <Help>{help}</Help> : null}
+        </div>
         {onCsv ? (
           <button
             onClick={onCsv}
@@ -54,7 +59,6 @@ export default function Reports() {
   const months = recentMonths(S.today);
   const [month, setMonth] = useState(months[0]);
   const inMonth = (date: string) => date.startsWith(month);
-  const label = `${monthName(`${month}-01`)} ${month.slice(0, 4)}`;
   const file = (name: string) => `argandu-${name}-${month}.csv`;
   const product = (id: number) => S.products.find((p) => p.id === id)?.name ?? "";
   const ingredient = (id: number) => S.ingredients.find((i) => i.id === id)?.name ?? "";
@@ -132,9 +136,7 @@ export default function Reports() {
   return (
     <>
       <PageHeader
-        eyebrow="Enterprise"
         title="Reports"
-        sub="The full report for any period (PDF or Excel), and each month at a glance with CSV exports"
         action={
           <select
             value={month}
@@ -155,21 +157,21 @@ export default function Reports() {
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         {S.can("eggsales") ? (
           <>
-            <Kpi label={`Invoiced — ${label}`} value={fmtN(invoiced)} sub={`${invoices.length} invoices`} />
-            <Kpi label="Collected" value={fmtN(collected)} sub={`${payments.length} payments`} color="#016559" />
+            <Kpi label="Sales" value={fmtN(invoiced)} />
+            <Kpi label="Paid in" value={fmtN(collected)} help="Payments by the day they came in, including credit used against invoices." color="#016559" />
           </>
         ) : null}
         {S.can("layers") ? (
-          <Kpi label="Eggs collected" value={fmtEggs(eggs, S.eggsPerCrate)} sub={`${fmtK(eggs)} eggs · ${days} days logged`} color="#3a8bd6" />
+          <Kpi label="Eggs collected" value={fmtEggs(eggs, S.eggsPerCrate)} color="#3a8bd6" />
         ) : null}
         {S.can("feed") ? (
-          <Kpi label="Feed produced" value={`${fmtK(producedKg)} kg`} sub={`${runs.length} runs`} />
+          <Kpi label="Feed produced" value={`${fmtK(producedKg)} kg`} />
         ) : null}
       </div>
 
       {S.can("eggsales") ? (
       <Section
-        title={`Sales — ${label}`}
+        title="Sales"
         onCsv={() =>
           downloadCsv(
             file("sales"),
@@ -191,7 +193,7 @@ export default function Reports() {
       >
         <div className="grid grid-cols-2 gap-3 text-[13px] lg:grid-cols-4">
           <div>Egg crates sold: <b>{fmtK(eggInvoices.reduce((a, v) => a + v.qty, 0))}</b></div>
-          <div>Egg revenue: <b>{fmtN(eggInvoices.reduce((a, v) => a + v.qty * v.price, 0))}</b></div>
+          <div>Egg sales: <b>{fmtN(eggInvoices.reduce((a, v) => a + v.qty * v.price, 0))}</b></div>
           <div>Other sales: <b>{fmtN(invoiced - eggInvoices.reduce((a, v) => a + v.qty * v.price, 0))}</b></div>
           <div>Unpaid from this month: <b>{fmtN(invoices.filter((v) => v.status === "pending").reduce((a, v) => a + balance(v), 0))}</b></div>
         </div>
@@ -200,7 +202,7 @@ export default function Reports() {
 
       {S.can("money") ? (
       <Section
-        title={`Money in — ${label}`}
+        title="Paid in"
         onCsv={() =>
           downloadCsv(
             file("payments"),
@@ -231,7 +233,7 @@ export default function Reports() {
 
       {S.can("layers") ? (
       <Section
-        title={`Egg production — ${label}`}
+        title="Egg production"
         onCsv={() =>
           downloadCsv(
             file("egg-production"),
@@ -249,19 +251,23 @@ export default function Reports() {
       >
         <div className="grid grid-cols-2 gap-3 text-[13px] lg:grid-cols-4">
           <div>Good eggs: <b>{fmtEggs(good, S.eggsPerCrate)}</b> ({fmtK(good)} eggs)</div>
-          <div>
-            Cracked: <b>{fmtK(cracked)}</b> · Rejects: <b>{fmtK(rejects)}</b>
-            {withheld ? <> · Withheld: <b>{fmtK(withheld)}</b></> : null}
+          <div className="flex flex-wrap gap-x-4">
+            <span>Cracked: <b>{fmtK(cracked)}</b></span>
+            <span>Rejects: <b>{fmtK(rejects)}</b></span>
+            {withheld ? <span>Withheld: <b>{fmtK(withheld)}</b></span> : null}
           </div>
           <div>Average a day: <b>{days ? fmtEggs(eggs / days, S.eggsPerCrate) : "—"}</b></div>
-          <div>% production (vs birds now): <b>{days && birds ? `${((100 * eggs) / days / birds).toFixed(1)}%` : "—"}</b></div>
+          <div className="flex items-center gap-1">
+            Laying rate: <b>{days && birds ? `${((100 * eggs) / days / birds).toFixed(1)}%` : "—"}</b>
+            <Help>Eggs a day against the birds in the houses now.</Help>
+          </div>
         </div>
       </Section>
       ) : null}
 
       {S.can("layers") ? (
       <Section
-        title={`Layers costs & losses — ${label}`}
+        title="Layers costs and losses"
         onCsv={() =>
           downloadCsv(
             file("birds-out"),
@@ -277,17 +283,21 @@ export default function Reports() {
         }
       >
         <div className="grid grid-cols-2 gap-3 text-[13px] lg:grid-cols-4">
-          <div>
+          <div className="flex items-center gap-1">
             Feed cost per crate: <b>{feedCost.perCrate ? fmtN(feedCost.perCrate) : "—"}</b>
-            <span className="text-[#8d9893]">
-              {" "}({fmtK(feedCost.used)} kg at {feedCost.perKg ? fmtN(feedCost.perKg) : "—"}/kg ÷ {fmtK(feedCost.crates)} crates)
-            </span>
+            <Help>
+              {fmtK(feedCost.used)} kg of feed at {feedCost.perKg ? fmtN(feedCost.perKg) : "—"} a kg, the average price of all feed
+              Layers has received, over {fmtK(feedCost.crates)} crates.
+            </Help>
           </div>
-          <div>
+          <div className="flex items-center gap-1">
             Crates written off: <b>{fmtK(writtenOff)}</b>
-            <span className="text-[#8d9893]"> ({(writeOff * 100).toFixed(1)}% of graded)</span>
+            <Help>{(writeOff * 100).toFixed(1)}% of the month&apos;s crates.</Help>
           </div>
-          <div>Birds died: <b>{fmtK(outBy("died"))}</b> · culled: <b>{fmtK(outBy("culled"))}</b></div>
+          <div className="flex flex-wrap gap-x-4">
+            <span>Birds died: <b>{fmtK(outBy("died"))}</b></span>
+            <span>Culled: <b>{fmtK(outBy("culled"))}</b></span>
+          </div>
           <div>Spent hens sold: <b>{fmtK(outBy("sold"))}</b></div>
         </div>
       </Section>
@@ -295,7 +305,7 @@ export default function Reports() {
 
       {S.can("feed") ? (
       <Section
-        title={`Feed mill — ${label}`}
+        title="Feed mill"
         onCsv={() =>
           downloadCsv(file("feed-mill"), [
             ...runs.map((r) => ({
@@ -341,7 +351,8 @@ export default function Reports() {
 
       {S.can("eggsales") ? (
       <Section
-        title="Debtors (today)"
+        title="Debtors"
+        help="As of today, not just the chosen month."
         onCsv={() =>
           downloadCsv(
             `argandu-debtors-${S.today}.csv`,
@@ -365,11 +376,11 @@ export default function Reports() {
           <div>Over 60 days: <b className="text-[#c7264b]">{fmtN(aging.over60)}</b></div>
         </div>
         {debtors.length === 0 ? (
-          <div className="text-[13px] text-[#8d9893]">No buyer owes anything.</div>
+          <div className="text-[13px] text-[#8d9893]">No customer owes anything.</div>
         ) : (
           <Table pager={paged.pager}>
             <THead>
-              <Th>Buyer</Th>
+              <Th>Customer</Th>
               <Th>Phone</Th>
               <Th right>Unpaid invoices</Th>
               <Th right>Owed</Th>
@@ -390,11 +401,6 @@ export default function Reports() {
         )}
       </Section>
       ) : null}
-      <Note>
-        Months follow the farm&apos;s calendar (Lagos). &quot;Collected&quot; counts payments
-        by the day they were received, including credit drawn against invoices. Feed cost
-        per crate uses the average price of all feed Layers has received.
-      </Note>
     </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Info } from "lucide-react";
 
 import { farmToday } from "@/lib/dates";
 import type { BulkKind, EntryKind } from "@/lib/erp/actions";
@@ -28,37 +29,56 @@ export function Card({
   );
 }
 
-/** Where a page sits in the app: "Layers", shown above the title. */
-export function Eyebrow({ children }: { children: React.ReactNode }) {
-  // In the current division's brand colour (teal outside a division).
-  return <div className="text-[13px] text-[#8d9893]">{children}</div>;
+/**
+ * A secondary explanation, kept off the page: an info button that shows the
+ * text on hover, or on tap and keyboard focus.
+ */
+export function Help({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="group relative inline-flex align-middle">
+      <button
+        type="button"
+        aria-label="More information"
+        className="grid h-5 w-5 place-items-center rounded-full text-[#8d9893] hover:text-[#111814] focus-visible:text-[#111814]"
+      >
+        <Info size={14} strokeWidth={2} />
+      </button>
+      <span
+        role="tooltip"
+        className="pointer-events-none invisible absolute left-1/2 top-full z-30 mt-1.5 w-max max-w-[280px] -translate-x-1/2 rounded-lg bg-[#111814] px-3 py-2 text-left text-[12.5px] font-normal leading-snug text-white opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+      >
+        {children}
+      </span>
+    </span>
+  );
 }
 
 type IconType = React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
 
 /**
- * A headline figure, with an optional icon badge. Pass `formula` when the
- * number is derived — the working is written underneath.
+ * A headline figure, with an optional icon badge. `help` (how it's worked
+ * out, what it covers) goes in a tooltip beside the label.
  */
 export function Kpi({
   label,
   value,
-  sub,
-  formula,
+  help,
   color = "#111814",
   icon: Icon,
 }: {
   label: string;
   value: string;
-  sub?: string;
-  formula?: string;
+  help?: React.ReactNode;
   color?: string;
   icon?: IconType;
 }) {
   return (
     <Card className="px-4 py-4 sm:px-5 sm:py-[18px]">
       <div className="flex items-start justify-between gap-3">
-        <div className="text-[13px] text-[#5e6b66]">{label}</div>
+        <div className="flex items-center gap-1 text-[13px] text-[#5e6b66]">
+          {label}
+          {help ? <Help>{help}</Help> : null}
+        </div>
         {Icon ? (
           <span
             className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px]"
@@ -74,10 +94,6 @@ export function Kpi({
       >
         {value}
       </div>
-      {formula ? (
-        <div className="font-data mt-1 text-[12px] text-[#8d9893]">{formula}</div>
-      ) : null}
-      {sub ? <div className="mt-1 text-[12.5px] text-[#5e6b66]">{sub}</div> : null}
     </Card>
   );
 }
@@ -89,18 +105,21 @@ export function Kpi({
 export function ForestTile({
   label,
   value,
-  sub,
+  help,
   icon: Icon,
 }: {
   label: string;
   value: string;
-  sub?: string;
+  help?: React.ReactNode;
   icon?: IconType;
 }) {
   return (
     <div className="forest-tile rounded-[14px] px-5 py-[18px] text-white">
       <div className="flex items-start justify-between gap-3">
-        <div className="text-[13px] font-medium text-[#bfdcda]">{label}</div>
+        <div className="flex items-center gap-1 text-[13px] font-medium text-[#bfdcda]">
+          {label}
+          {help ? <Help>{help}</Help> : null}
+        </div>
         {Icon ? (
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-white/12 text-[#feea0d]">
             <Icon size={17} strokeWidth={2} />
@@ -110,19 +129,18 @@ export function ForestTile({
       <div className="font-figure mt-2 text-[32px] leading-tight">
         {value}
       </div>
-      {sub ? <div className="mt-1 text-[12.5px] text-[#bfdcda]">{sub}</div> : null}
     </div>
   );
 }
 
-/** A status pill: tinted, with a dot in its own colour. */
+/** A status pill, tinted, in sentence case. For exceptions the user must notice. */
 export function Badge({ label, bg, fg }: { label: string; bg: string; fg: string }) {
   return (
     <span
-      className="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-[3px] text-[12px] font-medium capitalize"
+      className="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-[3px] text-[12px] font-medium"
       style={{ background: bg, color: fg }}
     >
-      {label}
+      {label.charAt(0).toUpperCase() + label.slice(1)}
     </span>
   );
 }
@@ -261,28 +279,23 @@ export function TRow({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Page chrome: where you are, then a big plain title — the ChartMogul cut.
- * Today's date lives in the top bar.
+ * Page chrome: a big plain title and the page's actions. Anything that
+ * explains the page goes in `help`, a tooltip beside the title.
  */
 export function PageHeader({
-  eyebrow,
   title,
-  sub,
+  help,
   action,
 }: {
-  eyebrow?: string;
   title: string;
-  sub: string;
+  help?: React.ReactNode;
   action?: React.ReactNode;
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
-        {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h1 className="font-display mt-1 text-[26px] leading-[1.2] text-[#111814] md:text-[28px]">
-          {title}
-        </h1>
-        <p className="mt-1.5 max-w-[64ch] text-[14px] text-[#5e6b66]">{sub}</p>
+      <div className="flex min-w-0 items-center gap-2">
+        <h1 className="font-display text-[26px] leading-[1.2] text-[#111814] md:text-[28px]">{title}</h1>
+        {help ? <Help>{help}</Help> : null}
       </div>
       {action ? <div className="flex flex-wrap items-center gap-2.5">{action}</div> : null}
     </div>
@@ -444,10 +457,7 @@ export function usePaged<T>(rows: T[], resetOn = "") {
     rows: rows.slice(start, start + PAGE_SIZE),
     pager:
       last > 1 ? (
-        <div className="flex items-center justify-between gap-3 border-t border-[#e8ecea] px-4 py-3 text-[13px] text-[#8d9893]">
-          <span>
-            {start + 1}–{Math.min(start + PAGE_SIZE, rows.length)} of {rows.length}
-          </span>
+        <div className="flex items-center justify-end gap-3 border-t border-[#e8ecea] px-4 py-3 text-[13px] text-[#8d9893]">
           <span className="flex items-center gap-2">
             <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)} className={button}>
               Previous

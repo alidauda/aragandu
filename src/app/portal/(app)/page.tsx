@@ -8,7 +8,7 @@ import {
   Section,
   Tile,
 } from "@/components/portal/parts";
-import { allocationLeft, blockingDebt, cratesOrderedInWeek, debtAmount, naira, shortDate } from "@/lib/orders";
+import { allocationLeft, blockingDebt, cratesOrderedInWeek, debtAmount, naira } from "@/lib/orders";
 import { getBuyer } from "@/lib/portal-data";
 import { portalBase } from "@/lib/portal-host";
 
@@ -28,11 +28,7 @@ export default async function PortalDashboard(props: PageProps<"/portal">) {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Buyer portal"
-        title={`Welcome, ${d.name}`}
-        sub="Your egg orders, invoices and payments with Argandu Farms"
-      />
+      <PageHeader title="Dashboard" />
       <PaymentNotice result={typeof payment === "string" ? payment : undefined} />
       <DebtBanner owed={debtAmount(blocking)} count={blocking.length} payOnline={d.payOnline} />
 
@@ -40,37 +36,28 @@ export default async function PortalDashboard(props: PageProps<"/portal">) {
         <Tile
           forest
           label="Crates left this week"
-          value={`${left} / ${d.weeklyCrates}`}
-          sub={`Week of ${shortDate(d.weekStart)} · ${ordered} ordered`}
+          value={`${left} of ${d.weeklyCrates}`}
+          help="Your weekly allowance resets every Monday."
           icon="egg"
         />
         <Tile
           label="Price per crate"
           value={d.cratePrice > 0 ? naira.format(d.cratePrice) : "—"}
-          sub="Locked in when you order"
+          help="The price is fixed when you order."
         />
         <Tile
           label="You owe"
           value={owed > 0 ? naira.format(owed) : "Nothing"}
-          sub={
-            unpaid.length
-              ? `${unpaid.length} unpaid invoice${unpaid.length > 1 ? "s" : ""}${
-                  blocking.length ? ` · ${blocking.length} overdue` : ""
-                }`
-              : "All invoices paid"
-          }
           color={blocking.length ? "#c7264b" : owed > 0 ? "#9a6a12" : "#016559"}
           icon="receipt"
         />
         <Tile
           label="Credit"
           value={naira.format(Math.max(0, d.credit - d.heldCredit))}
-          sub={
+          help={
             d.heldCredit > 0
-              ? `Free to use · ${naira.format(d.heldCredit)} is paying for your orders`
-              : d.credit > 0
-                ? "Used first on your next order"
-                : "Advances and money from unfilled orders"
+              ? `Used first on your next order. Another ${naira.format(d.heldCredit)} is already paying for your orders.`
+              : "Used first on your next order."
           }
           color={d.credit - d.heldCredit > 0 ? "#016559" : "#111814"}
           icon="wallet"
@@ -90,15 +77,11 @@ export default async function PortalDashboard(props: PageProps<"/portal">) {
           payOnline={d.payOnline}
           payTo={d.payTo}
         />
-        <Section title="Unpaid invoices" link={{ href: `${base}/payments`, label: "All payments →" }}>
-          <InvoicesTable
-            invoices={unpaid.slice(0, 4)}
-            payOnline={d.payOnline}
-            weekStart={d.weekStart}
-            proofs={d.proofs}
-            empty="Nothing to pay — you're all clear."
-          />
-        </Section>
+        {unpaid.length ? (
+          <Section title="Unpaid invoices" link={{ href: `${base}/payments`, label: "All payments →" }}>
+            <InvoicesTable invoices={unpaid.slice(0, 4)} payOnline={d.payOnline} weekStart={d.weekStart} proofs={d.proofs} />
+          </Section>
+        ) : null}
       </div>
 
       <div className="mt-4">

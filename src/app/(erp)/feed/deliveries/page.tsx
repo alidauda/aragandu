@@ -17,7 +17,6 @@ import {
   Card,
   DeleteButton,
   Kpi,
-  Note,
   PageHeader,
   Recorded,
   Table,
@@ -55,9 +54,7 @@ export default function FeedDeliveries() {
   return (
     <>
       <PageHeader
-        eyebrow="Feed Mill"
-        title="Deliveries"
-        sub="Every receipt keeps the price paid on the day"
+        title="Ingredient deliveries"
         action={
           <NewButton
             onClick={() => {
@@ -73,7 +70,6 @@ export default function FeedDeliveries() {
         open={open}
         onClose={() => setOpen(false)}
         title="Record delivery"
-        sub="The only way ingredient stock goes up"
         onSubmit={save}
         submitLabel="Record delivery"
       >
@@ -95,7 +91,7 @@ export default function FeedDeliveries() {
             placeholder="3000"
           />
           <TextField
-            label="Price ₦/kg today"
+            label="Price ₦/kg"
             type="number"
             value={form.price}
             onChange={(v) => setForm({ ...form, price: v })}
@@ -107,9 +103,9 @@ export default function FeedDeliveries() {
       </Drawer>
 
       <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <Kpi label="Deliveries" value={String(S.deliveries.length)} sub="ingredient receipts" />
-        <Kpi label="Received" value={`${fmtK(totalKg)} kg`} sub="all-time" color="#3a8bd6" />
-        <Kpi label="Spend" value={fmtN(totalSpend)} sub="at each day's price" color="#9a6a12" />
+        <Kpi label="Deliveries" value={String(S.deliveries.length)} />
+        <Kpi label="Received" value={`${fmtK(totalKg)} kg`} color="#3a8bd6" />
+        <Kpi label="Spend" value={fmtN(totalSpend)} color="#9a6a12" />
       </div>
 
       <Card className="mt-4 overflow-hidden">
@@ -145,10 +141,6 @@ export default function FeedDeliveries() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        The only way ingredient stock goes up — and, because every delivery
-        keeps its price, the price history for free.
-      </Note>
     </>
   );
 }

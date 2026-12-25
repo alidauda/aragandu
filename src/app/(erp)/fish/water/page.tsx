@@ -6,7 +6,7 @@ import { fmtD } from "@/lib/erp/derive";
 import { waterIssues } from "@/lib/erp/fish";
 import { useErp } from "@/lib/erp/store";
 import { WaterFlags } from "@/components/erp/WaterFlags";
-import { Card, DeleteButton, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, DeleteButton, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 
 const blank = { pond: "", tempC: "", ph: "", oxygen: "", ammonia: "", changedPct: "", notes: "", date: "" };
@@ -40,9 +40,8 @@ export default function FishWaterPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Fish"
         title="Water quality"
-        sub="Most fish losses start with the water — check each pond regularly"
+        help="For catfish and tilapia, keep oxygen at 5 mg/L or more (below 3 fish die), pH between 6.5 and 8.5, water between 25 and 32 °C, and ammonia under 0.5 mg/L. Oxygen is lowest before dawn and in hot, still weather. Change water or aerate when a reading is flagged."
         action={
           <NewButton
             onClick={() => {
@@ -50,12 +49,12 @@ export default function FishWaterPage() {
               setError("");
             }}
           >
-            Record check
+            Record water check
           </NewButton>
         }
       />
 
-      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record water check" sub="Fill in what you measured; leave the rest empty" onSubmit={() => void save()} submitLabel="Record">
+      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record water check" onSubmit={() => void save()} submitLabel="Record water check">
         {form ? (
           <>
             <SelectField label="Pond" value={pond} onChange={(v) => setForm({ ...form, pond: v })} options={S.fishPonds.map((p) => ({ label: p.code, value: p.code }))} />
@@ -69,7 +68,7 @@ export default function FishWaterPage() {
             </FieldRow>
             <TextField label="Water changed (%)" type="number" value={form.changedPct} onChange={(v) => setForm({ ...form, changedPct: v })} placeholder="0" />
             <TextField label="Notes (optional)" value={form.notes} onChange={(v) => setForm({ ...form, notes: v })} placeholder="Water greenish, fish gasping at the top…" />
-            <WaterFlags issues={preview} fine={false} />
+            <WaterFlags issues={preview} />
             <DayField value={form.date} onChange={(v) => setForm({ ...form, date: v })} />
           </>
         ) : null}
@@ -126,10 +125,6 @@ export default function FishWaterPage() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        For catfish and tilapia: oxygen 5 mg/L or more (below 3 fish die), pH 6.5–8.5, water 25–32 °C, ammonia under
-        0.5 mg/L. Low oxygen is worst before dawn and in hot, still weather; change water or aerate when it&apos;s flagged.
-      </Note>
     </>
   );
 }

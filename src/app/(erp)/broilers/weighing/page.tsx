@@ -5,7 +5,7 @@ import { useState } from "react";
 import { avgKg, broilersAlive, fmtKg } from "@/lib/erp/broilers";
 import { ageOn, fmtAge, fmtD, fmtK } from "@/lib/erp/derive";
 import { useBirdUnit } from "@/components/erp/useUnit";
-import { Card, DeleteButton, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, DeleteButton, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 import { EditWeighing } from "@/components/erp/EditEntry";
 
@@ -47,9 +47,8 @@ export default function BroilerWeighing() {
   return (
     <>
       <PageHeader
-        eyebrow={S.u.label}
         title="Weighing"
-        sub="Weigh a sample together; the average weight is worked out for you"
+        help="Weigh birds from all over the house so the average is fair. Gain a day is since the batch's previous weighing."
         action={
           <NewButton
             onClick={() => {
@@ -62,7 +61,7 @@ export default function BroilerWeighing() {
         }
       />
 
-      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record weighing" sub="A sample of birds weighed together" onSubmit={() => void save()} submitLabel="Record">
+      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record weighing" onSubmit={() => void save()} submitLabel="Record weighing">
         {form ? (
           <>
             <SelectField label="Batch" value={batch} onChange={(v) => setForm({ ...form, batch: v })} options={active.map((b) => ({ label: b.batch, value: b.batch }))} />
@@ -70,11 +69,6 @@ export default function BroilerWeighing() {
               <TextField label="Birds weighed" type="number" value={form.birds} onChange={(v) => setForm({ ...form, birds: v })} placeholder="50" />
               <TextField label="Their weight (kg)" type="number" value={form.kg} onChange={(v) => setForm({ ...form, kg: v })} placeholder="112.5" />
             </FieldRow>
-            {Number(form.birds) > 0 && Number(form.kg) > 0 ? (
-              <div className="-mt-1 text-[13px] text-[#5e6b66]">
-                Average <span className="font-semibold">{fmtKg(Number(form.kg) / Number(form.birds), 3)}</span> a bird
-              </div>
-            ) : null}
             <DayField value={form.date} onChange={(v) => setForm({ ...form, date: v })} />
           </>
         ) : null}
@@ -129,10 +123,6 @@ export default function BroilerWeighing() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Gain a day is since the batch&apos;s previous weighing. Weigh birds from around the house, not just the nearest,
-        so the average is fair. Samples can also be entered on Daily entry.
-      </Note>
     </>
   );
 }

@@ -8,7 +8,7 @@ import { useErp } from "@/lib/erp/store";
 import { AnimalPicker } from "@/components/erp/AnimalPicker";
 import { receiptsOf, usePayments } from "@/components/erp/PaymentDrawer";
 import { ReceiptChip, StaffUpload } from "@/components/erp/Receipts";
-import { Badge, Card, DeleteButton, Kpi, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Badge, Card, DeleteButton, Kpi, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 
 const blank = { species: "goat", animals: [] as number[], cust: "", walkIn: "", price: "", paid: "", reference: "", date: "" };
@@ -29,8 +29,8 @@ export default function RuminantSales() {
   const [error, setError] = useState("");
   const save = async () => {
     if (!form) return;
-    if (form.cust === "" && !S.walkIns) return setError("Choose a registered buyer: walk-in sales are switched off.");
-    if (form.cust === "" && !form.walkIn.trim()) return setError("Choose the buyer, or enter the walk-in buyer's name.");
+    if (form.cust === "" && !S.walkIns) return setError("Choose a registered customer: walk-in sales are switched off.");
+    if (form.cust === "" && !form.walkIn.trim()) return setError("Choose the customer, or enter the walk-in customer's name.");
     if (form.animals.length === 0) return setError("Choose the animals sold.");
     const price = Number(form.price);
     if (!Number.isInteger(price) || price <= 0) return setError("Enter the price a head in whole naira.");
@@ -49,9 +49,7 @@ export default function RuminantSales() {
   return (
     <>
       <PageHeader
-        eyebrow="Ruminants"
         title="Sales"
-        sub="Animals sold, by the head, each sale on an invoice"
         action={
           <NewButton
             onClick={() => {
@@ -65,7 +63,7 @@ export default function RuminantSales() {
       />
       {pay.drawer}
 
-      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record sale" sub="The animals leave the herd" onSubmit={() => void save()} submitLabel="Record sale">
+      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record sale" onSubmit={() => void save()} submitLabel="Record sale">
         {form ? (
           <>
             <SelectField
@@ -81,12 +79,12 @@ export default function RuminantSales() {
               label="Animals sold"
             />
             <SelectField
-              label="Buyer"
+              label="Customer"
               value={form.cust}
               onChange={(v) => setForm({ ...form, cust: v })}
-              options={[{ label: S.walkIns ? "Walk-in buyer" : "Choose a buyer…", value: "" }, ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))]}
+              options={[{ label: S.walkIns ? "Walk-in customer" : "Choose a customer…", value: "" }, ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))]}
             />
-            {form.cust === "" && S.walkIns ? <TextField label="Walk-in buyer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} /> : null}
+            {form.cust === "" && S.walkIns ? <TextField label="Walk-in customer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} /> : null}
             <TextField label="Price a head ₦" type="number" value={form.price} onChange={(v) => setForm({ ...form, price: v })} placeholder="85000" />
             {form.animals.length && Number(form.price) > 0 ? (
               <div className="-mt-1 text-[13px] text-[#5e6b66]">
@@ -116,18 +114,18 @@ export default function RuminantSales() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <Kpi label="Sold this month" value={fmtN(monthRows.reduce((a, v) => a + v.qty * v.price, 0))} sub={`${fmtK(monthRows.reduce((a, v) => a + v.qty, 0))} animals`} color="#055a5b" />
-        <Kpi label="Sold in all" value={fmtK(rows.reduce((a, v) => a + v.qty, 0))} sub="animals" />
-        <Kpi label="Owed" value={fmtN(owed)} sub="on these invoices" color={owed ? "#9a6a12" : undefined} />
+        <Kpi label="Sold this month" value={fmtN(monthRows.reduce((a, v) => a + v.qty * v.price, 0))} color="#055a5b" />
+        <Kpi label="Animals sold to date" value={fmtK(rows.reduce((a, v) => a + v.qty, 0))} />
+        <Kpi label="Owed" value={fmtN(owed)} color={owed ? "#9a6a12" : undefined} />
       </div>
 
       <Card className="overflow-hidden">
         <Table pager={paged.pager}>
           <THead>
             <Th>Date</Th>
-            <Th>Buyer</Th>
+            <Th>Customer</Th>
             <Th>Animals</Th>
-            <Th right>A head</Th>
+            <Th right>Price a head</Th>
             <Th right>Amount</Th>
             <Th>Status</Th>
             <Th right />
@@ -159,7 +157,7 @@ export default function RuminantSales() {
                     {fmtN(v.qty * v.price)}
                   </Td>
                   <Td>
-                    <Badge label={v.status === "pending" ? (v.paid > 0 ? "part-paid" : v.cust === null ? "cash due" : "pending") : "paid"} bg={b.bg} fg={b.fg} />
+                    {v.status === "pending" ? <Badge label={v.paid > 0 ? "part-paid" : v.cust === null ? "cash due" : "pending"} bg={b.bg} fg={b.fg} /> : null}
                     <ReceiptChip proofs={receiptsOf(S.proofs, v)} />
                     {v.status === "pending" ? (
                       <div className="mt-0.5">
@@ -188,7 +186,6 @@ export default function RuminantSales() {
           </tbody>
         </Table>
       </Card>
-      <Note>A registered buyer gets the invoice by email and sees it in their portal. Only an admin records money received.</Note>
     </>
   );
 }

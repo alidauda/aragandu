@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { ageOn, fmtAge, fmtD } from "@/lib/erp/derive";
 import { useBirdUnit } from "@/components/erp/useUnit";
-import { Badge, Card, DeleteButton, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, DeleteButton, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 import { drawFrom, StoreDraw, useStoreItems } from "@/components/erp/StoreDraw";
 
@@ -47,9 +47,8 @@ export default function BroilerHealth() {
   return (
     <>
       <PageHeader
-        eyebrow={S.u.label}
         title="Health"
-        sub="Vaccines and medication given to each batch"
+        help="What you draw from the store comes off Inventory. Deleting the record puts it back."
         action={
           <NewButton
             onClick={() => {
@@ -62,7 +61,7 @@ export default function BroilerHealth() {
         }
       />
 
-      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record treatment" sub="A vaccine or medication given to a batch" onSubmit={() => void save()} submitLabel="Record">
+      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record treatment" onSubmit={() => void save()} submitLabel="Record treatment">
         {form ? (
           <>
             <FieldRow>
@@ -77,7 +76,7 @@ export default function BroilerHealth() {
                 ]}
               />
             </FieldRow>
-            <TextField label="What was given" value={form.product} onChange={(v) => setForm({ ...form, product: v })} placeholder="Gumboro (IBD) — or choose from the store" />
+            <TextField label="What was given" value={form.product} onChange={(v) => setForm({ ...form, product: v })} placeholder="Gumboro (IBD)" />
             <StoreDraw location={S.unit} item={form.item} qty={form.qty} onChange={(item, qty) => setForm({ ...form, item, qty })} />
             <TextField label="Dose and route (optional)" value={form.dosage} onChange={(v) => setForm({ ...form, dosage: v })} placeholder="Drinking water" />
             <TextField label="Notes (optional)" value={form.notes} onChange={(v) => setForm({ ...form, notes: v })} />
@@ -118,7 +117,7 @@ export default function BroilerHealth() {
                   <Td className="font-semibold">{h.batch}</Td>
                   <Td right>{age === null ? "—" : fmtAge(age)}</Td>
                   <Td>
-                    <Badge label={h.kind} bg={h.kind === "vaccine" ? "#e4f0ef" : "#fcf2de"} fg={h.kind === "vaccine" ? "#044a4b" : "#7a5410"} />
+                    {h.kind === "vaccine" ? "Vaccine" : "Medication"}
                   </Td>
                   <Td>
                     {h.product}
@@ -139,10 +138,6 @@ export default function BroilerHealth() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Choose what was drawn — from the {S.u.label} store or the main store — and it comes off Inventory; deleting the
-        record puts it back.
-      </Note>
     </>
   );
 }

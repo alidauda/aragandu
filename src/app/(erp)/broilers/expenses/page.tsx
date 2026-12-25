@@ -11,7 +11,7 @@ import { useBirdUnit } from "@/components/erp/useUnit";
 import { useErp } from "@/lib/erp/store";
 import type { FeedUnit } from "@/lib/erp/types";
 import { MonthSelect } from "@/components/erp/FinanceTabs";
-import { Card, DeleteButton, Kpi, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, DeleteButton, Kpi, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 import { EditExpense } from "@/components/erp/EditEntry";
 
@@ -57,9 +57,8 @@ export default function BroilerExpenses() {
   return (
     <>
       <PageHeader
-        eyebrow={label}
         title="Expenses"
-        sub={categories.map((c) => c.label.toLowerCase()).join(", ").replace(/^./, (c) => c.toUpperCase())}
+        help={unit === "ruminants" || unit === "fish" ? undefined : "An expense set against a batch counts in that batch's costs on Analysis."}
         action={
           <NewButton
             onClick={() => {
@@ -72,7 +71,7 @@ export default function BroilerExpenses() {
         }
       />
 
-      <Drawer open={form !== null} onClose={() => setForm(null)} title="Add expense" sub={`A cost of ${label}`} onSubmit={() => void save()} submitLabel="Save">
+      <Drawer open={form !== null} onClose={() => setForm(null)} title="Add expense" onSubmit={() => void save()} submitLabel="Add expense">
         {form ? (
           <>
             <SelectField
@@ -103,7 +102,7 @@ export default function BroilerExpenses() {
       </Card>
 
       <div className="stagger mb-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="This month" value={fmtKobo(total())} sub={`${rows.length} entries`} color="#9a6a12" />
+        <Kpi label="Total spent" value={fmtKobo(total())} color="#9a6a12" />
         {shown.slice(0, 3).map((c) => (
           <Kpi key={c.key} label={c.label} value={fmtKobo(total(c.key))} />
         ))}
@@ -123,7 +122,7 @@ export default function BroilerExpenses() {
             {rows.length === 0 ? (
               <TRow>
                 <Td colSpan={6} className="text-[#8d9893]">
-                  Nothing recorded for this month yet.
+                  No expenses this month.
                 </Td>
               </TRow>
             ) : null}
@@ -148,11 +147,6 @@ export default function BroilerExpenses() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        {unit === "ruminants" || unit === "fish"
-          ? `These count in ${unit === "fish" ? "Fish's" : "Ruminants'"} costs on Finance, with the feed they used.`
-          : "An expense set against a batch counts in that batch's costs on Analysis, with the cost of processing it."}
-      </Note>
     </>
   );
 }

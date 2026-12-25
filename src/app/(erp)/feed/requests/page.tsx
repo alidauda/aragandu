@@ -18,7 +18,6 @@ import {
   Badge,
   Card,
   DeleteButton,
-  Note,
   PageHeader,
   PrimaryButton,
   Recorded,
@@ -69,9 +68,8 @@ export default function FeedRequests() {
   return (
     <>
       <PageHeader
-        eyebrow={asker ? divisionBuyer(asker) : "Feed Mill"}
-        title={asker ? "Feed requests" : "Requests"}
-        sub={asker ? "Ask the feed mill for bags; it issues them from finished stock" : "Divisions asking the mill for feed"}
+        title="Feed requests"
+        help="When the feed mill issues the bags, they are recorded as a sale to the division at the product's price."
         action={
           <NewButton
             onClick={() => {
@@ -79,17 +77,16 @@ export default function FeedRequests() {
               setOpen(true);
             }}
           >
-            New request
+            Request feed
           </NewButton>
         }
       />
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        title="New feed request"
-        sub="Fulfilling issues the bags from finished stock at the product's list price"
+        title="Request feed"
         onSubmit={save}
-        submitLabel="Raise request"
+        submitLabel="Send request"
       >
         <FieldRow>
           <SelectField
@@ -112,7 +109,6 @@ export default function FeedRequests() {
           onChange={(v) => setForm({ ...form, product: v })}
           options={S.products.map((p) => ({ label: p.name, value: String(p.id) }))}
         />
-        <p className="text-[12.5px] text-[#8d9893]">Requested by {S.viewer.name}.</p>
         <FormError message={error} />
       </Drawer>
       <Card className="overflow-hidden">
@@ -142,16 +138,19 @@ export default function FeedRequests() {
                   <Td right>{q.bags}</Td>
                   <Td className="text-[#5e6b66]">{q.by}</Td>
                   <Td>
-                    <Badge label={q.status} bg={b.bg} fg={b.fg} />
-                    {fulfilledOn(q.id) ? (
-                      <div className="mt-0.5 text-[11.5px] text-[#8d9893]">on {fmtD(fulfilledOn(q.id)!)}</div>
-                    ) : null}
+                    {q.status === "fulfilled" ? (
+                      <span className="text-[#5e6b66]">
+                        Issued{fulfilledOn(q.id) ? ` ${fmtD(fulfilledOn(q.id)!)}` : ""}
+                      </span>
+                    ) : (
+                      <Badge label={q.status} bg={b.bg} fg={b.fg} />
+                    )}
                   </Td>
                   <Td right>
                     {q.status === "pending" && answers ? (
                       <span className="whitespace-nowrap">
                         <PrimaryButton onClick={() => S.fulfilRequest(q)}>
-                          Fulfil → issue bags
+                          Issue bags
                         </PrimaryButton>
                         <button
                           onClick={() => S.declineRequest(q)}
@@ -172,10 +171,6 @@ export default function FeedRequests() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Fulfilling a request creates the internal sale at today&apos;s bag price
-        and flips the status — one transaction.
-      </Note>
     </>
   );
 }

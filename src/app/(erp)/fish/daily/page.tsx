@@ -8,7 +8,7 @@ import { addDays, feedByType, fmtD, fmtK, millFeed } from "@/lib/erp/derive";
 import { fishFeedPosition, fishSpeciesOf, fishStats, fmtG, waterIssues } from "@/lib/erp/fish";
 import { useErp } from "@/lib/erp/store";
 import type { FishWater } from "@/lib/erp/types";
-import { Card, DeleteButton, Entry, Note, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, DeleteButton, Entry, Help, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, DayInput, Drawer, FieldRow, FormError, SelectField, TextField } from "@/components/erp/Drawer";
 import { feedTypeName } from "@/components/erp/FeedTypes";
 import { EditFishDaily } from "@/components/erp/EditEntry";
@@ -24,8 +24,6 @@ const longDay = (iso: string) => {
   const d = new Date(`${iso}T00:00:00Z`);
   return `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 };
-/** The time a reading was entered, on the farm's clock. */
-const timeOf = (at?: string) => (at ? new Date(at).toLocaleTimeString("en-GB", { timeZone: "Africa/Lagos", hour: "2-digit", minute: "2-digit" }) : "");
 
 /** The pond icon: a fish in a pond. */
 function PondIcon() {
@@ -110,8 +108,8 @@ export default function FishDailyEntry() {
     for (const r of rows) {
       const l = lines[r.batch];
       const died = num(l?.died);
-      if (!Number.isInteger(died) || died < 0) return setMsg({ ok: false, text: `${r.pond ?? r.batch}: found dead is a whole number.` });
-      if (num(l?.feedKg) < 0) return setMsg({ ok: false, text: `${r.pond ?? r.batch}: feed can't be negative.` });
+      if (!Number.isInteger(died) || died < 0) return setMsg({ ok: false, text: `Found dead in ${r.pond ?? r.batch} must be a whole number.` });
+      if (num(l?.feedKg) < 0) return setMsg({ ok: false, text: `Feed for ${r.pond ?? r.batch} can't be negative.` });
       if (died > r.alive) return setMsg({ ok: false, text: `${r.batch} only has ${fmtK(r.alive)} fish.` });
     }
     if (totalKg > Math.max(0, feed.stockKg) + 1e-9) return setMsg({ ok: false, text: `Only ${fmtKg(Math.max(0, feed.stockKg), 1)} of fish feed on hand.` });
@@ -145,11 +143,10 @@ export default function FishDailyEntry() {
     setCheck(null);
   };
   const preview = check ? waterIssues({ tempC: read(check.tempC), ph: read(check.ph), oxygen: read(check.oxygen), ammonia: read(check.ammonia) }) : [];
-  const fishNow = rows.reduce((a, r) => a + r.alive, 0);
 
   return (
     <>
-      <Drawer open={check !== null} onClose={() => setCheck(null)} title="Record water check" sub="Fill in what you measured; leave the rest empty" onSubmit={() => void saveCheck()} submitLabel="Record">
+      <Drawer open={check !== null} onClose={() => setCheck(null)} title="Record water check" onSubmit={() => void saveCheck()} submitLabel="Record water check">
         {check ? (
           <>
             <SelectField label="Pond" value={check.pond || S.fishPonds[0]?.code || ""} onChange={(v) => setCheck({ ...check, pond: v })} options={S.fishPonds.map((p) => ({ label: p.code, value: p.code }))} />
@@ -182,13 +179,7 @@ export default function FishDailyEntry() {
         {/* The day, and which day */}
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 pt-6 pb-5 sm:px-8">
           <div className="flex flex-col gap-1.5">
-            <p className="text-[13px] text-[#8d9893]">
-              Fish <span className="px-1">/</span> <span className="text-[#5e6b66]">Daily entry</span>
-            </p>
             <h1 className="text-[26px] font-semibold leading-[32px] tracking-[-0.02em] text-[#111814] sm:text-[28px] sm:leading-[34px]">{longDay(date)}</h1>
-            <p className="text-[14px] text-[#5e6b66]">
-              {S.fishPonds.length} {S.fishPonds.length === 1 ? "pond" : "ponds"} · {fmtK(fishNow)} fish · feed and checks
-            </p>
           </div>
           <div className="flex items-center gap-1 rounded-[10px] bg-[#f3f5f4] p-1" role="radiogroup" aria-label="Day">
             {[
@@ -232,11 +223,10 @@ export default function FishDailyEntry() {
             <div className="min-w-0 flex-1">
               {rows.length === 0 ? (
                 <p className="border-t border-[#e8ecea] py-6 text-[14px] text-[#5e6b66]">
-                  No fish stocked. Stock a pond on{" "}
+                  No fish stocked yet.{" "}
                   <Link href="/fish/ponds" className="font-semibold text-[#055a5b]">
-                    Ponds &amp; stockings
+                    Stock a pond
                   </Link>
-                  .
                 </p>
               ) : (
                 <>
@@ -257,15 +247,19 @@ export default function FishDailyEntry() {
                         <div className="flex min-h-[46px] min-w-0 flex-1 items-start gap-3.5 pt-[3px]">
                           <PondIcon />
                           <div className="flex min-w-0 flex-col gap-[3px]">
-                            <p className="text-[15px] font-semibold text-[#111814]">
-                              {r.pond ?? r.batch} {r.pond ? <span className="font-normal text-[#8d9893]">· {r.batch}</span> : null}
+                            <p className="flex gap-2 text-[15px] font-semibold text-[#111814]">
+                              <span>{r.pond ?? r.batch}</span>
+                              {r.pond ? <span className="font-normal text-[#8d9893]">{r.batch}</span> : null}
                             </p>
-                            <p className="text-[13px] text-[#5e6b66]">
-                              {fishSpeciesOf(r.species).label} · {fmtK(r.alive)} fish · {fmtG(r.weightG)} · day {r.days}
+                            <p className="flex flex-wrap gap-x-3 text-[13px] text-[#5e6b66]">
+                              <span>{fishSpeciesOf(r.species).label}</span>
+                              <span>{fmtK(r.alive)} fish</span>
+                              <span>{fmtG(r.weightG)}</span>
                             </p>
                             {done ? (
-                              <p className="text-[12.5px] font-medium text-[#0e8a5f]">
-                                ✓ Saved {fmtKg(done.kg, 1)} feed{done.died ? ` · ${fmtK(done.died)} dead` : ""} — anything entered now is added
+                              <p className="flex items-center gap-1 text-[12.5px] font-medium text-[#0e8a5f]">
+                                ✓ Saved {fmtKg(done.kg, 1)} feed{done.died ? `, ${fmtK(done.died)} dead` : ""}
+                                <Help>Anything you enter now is added to it.</Help>
                               </p>
                             ) : null}
                             {bad ? (
@@ -273,7 +267,7 @@ export default function FishDailyEntry() {
                                 <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
                                   <path d="M6 1.5C6 1.5 2.5 5.4 2.5 7.6A3.5 3.5 0 0 0 9.5 7.6C9.5 5.4 6 1.5 6 1.5Z" fill="#c7264b" />
                                 </svg>
-                                {bad.text.startsWith("Oxygen") ? "Low oxygen — feed lightly" : bad.text}
+                                {bad.text.startsWith("Oxygen") ? "Low oxygen, feed lightly" : bad.text}
                               </span>
                             ) : null}
                           </div>
@@ -293,15 +287,12 @@ export default function FishDailyEntry() {
                             <span className={`md:hidden ${label}`}>Feed (kg)</span>
                             <input type="number" min={0} step="0.1" inputMode="decimal" aria-label={`${r.batch} Feed (kg)`} value={l.feedKg} onChange={(e) => set(r.batch, "feedKg", e.target.value)} placeholder="0" className={box} />
                             {prev ? (
-                              <span className="text-[12px] text-[#8d9893]">
-                                Yesterday {Math.round(prev.kg * 10) / 10}
+                              <span className="flex gap-2 text-[12px] text-[#8d9893]">
+                                <span>Yesterday {Math.round(prev.kg * 10) / 10}</span>
                                 {num(l.feedKg) !== Math.round(prev.kg * 10) / 10 ? (
-                                  <>
-                                    {" · "}
-                                    <button type="button" onClick={() => copyYesterday(r.batch)} className="font-medium text-[#055a5b] hover:underline">
-                                      use it
-                                    </button>
-                                  </>
+                                  <button type="button" onClick={() => copyYesterday(r.batch)} className="font-medium text-[#055a5b] hover:underline">
+                                    Use it
+                                  </button>
                                 ) : null}
                               </span>
                             ) : null}
@@ -314,9 +305,6 @@ export default function FishDailyEntry() {
                       </div>
                     );
                   })}
-                  <p className="pt-4 text-[13px] text-[#8d9893]">
-                    Saves every pond together — if one figure is refused, nothing is saved and the message says why.
-                  </p>
                 </>
               )}
             </div>
@@ -326,7 +314,7 @@ export default function FishDailyEntry() {
               <div className="flex flex-col gap-3 rounded-[14px] bg-[#f3f5f4] p-[18px]">
                 <div className="flex items-center justify-between">
                   <p className="text-[13px] text-[#5e6b66]">Feed on hand</p>
-                  <p className="text-[13px] text-[#8d9893]">{feed.daysCover ? `about ${feed.daysCover} days` : "no recent feeding"}</p>
+                  {feed.daysCover ? <p className="text-[13px] text-[#8d9893]">Lasts about {feed.daysCover} days</p> : null}
                 </div>
                 <p className="text-[28px] font-semibold tracking-[-0.02em] tabular-nums" style={{ color: feed.stockKg < 0 ? "#c7264b" : "#111814" }}>
                   {fmtK(Math.round(Math.max(0, feed.stockKg)))} <span className="text-[15px] font-normal text-[#5e6b66]">kg</span>
@@ -359,7 +347,10 @@ export default function FishDailyEntry() {
 
               <div className="flex flex-col px-0.5">
                 <div className="flex items-center justify-between pb-2">
-                  <p className="text-[15px] font-semibold text-[#111814]">{date === S.today ? "Water this morning" : `Water on ${fmtD(date)}`}</p>
+                  <p className="flex items-center gap-1 text-[15px] font-semibold text-[#111814]">
+                    {date === S.today ? "Water this morning" : `Water on ${fmtD(date)}`}
+                    <Help>If oxygen is under 3 mg/L, change water or aerate, and feed lightly until it recovers.</Help>
+                  </p>
                   {S.isAdmin || S.canDo("fish") ? (
                     <button
                       type="button"
@@ -369,7 +360,7 @@ export default function FishDailyEntry() {
                       }}
                       className="text-[13px] font-medium text-[#055a5b] hover:underline"
                     >
-                      Record check
+                      Record water check
                     </button>
                   ) : null}
                 </div>
@@ -379,7 +370,7 @@ export default function FishDailyEntry() {
                   const bad = issues.some((i) => i.tone === "bad");
                   const tone = !w ? "none" : bad ? "bad" : issues.length ? "warn" : "fine";
                   const parts = w
-                    ? [w.tempC !== undefined ? `${w.tempC} °C` : null, w.ph !== undefined ? `pH ${w.ph}` : null, w.oxygen !== undefined ? `O₂ ${w.oxygen}` : null, w.ammonia !== undefined ? `ammonia ${w.ammonia}` : null].filter(Boolean)
+                    ? [w.tempC !== undefined ? `${w.tempC} °C` : null, w.ph !== undefined ? `pH ${w.ph}` : null, w.oxygen !== undefined ? `oxygen ${w.oxygen}` : null, w.ammonia !== undefined ? `ammonia ${w.ammonia}` : null].filter(Boolean)
                     : [];
                   return (
                     <div key={p.code} className="flex items-center gap-2.5 border-t border-[#e8ecea] py-2.5 last:border-b">
@@ -388,14 +379,12 @@ export default function FishDailyEntry() {
                         style={tone === "none" ? { border: "1.5px solid #8d9893" } : { background: tone === "bad" ? "#c7264b" : tone === "warn" ? "#b8610f" : "#0e8a5f" }}
                       />
                       <span className="w-11 shrink-0 text-[14px] font-semibold text-[#111814]">{p.code}</span>
-                      <span title={parts.join(" · ")} className={`min-w-0 flex-1 truncate text-[13px] ${tone === "bad" ? "font-medium text-[#c7264b]" : tone === "warn" ? "text-[#b8610f]" : tone === "none" ? "text-[#8d9893]" : "text-[#5e6b66]"}`}>
-                        {w ? parts.join(" · ") || (w.changedPct ? `${w.changedPct}% water changed` : w.notes) : "Not checked"}
+                      <span title={parts.join(", ")} className={`min-w-0 flex-1 truncate text-[13px] ${tone === "bad" ? "font-medium text-[#c7264b]" : tone === "warn" ? "text-[#b8610f]" : tone === "none" ? "text-[#8d9893]" : "text-[#5e6b66]"}`}>
+                        {w ? parts.join(", ") || (w.changedPct ? `${w.changedPct}% water changed` : w.notes) : "Not checked"}
                       </span>
-                      <span className="text-[12px] text-[#8d9893]">{w ? timeOf(w.createdAt) : "—"}</span>
                     </div>
                   );
                 })}
-                <p className="pt-2 text-[12px] leading-[18px] text-[#8d9893]">Oxygen under 3 mg/L: change water or aerate, and feed lightly until it recovers.</p>
               </div>
             </aside>
           </div>
@@ -422,7 +411,7 @@ export default function FishDailyEntry() {
                   onClick={() => rows.filter((r) => !filledIn(r.batch) && !saved(r.batch)).forEach((r) => copyYesterday(r.batch))}
                   className="rounded-[10px] border border-[#d7dddb] bg-white px-4 py-[11px] text-[14px] font-medium text-[#111814] hover:bg-[#f7f8f7]"
                 >
-                  Same as yesterday
+                  Use yesterday's feed
                 </button>
               ) : null}
               <button
@@ -439,7 +428,7 @@ export default function FishDailyEntry() {
       </section>
 
       <Card className="mt-5 overflow-hidden">
-        <div className="px-4 pt-3.5 text-[14px] font-semibold text-[#111814]">Recorded</div>
+        <div className="px-4 pt-3.5 text-[14px] font-semibold text-[#111814]">Daily records</div>
         <div className="mt-2">
           <Table pager={log.pager}>
             <THead>
@@ -478,7 +467,6 @@ export default function FishDailyEntry() {
           </Table>
         </div>
       </Card>
-      <Note>Feed is entered in kg, as fish are fed by the scoop. Staff can enter up to a week back; admins correct a record with Edit.</Note>
     </>
   );
 }

@@ -9,7 +9,7 @@ import { grantsOf } from "@/lib/grants";
 import { getSession } from "@/lib/session";
 import { EmailLogTable } from "./EmailLogTable";
 
-export const metadata: Metadata = { title: "Email log — AFEMS" };
+export const metadata: Metadata = { title: "Email log" };
 
 /** Admin: every email the app tried to send, newest first. */
 export default async function EmailLogPage(props: PageProps<"/emails">) {

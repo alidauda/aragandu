@@ -7,7 +7,7 @@ import { batchEstimates, broilerBatchEstimates, fishBatchEstimates } from "@/lib
 import { fishSpeciesOf } from "@/lib/erp/fish";
 import { useErp } from "@/lib/erp/store";
 import { FinanceTabs } from "@/components/erp/FinanceTabs";
-import { Badge, Card, CardTitle, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Badge, Card, CardTitle, Help, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { Drawer, FieldRow, FormError, TextField } from "@/components/erp/Drawer";
 
 /** Each batch from purchase to selling its birds. */
@@ -44,28 +44,30 @@ export default function FinanceBatches() {
 
   return (
     <>
-      <PageHeader eyebrow="Finance" title="Batch estimate" sub="Cost of purchasing, every month's analysis, and selling the birds" />
+      <PageHeader
+        title="Batch estimate"
+        help="Each batch's figures since it arrived. Salaries and other shared costs aren't split between batches, so they're not included."
+      />
       <FinanceTabs />
 
       <Drawer
         open={edit !== null}
         onClose={() => setEdit(null)}
         title={`Costs of ${edit?.batch ?? "batch"}`}
-        sub="Seen only in Finance"
         onSubmit={() => void save()}
-        submitLabel="Save"
+        submitLabel="Save costs"
       >
         {edit ? (
           <FieldRow>
             <TextField
-              label="Cost of purchasing ₦"
+              label="Purchase cost (₦)"
               type="number"
               value={edit.purchaseCost}
               onChange={(v) => setEdit({ ...edit, purchaseCost: v })}
               placeholder="The whole batch"
             />
             <TextField
-              label="Expected price per bird ₦"
+              label="Expected price per bird (₦)"
               type="number"
               value={edit.birdPrice}
               onChange={(v) => setEdit({ ...edit, birdPrice: v })}
@@ -82,12 +84,17 @@ export default function FinanceBatches() {
             <Th>Batch</Th>
             <Th right>Purchase</Th>
             <Th right>Feed</Th>
-            <Th right>Its expenses</Th>
+            <Th right>Expenses</Th>
             <Th right>Eggs</Th>
             <Th right>Manure</Th>
             <Th right>Birds sold</Th>
             <Th right>Birds left</Th>
-            <Th right>Net</Th>
+            <Th right>
+              <span className="inline-flex items-center gap-1">
+                Net
+                <Help>Eggs, manure, birds sold and birds left at the expected price, minus purchase, feed and expenses.</Help>
+              </span>
+            </Th>
             <Th right />
           </THead>
           <tbody>
@@ -104,7 +111,7 @@ export default function FinanceBatches() {
                   <span className="font-semibold">{b.batch}</span>
                   {b.status === "closed" ? (
                     <span className="ml-2">
-                      <Badge label="closed" bg="#e8ecea" fg="#5e6b66" />
+                      <Badge label="Closed" bg="#e8ecea" fg="#5e6b66" />
                     </span>
                   ) : null}
                   <div className="text-[12px] text-[#8d9893]">{b.breed}</div>
@@ -125,7 +132,7 @@ export default function FinanceBatches() {
                   <span style={{ color: b.net < 0 ? "#c7264b" : "#016559" }}>
                     {b.net < 0 ? `(${fmtN(-b.net)})` : fmtN(b.net)}
                   </span>
-                  {b.complete ? null : <div className="text-[11.5px] font-normal text-[#9a6a12]">costs missing</div>}
+                  {b.complete ? null : <div className="text-[11.5px] font-normal text-[#9a6a12]">Costs missing</div>}
                 </Td>
                 <Td right>
                   {canEdit ? (
@@ -151,8 +158,12 @@ export default function FinanceBatches() {
         </Table>
       </Card>
       <Card className="mt-4 overflow-hidden [&_td]:px-2.5 [&_th]:px-2.5">
-        <div className="px-4 pt-3.5">
+        <div className="flex items-center gap-1 px-4 pt-3.5">
           <CardTitle>Broilers and Brooding batches</CardTitle>
+          <Help>
+            Feed is costed at the average price of each unit&apos;s feed. Processed chicken sales are shared out by
+            each batch&apos;s carcass weight. Birds Brooding sends on aren&apos;t counted as sales.
+          </Help>
         </div>
         <div className="mt-2">
           <Table pager={birdPage.pager}>
@@ -160,7 +171,7 @@ export default function FinanceBatches() {
               <Th>Batch</Th>
               <Th right>Purchase</Th>
               <Th right>Feed</Th>
-              <Th right>Its expenses</Th>
+              <Th right>Expenses</Th>
               <Th right>Sold live</Th>
               <Th right>Processed</Th>
               <Th right>Birds left</Th>
@@ -181,12 +192,13 @@ export default function FinanceBatches() {
                     <span className="font-semibold">{b.batch}</span>
                     {b.status === "closed" ? (
                       <span className="ml-2">
-                        <Badge label="closed" bg="#e8ecea" fg="#5e6b66" />
+                        <Badge label="Closed" bg="#e8ecea" fg="#5e6b66" />
                       </span>
                     ) : null}
-                    <div className="text-[12px] text-[#8d9893]">
-                      {b.unit === "brooding" ? "Brooding" : "Broilers"} · {b.breed}
-                      {b.sentOn ? ` · ${fmtK(b.sentOn)} sent on` : ""}
+                    <div className="flex flex-wrap gap-x-2 text-[12px] text-[#8d9893]">
+                      <span>{b.unit === "brooding" ? "Brooding" : "Broilers"}</span>
+                      <span>{b.breed}</span>
+                      {b.sentOn ? <span>{fmtK(b.sentOn)} sent on</span> : null}
                     </div>
                   </Td>
                   <Td right>{b.purchaseCost ? fmtN(b.purchaseCost) : "—"}</Td>
@@ -202,7 +214,7 @@ export default function FinanceBatches() {
                   </Td>
                   <Td right className="font-semibold">
                     <span style={{ color: b.net < 0 ? "#c7264b" : "#016559" }}>{b.net < 0 ? `(${fmtN(-b.net)})` : fmtN(b.net)}</span>
-                    {b.complete ? null : <div className="text-[11.5px] font-normal text-[#9a6a12]">costs missing</div>}
+                    {b.complete ? null : <div className="text-[11.5px] font-normal text-[#9a6a12]">Costs missing</div>}
                   </Td>
                   <Td right>
                     {canEdit ? (
@@ -233,12 +245,11 @@ export default function FinanceBatches() {
         open={fishEdit !== null}
         onClose={() => setFishEdit(null)}
         title={`Cost of ${fishEdit?.batch ?? "stocking"}`}
-        sub="Seen only in Finance"
         onSubmit={() => void saveFish()}
-        submitLabel="Save"
+        submitLabel="Save cost"
       >
         {fishEdit ? (
-          <TextField label="What the fingerlings cost ₦" type="number" value={fishEdit.purchaseCost} onChange={(v) => setFishEdit({ ...fishEdit, purchaseCost: v })} placeholder="The whole stocking" />
+          <TextField label="Fingerlings cost (₦)" type="number" value={fishEdit.purchaseCost} onChange={(v) => setFishEdit({ ...fishEdit, purchaseCost: v })} placeholder="The whole stocking" />
         ) : null}
         <FormError message={error} />
       </Drawer>
@@ -253,7 +264,12 @@ export default function FinanceBatches() {
               <Th right>Fingerlings</Th>
               <Th right>Feed</Th>
               <Th right>Sold</Th>
-              <Th right>Net so far</Th>
+              <Th right>
+                <span className="inline-flex items-center gap-1">
+                  Net so far
+                  <Help>Fish sold minus fingerlings and feed. Fish still in the pond count once they&apos;re sold.</Help>
+                </span>
+              </Th>
               <Th right />
             </THead>
             <tbody>
@@ -270,7 +286,7 @@ export default function FinanceBatches() {
                     <span className="font-semibold">{b.batch}</span>
                     {b.status === "closed" ? (
                       <span className="ml-2">
-                        <Badge label="closed" bg="#e8ecea" fg="#5e6b66" />
+                        <Badge label="Closed" bg="#e8ecea" fg="#5e6b66" />
                       </span>
                     ) : null}
                     <div className="text-[12px] text-[#8d9893]">{fishSpeciesOf(b.species).label}</div>
@@ -280,7 +296,7 @@ export default function FinanceBatches() {
                   <Td right>{fmtN(b.sales)}</Td>
                   <Td right className="font-semibold">
                     <span style={{ color: b.net < 0 ? "#c7264b" : "#016559" }}>{b.net < 0 ? `(${fmtN(-b.net)})` : fmtN(b.net)}</span>
-                    {b.complete ? null : <div className="text-[11.5px] font-normal text-[#9a6a12]">cost missing</div>}
+                    {b.complete ? null : <div className="text-[11.5px] font-normal text-[#9a6a12]">Cost missing</div>}
                   </Td>
                   <Td right>
                     {canEdit ? (
@@ -302,14 +318,6 @@ export default function FinanceBatches() {
           </Table>
         </div>
       </Card>
-      <Note>
-        Fish stockings: net so far = fish sold − fingerlings − feed (at the average price of Fish&apos;s feed); fish still in
-        the pond aren&apos;t counted until they&apos;re sold. Net = eggs + manure + birds sold + birds left at the expected price − purchase − feed − expenses set against the
-        batch. It adds up each month&apos;s analysis since the batch arrived. Salaries and other shared costs aren&apos;t split
-        between batches, so they aren&apos;t in here. Birds sold come from sales invoices linked to the batch. Broilers and
-        Brooding batches: feed is costed at the average price of their unit&apos;s feed, processed chicken sold is shared
-        out by the carcass each batch gave, and birds Brooding sent on aren&apos;t counted as sales.
-      </Note>
     </>
   );
 }

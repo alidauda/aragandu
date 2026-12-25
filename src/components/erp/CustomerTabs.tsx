@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-/** Registered buyers | Walk-in buyers. */
+/** Registered customers, then walk-in customers. */
 export function CustomerTabs() {
   const path = usePathname();
   const tabs = [
-    { href: "/customers", label: "Registered buyers" },
-    { href: "/customers/walk-in", label: "Walk-in buyers" },
+    { href: "/customers", label: "Registered customers" },
+    { href: "/customers/walk-in", label: "Walk-in customers" },
   ];
   return (
     <div className="mb-4 flex gap-1 border-b border-[#e8ecea]">

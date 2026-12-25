@@ -48,8 +48,8 @@ export function StoreDraw({
         value={item}
         onChange={(v) => onChange(v, qty)}
         options={[
-          { label: "Nothing drawn", value: "" },
-          ...items.map((i) => ({ label: `${i.name} — ${i.onHand.toLocaleString("en-US")} ${i.unit} at ${i.where}`, value: i.key })),
+          { label: "None", value: "" },
+          ...items.map((i) => ({ label: `${i.name} (${i.onHand.toLocaleString("en-US")} ${i.unit} at ${i.where})`, value: i.key })),
         ]}
       />
       {chosen ? <TextField label={`${qtyLabel} (${chosen.unit})`} type="number" value={qty} onChange={(v) => onChange(item, v)} /> : <div />}

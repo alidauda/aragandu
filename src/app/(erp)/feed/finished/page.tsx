@@ -15,7 +15,6 @@ import {
 } from "@/components/erp/Drawer";
 import { DIVISIONS, divisionBuyer } from "@/lib/erp/divisions";
 import {
-  Badge,
   Card,
   CardTitle,
   DeleteButton,
@@ -46,7 +45,6 @@ export default function FeedFinished() {
     date: "",
   });
   const product = S.products.find((p) => p.id === +form.product) ?? S.products[0];
-  const inStock = finPos.find((f) => f.id === product?.id)?.bags ?? 0;
 
   const start = () => {
     // Price pre-fills from the product's list price; it stays editable.
@@ -60,7 +58,7 @@ export default function FeedFinished() {
     const price = parseFloat(form.price);
     const internal = form.channel === "internal";
     if (!product) return setError("Add a feed product first.");
-    if (!internal && !form.buyer.trim()) return setError("Enter the buyer's name.");
+    if (!internal && !form.buyer.trim()) return setError("Enter the customer's name.");
     if (!Number.isInteger(bags) || bags <= 0) return setError("Enter a whole number of bags.");
     if (!price || price <= 0) return setError("Enter a price above 0.");
     setError("");
@@ -79,16 +77,13 @@ export default function FeedFinished() {
   return (
     <>
       <PageHeader
-        eyebrow="Feed Mill"
-        title="Finished & sales"
-        sub="Bags in store, and every sale that drew them down"
+        title="Finished feed and sales"
         action={S.canDo("feedsales") ? <NewButton onClick={start}>Record sale</NewButton> : null}
       />
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
         title="Record feed sale"
-        sub="The price typed here is the one this sale keeps"
         onSubmit={save}
         submitLabel="Record sale"
       >
@@ -101,19 +96,14 @@ export default function FeedFinished() {
           }}
           options={S.products.map((p) => ({ label: p.name, value: String(p.id) }))}
         />
-        {product ? (
-          <div className="-mt-2 text-[12px] text-[#8d9893]">
-            {fmtK(Math.max(0, inStock))} bags in stock
-          </div>
-        ) : null}
         <FieldRow>
           <SelectField
-            label="Channel"
+            label="Customer type"
             value={form.channel}
             onChange={(v) => setForm({ ...form, channel: v })}
             options={[
-              { label: "External buyer", value: "external" },
-              { label: "Internal (division)", value: "internal" },
+              { label: "Outside customer", value: "external" },
+              { label: "Farm division", value: "internal" },
             ]}
           />
           {form.channel === "internal" ? (
@@ -125,7 +115,7 @@ export default function FeedFinished() {
             />
           ) : (
             <TextField
-              label="Buyer"
+              label="Customer"
               value={form.buyer}
               onChange={(v) => setForm({ ...form, buyer: v })}
               placeholder="Green Acres Farm"
@@ -156,15 +146,14 @@ export default function FeedFinished() {
         {finPos.map((f) => (
           <Card key={f.id} className="px-5 py-4">
             <div className="text-[14.5px] font-bold">{f.name}</div>
-            <div className="text-xs text-[#8d9893]">
-              {f.sku} · {f.bag} kg bags
-            </div>
+            <div className="text-xs text-[#8d9893]">{f.bag} kg bags</div>
             <div className="mt-2.5 font-figure text-2xl text-[#055a5b]">
               {fmtK(Math.max(0, f.bags))}{" "}
               <span className="text-[13px] font-semibold text-[#8d9893]">bags</span>
             </div>
-            <div className="mt-0.5 text-[12.5px] text-[#5e6b66]">
-              {fmtK(f.produced)} kg produced · {fmtK(f.soldBags)} bags sold
+            <div className="mt-0.5 flex flex-wrap gap-x-3 text-[12.5px] text-[#5e6b66]">
+              <span>{fmtK(f.produced)} kg produced</span>
+              <span>{fmtK(f.soldBags)} bags sold</span>
             </div>
           </Card>
         ))}
@@ -179,10 +168,10 @@ export default function FeedFinished() {
             <THead>
               <Th>Date</Th>
               <Th>Product</Th>
-              <Th>Buyer</Th>
-              <Th>Channel</Th>
+              <Th>Customer</Th>
+              <Th>Customer type</Th>
               <Th right>Bags</Th>
-              <Th right>₦/bag</Th>
+              <Th right>Price / bag</Th>
               <Th right>Amount</Th>
               <Th right />
             </THead>
@@ -197,12 +186,8 @@ export default function FeedFinished() {
                     {S.products.find((p) => p.id === s.product)!.name}
                   </Td>
                   <Td>{s.buyer}</Td>
-                  <Td>
-                    <Badge
-                      label={s.channel}
-                      bg={s.channel === "internal" ? "#e8ecea" : "#e8f1fb"}
-                      fg={s.channel === "internal" ? "#5e6b66" : "#2f6fb0"}
-                    />
+                  <Td className="text-[#5e6b66]">
+                    {s.channel === "internal" ? "Farm division" : "Outside customer"}
                   </Td>
                   <Td right>{s.bags}</Td>
                   <Td right>{fmtK(s.price)}</Td>

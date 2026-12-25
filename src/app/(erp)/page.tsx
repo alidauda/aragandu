@@ -26,7 +26,7 @@ import { broilerFeedPosition, broilerStats, fmtKg } from "@/lib/erp/broilers";
 import { divisionSummary, monthlySummary } from "@/lib/erp/finance";
 import { fishFeedPosition, fishStats, latestWater, waterIssues } from "@/lib/erp/fish";
 import type { BirdUnit } from "@/lib/erp/types";
-import { Badge, Card, CardTitle, ForestTile, Kpi, Note } from "@/components/erp/ui";
+import { Badge, Card, CardTitle, ForestTile, Help, Kpi } from "@/components/erp/ui";
 import { Sticker, type StickerName } from "@/components/erp/Stickers";
 
 /** "Good morning, Ada" — by the farm's clock. */
@@ -39,14 +39,6 @@ function greeting(name: string) {
   // "A. Folawiyo" reads better whole than as "A.".
   return `${part}, ${first.replace(".", "").length > 2 ? first : name.trim()}`;
 }
-
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-/** "Wednesday, 23 December" */
-const longDate = (iso: string) => {
-  const d = new Date(`${iso}T00:00:00Z`);
-  return `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
-};
 
 /**
  * The whole farm at a glance — for the owner and farm-wide members: every
@@ -132,7 +124,6 @@ export default function CentralDashboard() {
   const debt = blockingDebt(S.invoices, S.weekStart);
   const debtRows = Object.entries(debt).map(([cid, owed]) => ({
     name: S.customers.find((c) => c.id === +cid)?.name ?? "—",
-    sub: `${S.invoices.filter((v) => v.status === "pending" && v.cust === +cid && v.date < S.weekStart).length} unpaid invoices`,
     owed: fmtN(owed),
   }));
 
@@ -166,7 +157,7 @@ export default function CentralDashboard() {
     ...(can("eggsales") && pendingOrders ? [{ text: `${pendingOrders} paid egg orders waiting`, href: "/layers/orders", tone: "warn" as const }] : []),
     ...(can("requests") && pendingReqs ? [{ text: `${pendingReqs} feed requests waiting at the mill`, href: "/feed/requests", tone: "warn" as const }] : []),
     ...(can("layers") && pendingWriteOffs ? [{ text: `${pendingWriteOffs} egg write-offs to review`, href: "/layers/egg-inventory", tone: "warn" as const }] : []),
-    ...(debtRows.length && can("customers") ? [{ text: `${debtRows.length} buyers on debt hold`, href: "/customers", tone: "bad" as const }] : []),
+    ...(debtRows.length && can("customers") ? [{ text: `${debtRows.length} customers on debt hold`, href: "/customers", tone: "bad" as const }] : []),
   ];
 
   // Recent activity, merged across ledgers, newest first.
@@ -186,7 +177,7 @@ export default function CentralDashboard() {
   S.invoices.slice(0, 4).forEach((v) =>
     acts.push({
       d: v.date,
-      text: `${v.name} — ${v.product} × ${v.qty} (${fmtN(v.qty * v.price)})`,
+      text: `${v.name} bought ${fmtK(v.qty)} ${v.product.toLowerCase()} for ${fmtN(v.qty * v.price)}`,
       tag: v.status === "paid" ? "Paid" : "Invoice",
       tone: v.status === "paid" ? "g" : "a",
     })
@@ -197,10 +188,10 @@ export default function CentralDashboard() {
 
   // Feed on hand everywhere: finished at the mill, and in each division's store.
   const feedStores = [
-    ...(can("layers") ? [{ name: "Layers", kg: Math.max(0, layersFeed.stockKg), cover: layersFeed.daysCover }] : []),
-    ...(can("broilers") ? [{ name: "Broilers", kg: Math.max(0, broilers.feed.stockKg), cover: broilers.feed.daysCover }] : []),
-    ...(can("brooding") ? [{ name: "Brooding", kg: Math.max(0, brooding.feed.stockKg), cover: brooding.feed.daysCover }] : []),
-    ...(can("ruminants") ? [{ name: "Ruminants", kg: Math.max(0, ruminantFeed), cover: 0 }] : []),
+    ...(can("layers") ? [{ name: "Layers", kg: Math.max(0, layersFeed.stockKg) }] : []),
+    ...(can("broilers") ? [{ name: "Broilers", kg: Math.max(0, broilers.feed.stockKg) }] : []),
+    ...(can("brooding") ? [{ name: "Brooding", kg: Math.max(0, brooding.feed.stockKg) }] : []),
+    ...(can("ruminants") ? [{ name: "Ruminants", kg: Math.max(0, ruminantFeed) }] : []),
   ];
   const allFeedKg = (can("feed") ? finishedKg : 0) + sum(feedStores, (f) => f.kg);
   const birdsOnFarm = (can("layers") ? layerBirds : 0) + (can("broilers") ? birdsIn(broilers) : 0) + (can("brooding") ? birdsIn(brooding) : 0);
@@ -232,6 +223,7 @@ export default function CentralDashboard() {
   const dayIn = days.map((d) => sum(S.payments.filter((p) => p.date === d && p.method !== "credit"), (p) => p.amount));
   const top = Math.max(1, ...daySales, ...dayIn);
 
+  const feedLeft = (cover: number, kg: number) => `${cover ? `${cover} days` : fmtBags(Math.max(0, kg), S.feedBagKg)} of feed`;
   const divisions: {
     key: string;
     href: string;
@@ -239,26 +231,26 @@ export default function CentralDashboard() {
     label: string;
     figure: string;
     unit: string;
-    line: string;
+    lines: string[];
     bad?: boolean;
   }[] = [
     ...(can("layers")
-      ? [{ key: "layers", href: "/layers", sticker: "egg" as const, label: "Layers", figure: fmtK(Math.floor(eggsToday / S.eggsPerCrate)), unit: "crates today", line: `${latest?.pct != null ? `${latest.pct.toFixed(0)}% laying · ` : ""}feed ${layersFeed.daysCover ? `${layersFeed.daysCover} days` : fmtBags(Math.max(0, layersFeed.stockKg), S.feedBagKg)}`, bad: !!layersFeed.daysCover && layersFeed.daysCover < 7 }]
+      ? [{ key: "layers", href: "/layers", sticker: "egg" as const, label: "Layers", figure: fmtK(Math.floor(eggsToday / S.eggsPerCrate)), unit: "crates today", lines: [...(latest?.pct != null ? [`${latest.pct.toFixed(0)}% laying`] : []), feedLeft(layersFeed.daysCover, layersFeed.stockKg)], bad: !!layersFeed.daysCover && layersFeed.daysCover < 7 }]
       : []),
     ...(can("broilers")
-      ? [{ key: "broilers", href: "/broilers", sticker: "chick" as const, label: "Broilers", figure: fmtK(birdsIn(broilers)), unit: "birds", line: `${broilers.stats[0]?.ageDays != null ? `Day ${broilers.stats[0].ageDays} · ` : ""}${weighted(broilers) ? `${fmtKg(weighted(broilers), 2)} · ` : ""}feed ${broilers.feed.daysCover ? `${broilers.feed.daysCover} days` : fmtBags(Math.max(0, broilers.feed.stockKg), S.feedBagKg)}`, bad: !!broilers.feed.daysCover && broilers.feed.daysCover < 7 }]
+      ? [{ key: "broilers", href: "/broilers", sticker: "chick" as const, label: "Broilers", figure: fmtK(birdsIn(broilers)), unit: "birds", lines: [...(broilers.stats[0]?.ageDays != null ? [`Day ${broilers.stats[0].ageDays}`] : []), ...(weighted(broilers) ? [fmtKg(weighted(broilers), 2)] : []), feedLeft(broilers.feed.daysCover, broilers.feed.stockKg)], bad: !!broilers.feed.daysCover && broilers.feed.daysCover < 7 }]
       : []),
     ...(can("brooding")
-      ? [{ key: "brooding", href: "/brooding", sticker: "brooding" as const, label: "Brooding", figure: fmtK(birdsIn(brooding)), unit: "chicks", line: `${fmtK(dispatchedMonth)} sent on this month`, bad: !!brooding.feed.daysCover && brooding.feed.daysCover < 7 }]
+      ? [{ key: "brooding", href: "/brooding", sticker: "brooding" as const, label: "Brooding", figure: fmtK(birdsIn(brooding)), unit: "chicks", lines: [`${fmtK(dispatchedMonth)} sent on this month`], bad: !!brooding.feed.daysCover && brooding.feed.daysCover < 7 }]
       : []),
     ...(can("fish")
-      ? [{ key: "fish", href: "/fish", sticker: "fish" as const, label: "Fish", figure: fmtK(sum(fishNow, (b) => b.alive)), unit: "fish", line: badPonds.length ? `Water needs attention in ${badPonds.map((p) => p.code).join(", ")}` : `${fmtKg(sum(fishNow, (b) => b.biomassKg), 0)} in the ponds`, bad: badPonds.length > 0 }]
+      ? [{ key: "fish", href: "/fish", sticker: "fish" as const, label: "Fish", figure: fmtK(sum(fishNow, (b) => b.alive)), unit: "fish", lines: [badPonds.length ? `Water needs attention in ${badPonds.map((p) => p.code).join(", ")}` : `${fmtKg(sum(fishNow, (b) => b.biomassKg), 0)} in the ponds`], bad: badPonds.length > 0 }]
       : []),
     ...(can("ruminants")
-      ? [{ key: "ruminants", href: "/ruminants", sticker: "cow" as const, label: "Ruminants", figure: fmtK(herd.length), unit: "animals", line: `${fmtK(S.animals.filter((a) => a.source === "born" && inMonth(a.joined)).length)} born · ${fmtK(S.animals.filter((a) => a.status === "sold" && inMonth(a.leftOn)).length)} sold this month` }]
+      ? [{ key: "ruminants", href: "/ruminants", sticker: "cow" as const, label: "Ruminants", figure: fmtK(herd.length), unit: "animals", lines: [`${fmtK(S.animals.filter((a) => a.source === "born" && inMonth(a.joined)).length)} born this month`, `${fmtK(S.animals.filter((a) => a.status === "sold" && inMonth(a.leftOn)).length)} sold this month`] }]
       : []),
     ...(can("feed")
-      ? [{ key: "feed", href: "/feed", sticker: "feed" as const, label: "Feed mill", figure: fmtK(Math.round(finishedKg / S.feedBagKg)), unit: "bags ready", line: lowIngredients.length ? `${lowIngredients.length} ${lowIngredients.length === 1 ? "ingredient" : "ingredients"} low${pendingReqs ? ` · ${pendingReqs} requests waiting` : ""}` : `${fmtK(madeMonth)} kg made this month${pendingReqs ? ` · ${pendingReqs} requests waiting` : ""}`, bad: lowIngredients.length > 0 }]
+      ? [{ key: "feed", href: "/feed", sticker: "feed" as const, label: "Feed mill", figure: fmtK(Math.round(finishedKg / S.feedBagKg)), unit: "bags ready", lines: [lowIngredients.length ? `${lowIngredients.length} ${lowIngredients.length === 1 ? "ingredient" : "ingredients"} low` : `${fmtK(madeMonth)} kg made this month`, ...(pendingReqs ? [`${pendingReqs} requests waiting`] : [])], bad: lowIngredients.length > 0 }]
       : []),
   ];
   const ATT_ICON = { bad: "#c7264b", warn: "#b8610f" } as const;
@@ -267,35 +259,29 @@ export default function CentralDashboard() {
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-[13px] text-[#8d9893]">{longDate(S.today)}</div>
-          <h1 className="font-display mt-1 text-[26px] leading-[1.2] text-[#111814] md:text-[28px]">{greeting(S.viewer.name)}</h1>
-          <p className="mt-1.5 text-[14px] text-[#5e6b66]">
-            {divisions.length} {divisions.length === 1 ? "division" : "divisions"}
-            {records.length ? ` · ${records.filter((r) => r.done).length} of ${records.length} daily records in` : ""} ·{" "}
-            {attention.length ? `${attention.length} ${attention.length === 1 ? "thing needs" : "things need"} you` : "nothing waiting"}
-          </p>
+          <h1 className="font-display text-[26px] leading-[1.2] text-[#111814] md:text-[28px]">{greeting(S.viewer.name)}</h1>
         </div>
         {finance ? (
           <Link href="/report?period=month" className="inline-flex items-center gap-2 rounded-[10px] border border-[#d7ddda] bg-white px-3.5 py-2 text-[13px] font-medium text-[#111814] hover:bg-[#f7f8f7]">
-            <Download size={14} /> Monthly report
+            <Download size={14} /> Download monthly report
           </Link>
         ) : null}
       </div>
 
       <div className="stagger grid grid-cols-2 gap-3 xl:grid-cols-[1.3fr_1fr_1fr_1fr] [&>*:first-child]:col-span-2 xl:[&>*:first-child]:col-span-1">
         {farmNet !== null ? (
-          <ForestTile label={`${farmNet < 0 ? "Loss" : "Profit"} this month so far`} value={money(farmNet)} sub="every division, after every cost" />
+          <ForestTile label={`${farmNet < 0 ? "Loss" : "Profit"} this month`} value={money(farmNet)} help="Every division, after every cost." />
         ) : can("money") || can("eggsales") ? (
-          <ForestTile label="Sales this month" value={fmtN(salesMonth)} sub={`${fmtN(collectedMonth)} collected`} />
+          <ForestTile label="Sales this month" value={fmtN(salesMonth)} help={`${fmtN(collectedMonth)} paid in.`} />
         ) : null}
-        {can("money") || can("eggsales") ? <Kpi label="Sales" value={fmtN(salesMonth)} sub={`${fmtN(collectedMonth)} collected`} /> : null}
+        {can("money") || can("eggsales") ? <Kpi label="Sales" value={fmtN(salesMonth)} help={`${fmtN(collectedMonth)} paid in.`} /> : null}
         {costsMonth !== null ? (
-          <Kpi label="Costs" value={fmtN(costsMonth)} sub={layersMonth && costsMonth ? `Feed is ${Math.round((100 * (layersMonth.totals.feedCost + (growers?.feedCost ?? 0) + (divisionsMonth?.total.feedCost ?? 0))) / costsMonth)}% of it` : undefined} />
+          <Kpi label="Costs" value={fmtN(costsMonth)} help={layersMonth && costsMonth ? `Feed is ${Math.round((100 * (layersMonth.totals.feedCost + (growers?.feedCost ?? 0) + (divisionsMonth?.total.feedCost ?? 0))) / costsMonth)}% of costs.` : undefined} />
         ) : (
-          <Kpi label="Birds on the farm" value={fmtK(birdsOnFarm)} sub={can("ruminants") ? `and ${fmtK(herd.length)} ruminants` : "layers, broilers and brooding"} />
+          <Kpi label="Birds on the farm" value={fmtK(birdsOnFarm)} help="Layers, broilers and brooding." />
         )}
         {can("money") || can("customers") ? (
-          <Kpi label="Owed to the farm" value={fmtN(receivables)} sub={debtRows.length ? `${debtRows.length} ${debtRows.length === 1 ? "buyer" : "buyers"} on debt hold` : `${S.invoices.filter((v) => v.status === "pending").length} unpaid invoices`} color={debtRows.length ? "#b8610f" : "#111814"} />
+          <Kpi label="Owed to the farm" value={fmtN(receivables)} color={debtRows.length ? "#b8610f" : "#111814"} />
         ) : null}
       </div>
 
@@ -313,15 +299,19 @@ export default function CentralDashboard() {
                 <div className="flex items-center gap-2.5">
                   <Sticker name={d.sticker} size={34} />
                   <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-[#111814]">{d.label}</span>
-                  {done !== undefined ? (
-                    <span className={`rounded-full px-2 py-0.5 text-[11.5px] font-medium ${done ? "bg-[#e2f5ec] text-[#0e8a5f]" : "bg-[#fdf0e3] text-[#b8610f]"}`}>{done ? "In" : "Due"}</span>
+                  {done === false ? (
+                    <span className="rounded-full bg-[#fdf0e3] px-2 py-0.5 text-[11.5px] font-medium text-[#b8610f]">Due</span>
                   ) : null}
                 </div>
                 <div>
                   <div className="font-figure text-[22px] leading-[26px] text-[#111814]">
                     {d.figure} <span className="text-[13px] font-normal tracking-normal text-[#8d9893]">{d.unit}</span>
                   </div>
-                  <div className={`mt-1 line-clamp-2 text-[12px] leading-4 ${d.bad ? "text-[#c7264b]" : "text-[#8d9893]"}`}>{d.line}</div>
+                  <div className={`mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[12px] leading-4 ${d.bad ? "text-[#c7264b]" : "text-[#8d9893]"}`}>
+                    {d.lines.map((l) => (
+                      <span key={l}>{l}</span>
+                    ))}
+                  </div>
                 </div>
                 {profit !== null ? (
                   <div className="mt-auto flex items-baseline justify-between border-t border-[#e8ecea] pt-2.5 text-[12px]">
@@ -339,10 +329,7 @@ export default function CentralDashboard() {
         {can("money") || can("eggsales") ? (
           <Card className="px-5 py-[18px]">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <CardTitle>Money in, day by day</CardTitle>
-                <div className="mt-0.5 text-[13px] text-[#8d9893]">Sales each day this month, and what was paid in</div>
-              </div>
+              <CardTitle>Paid in each day</CardTitle>
               <div className="flex items-center gap-4 text-[12px] text-[#5e6b66]">
                 <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-[#9cc9c6]" /> Sales</span>
                 <span className="flex items-center gap-1.5"><span className="h-0.5 w-3.5 bg-[#b8610f]" /> Paid in</span>
@@ -367,12 +354,9 @@ export default function CentralDashboard() {
         )}
 
         <Card className="px-5 py-[18px]">
-          <div className="flex items-baseline justify-between">
-            <CardTitle>Needs you</CardTitle>
-            <span className="text-[12px] text-[#8d9893]">{attention.length ? `${attention.length} ${attention.length === 1 ? "thing" : "things"}` : "all clear"}</span>
-          </div>
+          <CardTitle>Needs you</CardTitle>
           <div className="mt-2.5">
-            {attention.length === 0 ? <div className="border-t border-[#e8ecea] py-3 text-[13px] text-[#8d9893]">Nothing waiting. All clear.</div> : null}
+            {attention.length === 0 ? <div className="border-t border-[#e8ecea] py-3 text-[13px] text-[#8d9893]">Nothing needs you.</div> : null}
             {attention.map((a) => (
               <Link key={a.text} href={a.href} className="flex items-center gap-3 border-t border-[#e8ecea] py-2.5 text-[13.5px] hover:bg-[#fbfcfb]">
                 <span className="grid size-7 shrink-0 place-items-center rounded-lg" style={{ background: a.tone === "bad" ? "#fde8ec" : "#fdf0e3" }}>
@@ -419,9 +403,7 @@ export default function CentralDashboard() {
                 : null}
               {feedStores.map((f) => (
                 <div key={f.name} className="flex items-baseline justify-between border-t border-[#e8ecea] py-[7px] text-[13.5px]">
-                  <span>
-                    {f.name} store {f.cover ? <span className="text-[12px] text-[#8d9893]">about {f.cover} days</span> : null}
-                  </span>
+                  <span>{f.name} store</span>
                   <span className="font-data font-semibold">{fmtBags(f.kg, S.feedBagKg)}</span>
                 </div>
               ))}
@@ -430,19 +412,18 @@ export default function CentralDashboard() {
 
           {debtRows.length ? (
             <Card className="px-5 py-[18px]">
-              <CardTitle>Blocking debt</CardTitle>
+              <div className="flex items-center gap-1">
+                <CardTitle>Customers on debt hold</CardTitle>
+                <Help>Unpaid invoices from before this week stop a customer placing new orders.</Help>
+              </div>
               <div className="mt-2.5">
                 {debtRows.map((d) => (
                   <div key={d.name} className="flex items-center justify-between border-t border-[#e8ecea] py-[8px]">
-                    <div>
-                      <div className="text-[13.5px] font-medium">{d.name}</div>
-                      <div className="text-xs text-[#8d9893]">{d.sub}</div>
-                    </div>
+                    <div className="text-[13.5px] font-medium">{d.name}</div>
                     <div className="text-[13.5px] font-semibold tabular-nums text-[#c7264b]">{d.owed}</div>
                   </div>
                 ))}
               </div>
-              <Note>Unpaid invoices from before this week block new portal orders.</Note>
             </Card>
           ) : null}
         </div>

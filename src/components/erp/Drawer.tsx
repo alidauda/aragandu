@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 
-import { addDays, fmtD } from "@/lib/erp/derive";
+import { addDays } from "@/lib/erp/derive";
 import { useErp, useErpSaving } from "@/lib/erp/store";
 
 /**
@@ -183,14 +183,10 @@ export function DayField({
   onChange: (v: string) => void;
   label?: string;
 }) {
-  const S = useErp();
   return (
     <label className="block min-w-0">
       <div className={labelCls}>{label}</div>
       <DayInput value={value} onChange={onChange} className={inputCls} />
-      {value && value !== S.today ? (
-        <div className="mt-1 text-[12px] font-semibold text-[#9a6a12]">Recording for {fmtD(value)}, not today</div>
-      ) : null}
     </label>
   );
 }

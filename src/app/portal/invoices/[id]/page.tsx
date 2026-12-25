@@ -7,7 +7,7 @@ import { loadInvoice } from "@/lib/invoice-data";
 import { portalBase } from "@/lib/portal-host";
 import { getSession } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Invoice — Argandu Farms" };
+export const metadata: Metadata = { title: "Argandu Farms invoice" };
 
 /** A buyer's own invoice. Anyone else's is a 404, not a hint it exists. */
 export default async function BuyerInvoicePage(props: PageProps<"/portal/invoices/[id]">) {
@@ -25,7 +25,7 @@ export default async function BuyerInvoicePage(props: PageProps<"/portal/invoice
       actions={
         <>
           <a href={`${await portalBase()}/payments`} className="rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2 text-sm font-semibold text-[#5e6b66]">
-            ← Back
+            Back to payments
           </a>
           <PrintButton />
         </>

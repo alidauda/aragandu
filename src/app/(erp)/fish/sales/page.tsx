@@ -8,7 +8,7 @@ import { FISH_PRODUCTS, fishAlive, fishSpeciesOf, fishStats, fmtG } from "@/lib/
 import { useErp } from "@/lib/erp/store";
 import { receiptsOf, usePayments } from "@/components/erp/PaymentDrawer";
 import { ReceiptChip, StaffUpload } from "@/components/erp/Receipts";
-import { Badge, Card, DeleteButton, Kpi, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Badge, Card, DeleteButton, Kpi, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
 
 const blank = { batch: "", cust: "", walkIn: "", fish: "", kg: "", pricing: "kg", price: "", paid: "", reference: "", date: "" };
@@ -45,8 +45,8 @@ export default function FishSales() {
 
   const save = async () => {
     if (!form) return;
-    if (form.cust === "" && !S.walkIns) return setError("Choose a registered buyer: walk-in sales are switched off.");
-    if (form.cust === "" && !form.walkIn.trim()) return setError("Choose the buyer, or enter the walk-in buyer's name.");
+    if (form.cust === "" && !S.walkIns) return setError("Choose a registered customer: walk-in sales are switched off.");
+    if (form.cust === "" && !form.walkIn.trim()) return setError("Choose the customer, or enter the walk-in customer's name.");
     if (!batch) return setError("Stock a pond first.");
     if (!Number.isInteger(fish) || fish <= 0) return setError("Enter how many fish were sold.");
     if (fish > left(batch)) return setError(`${batch} only has ${fmtK(left(batch))} fish.`);
@@ -71,9 +71,7 @@ export default function FishSales() {
   return (
     <>
       <PageHeader
-        eyebrow="Fish"
         title="Sales"
-        sub="Fish harvested and sold, each on an invoice"
         action={
           <NewButton
             onClick={() => {
@@ -87,7 +85,7 @@ export default function FishSales() {
       />
       {pay.drawer}
 
-      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record sale" sub="The fish come off their stocking" onSubmit={() => void save()} submitLabel="Record sale">
+      <Drawer open={form !== null} onClose={() => setForm(null)} title="Record sale" onSubmit={() => void save()} submitLabel="Record sale">
         {form ? (
           <>
             <SelectField
@@ -96,16 +94,16 @@ export default function FishSales() {
               onChange={(v) => setForm({ ...form, batch: v })}
               options={active.map((b) => {
                 const s = stats.find((x) => x.batch === b.batch);
-                return { label: `${b.batch}${b.pond ? ` · ${b.pond}` : ""} (${fmtK(left(b.batch))} ${fishSpeciesOf(b.species).label.toLowerCase()}, about ${fmtG(s?.weightG)})`, value: b.batch };
+                return { label: `${b.batch}${b.pond ? ` in ${b.pond}` : ""} (${fmtK(left(b.batch))} ${fishSpeciesOf(b.species).label.toLowerCase()}, about ${fmtG(s?.weightG)})`, value: b.batch };
               })}
             />
             <SelectField
-              label="Buyer"
+              label="Customer"
               value={form.cust}
               onChange={(v) => setForm({ ...form, cust: v })}
-              options={[{ label: S.walkIns ? "Walk-in buyer" : "Choose a buyer…", value: "" }, ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))]}
+              options={[{ label: S.walkIns ? "Walk-in customer" : "Choose a customer…", value: "" }, ...S.customers.filter((c) => !c.archived).map((c) => ({ label: c.name, value: String(c.id) }))]}
             />
-            {form.cust === "" && S.walkIns ? <TextField label="Walk-in buyer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} placeholder="Mama Ngozi" /> : null}
+            {form.cust === "" && S.walkIns ? <TextField label="Walk-in customer's name" value={form.walkIn} onChange={(v) => setForm({ ...form, walkIn: v })} placeholder="Mama Ngozi" /> : null}
             <FieldRow>
               <TextField label="Fish" type="number" value={form.fish} onChange={(v) => setForm({ ...form, fish: v })} placeholder="300" />
               <TextField label="Their weight (kg)" type="number" value={form.kg} onChange={(v) => setForm({ ...form, kg: v })} placeholder="330" />
@@ -123,9 +121,11 @@ export default function FishSales() {
               <TextField label={form.pricing === "kg" ? "Price per kg ₦" : "Price per fish ₦"} type="number" value={form.price} onChange={(v) => setForm({ ...form, price: v })} placeholder={form.pricing === "kg" ? "3000" : "3500"} />
             </FieldRow>
             {kg > 0 && price > 0 ? (
-              <div className="-mt-1 text-[13px] text-[#5e6b66]">
-                {fish > 0 ? `${fmtG((1000 * kg) / fish)} a fish · ` : ""}
-                <span className="font-semibold">{fmtN(total)}</span> in all
+              <div className="-mt-1 flex flex-wrap gap-x-4 text-[13px] text-[#5e6b66]">
+                {fish > 0 ? <span>{fmtG((1000 * kg) / fish)} a fish</span> : null}
+                <span>
+                  <span className="font-semibold">{fmtN(total)}</span> in all
+                </span>
               </div>
             ) : null}
             {money ? (
@@ -151,16 +151,16 @@ export default function FishSales() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <Kpi label="Sold this month" value={fmtN(monthInvoices.reduce((a, v) => a + v.qty * v.price, 0))} sub={`${fmtK(soldFish)} fish · ${fmtKg(soldKg, 0)}`} color="#055a5b" />
-        <Kpi label="Average fish sold" value={soldFish ? fmtG((1000 * soldKg) / soldFish) : "—"} sub="this month" />
-        <Kpi label="Owed" value={fmtN(owed)} sub="on these invoices" color={owed ? "#9a6a12" : undefined} />
+        <Kpi label="Sold this month" value={fmtN(monthInvoices.reduce((a, v) => a + v.qty * v.price, 0))} color="#055a5b" />
+        <Kpi label="Average fish sold" value={soldFish ? fmtG((1000 * soldKg) / soldFish) : "—"} help="Average weight of a fish sold this month." />
+        <Kpi label="Owed" value={fmtN(owed)} color={owed ? "#9a6a12" : undefined} />
       </div>
 
       <Card className="overflow-hidden [&_td]:px-2.5 [&_th]:px-2.5">
         <Table pager={paged.pager}>
           <THead>
             <Th>Date</Th>
-            <Th>Buyer</Th>
+            <Th>Customer</Th>
             <Th>What</Th>
             <Th right>Fish</Th>
             <Th right>Weight</Th>
@@ -205,7 +205,7 @@ export default function FishSales() {
                     {v.status === "pending" && v.paid > 0 ? <div className="text-[11.5px] font-normal text-[#9a6a12]">{fmtN(balance(v))} due</div> : null}
                   </Td>
                   <Td>
-                    <Badge label={v.status === "pending" ? (v.paid > 0 ? "part-paid" : v.cust === null ? "cash due" : "pending") : "paid"} bg={b.bg} fg={b.fg} />
+                    {v.status === "pending" ? <Badge label={v.paid > 0 ? "part-paid" : v.cust === null ? "cash due" : "pending"} bg={b.bg} fg={b.fg} /> : null}
                     <ReceiptChip proofs={receiptsOf(S.proofs, v)} />
                     {v.status === "pending" ? (
                       <div className="mt-0.5">
@@ -230,10 +230,6 @@ export default function FishSales() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Weigh the fish even when selling by the fish: it gives the weight sold and the FCR. A registered buyer gets the
-        invoice by email and sees it in their portal. Only an admin records money received.
-      </Note>
     </>
   );
 }

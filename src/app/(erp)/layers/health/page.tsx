@@ -9,7 +9,6 @@ import {
   Card,
   CardTitle,
   DeleteButton,
-  Note,
   PageHeader,
   Recorded,
   Table,
@@ -81,8 +80,8 @@ export default function LayersHealth() {
   const saveVax = async () => {
     const qty = vax.qty.trim() ? Number(vax.qty) : 0;
     const done = vax.status === "done";
-    if (!vaxItem) return setVaxError("Add a medication item to the central store first.");
-    if (!vaxBatch) return setVaxError("There's no active batch to vaccinate.");
+    if (!vaxItem) return setVaxError("Add a medication to Inventory first.");
+    if (!vaxBatch) return setVaxError("There's no active flock to vaccinate.");
     if (!vaxHouse) return setVaxError("Add a house first.");
     if (!Number.isFinite(qty) || qty < 0) return setVaxError("Quantity must be 0 or more.");
     if (done && qty <= 0) return setVaxError("Enter the quantity used.");
@@ -118,8 +117,8 @@ export default function LayersHealth() {
 
   const saveMed = async () => {
     const qty = med.qty.trim() ? Number(med.qty) : 0;
-    if (!medItem) return setMedError("Add a medication item to the central store first.");
-    if (!medBatch) return setMedError("There's no active batch to treat.");
+    if (!medItem) return setMedError("Add a medication to Inventory first.");
+    if (!medBatch) return setMedError("There's no active flock to treat.");
     if (!med.reason.trim()) return setMedError("Enter the reason.");
     if (!med.dosage.trim()) return setMedError("Enter the dosage.");
     if (!Number.isFinite(qty) || qty < 0) return setMedError("Quantity must be 0 or more.");
@@ -143,9 +142,8 @@ export default function LayersHealth() {
   return (
     <>
       <PageHeader
-        eyebrow="Layers"
         title="Health"
-        sub="Vaccination and medication, drawn from the central store"
+        help="Doses are taken from the Layers store. A medication with an egg withdrawal period holds back that house's eggs until it ends."
         action={
           <>
             <NewButton
@@ -172,22 +170,21 @@ export default function LayersHealth() {
         open={openVax}
         onClose={() => setOpenVax(false)}
         title="Record vaccination"
-        sub="A dose given draws the vaccine from the Layers store location"
         onSubmit={saveVax}
         submitLabel="Record vaccination"
       >
         <SelectField
-          label="Vaccine (central store)"
+          label="Vaccine"
           value={String(vaxItem?.id ?? "")}
           onChange={(v) => setVax({ ...vax, item: v })}
           options={meds.map((m) => ({
-            label: m.expiresOn && m.expiresOn < S.today ? `${m.name} — expired` : m.name,
+            label: m.expiresOn && m.expiresOn < S.today ? `${m.name} (expired)` : m.name,
             value: String(m.id),
           }))}
         />
         <FieldRow>
           <SelectField
-            label="Batch"
+            label="Flock"
             value={vaxBatch?.batch ?? ""}
             onChange={(v) => setVax({ ...vax, batch: v, house: "" })}
             options={batchOptions}
@@ -215,7 +212,7 @@ export default function LayersHealth() {
             onChange={(v) => setVax({ ...vax, status: v })}
             options={[
               { label: "Given", value: "done" },
-              { label: "Scheduled (due)", value: "due" },
+              { label: "Scheduled", value: "due" },
             ]}
           />
         </FieldRow>
@@ -235,8 +232,7 @@ export default function LayersHealth() {
         )}
         {vaxItem?.withdrawalDays ? (
           <div className="text-[12.5px] text-[#a3203f]">
-            {vaxItem.name} has a {vaxItem.withdrawalDays}-day egg withdrawal: eggs from {vaxHouse} are withheld
-            after the dose.
+            Eggs from {vaxHouse} are held back for {vaxItem.withdrawalDays} days after this dose.
           </div>
         ) : null}
         <FormError message={vaxError} />
@@ -246,7 +242,6 @@ export default function LayersHealth() {
         open={give !== null}
         onClose={() => setGive(null)}
         title="Give scheduled dose"
-        sub="It's dated the day given and draws the doses from the Layers store"
         onSubmit={() => void saveGive()}
         submitLabel="Record dose"
       >
@@ -269,16 +264,15 @@ export default function LayersHealth() {
         open={openMed}
         onClose={() => setOpenMed(false)}
         title="Record medication"
-        sub="Drawn from the Layers store location, dosage in your words"
         onSubmit={saveMed}
         submitLabel="Record medication"
       >
         <SelectField
-          label="Medication (central store)"
+          label="Medication"
           value={String(medItem?.id ?? "")}
           onChange={(v) => setMed({ ...med, item: v })}
           options={meds.map((m) => ({
-            label: m.expiresOn && m.expiresOn < S.today ? `${m.name} — expired` : m.name,
+            label: m.expiresOn && m.expiresOn < S.today ? `${m.name} (expired)` : m.name,
             value: String(m.id),
           }))}
         />
@@ -290,7 +284,7 @@ export default function LayersHealth() {
         />
         <FieldRow>
           <SelectField
-            label="Batch"
+            label="Flock"
             value={medBatch?.batch ?? ""}
             onChange={(v) => setMed({ ...med, batch: v, house: "" })}
             options={batchOptions}
@@ -333,7 +327,7 @@ export default function LayersHealth() {
             <THead>
               <Th>Date</Th>
               <Th>Vaccine</Th>
-              <Th>Batch</Th>
+              <Th>Flock</Th>
               <Th>House</Th>
               <Th>Route</Th>
               <Th right>Used</Th>
@@ -364,9 +358,9 @@ export default function LayersHealth() {
                       {v.qtyUsed ? `${v.qtyUsed} ${itemUnit(v.item)}` : "—"}
                     </Td>
                     <Td>
-                      <Badge label={status} bg={b.bg} fg={b.fg} />
+                      {status !== "done" ? <Badge label={status} bg={b.bg} fg={b.fg} /> : null}
                       {v.withdrawalUntil && v.withdrawalUntil >= S.today ? (
-                        <div className="mt-1 text-[12px] text-[#a3203f]">eggs withheld to {fmtD(v.withdrawalUntil)}</div>
+                        <div className="mt-1 text-[12px] text-[#a3203f]">Eggs held back until {fmtD(v.withdrawalUntil)}</div>
                       ) : null}
                     </Td>
                     <Td right className="whitespace-nowrap">
@@ -402,7 +396,7 @@ export default function LayersHealth() {
               <Th>Date</Th>
               <Th>Medication</Th>
               <Th>Reason</Th>
-              <Th>Batch</Th>
+              <Th>Flock</Th>
               <Th>Dosage</Th>
               <Th right>Used</Th>
               <Th>Status</Th>
@@ -425,10 +419,10 @@ export default function LayersHealth() {
                       {m.qtyUsed ? `${m.qtyUsed} ${itemUnit(m.item)}` : "—"}
                     </Td>
                     <Td>
-                      <Badge label={m.status} bg={b.bg} fg={b.fg} />
+                      {m.status !== "ongoing" ? <Badge label={m.status} bg={b.bg} fg={b.fg} /> : null}
                       {m.withdrawalUntil && m.withdrawalUntil >= S.today ? (
                         <div className="mt-1 text-[12px] text-[#a3203f]">
-                          {m.house} eggs withheld to {fmtD(m.withdrawalUntil)}
+                          {m.house ? `${m.house} eggs` : "Eggs"} held back until {fmtD(m.withdrawalUntil)}
                         </div>
                       ) : null}
                     </Td>
@@ -442,11 +436,6 @@ export default function LayersHealth() {
           </Table>
         </div>
       </Card>
-      <Note>
-        A dose given draws its quantity from the Layers store location. Items with a withdrawal
-        period hold back that house&apos;s eggs until it ends, and expired stock can&apos;t be used.
-        Scheduled doses turn overdue after their date — use Give when they&apos;re done.
-      </Note>
     </>
   );
 }

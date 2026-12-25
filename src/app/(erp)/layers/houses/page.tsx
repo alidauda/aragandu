@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useErp } from "@/lib/erp/store";
 import { fmtK, houseOccupancy } from "@/lib/erp/derive";
-import { Card, EditButton, Note, PageHeader, Recorded } from "@/components/erp/ui";
+import { Card, EditButton, PageHeader } from "@/components/erp/ui";
 import {
   Drawer,
   FieldRow,
@@ -51,9 +51,8 @@ export default function LayersHouses() {
   return (
     <>
       <PageHeader
-        eyebrow="Layers"
         title="Houses"
-        sub="How full each house is, from the batches in it"
+        help="Birds in a house are counted from the active flocks in it."
         action={
           <NewButton
             onClick={() => {
@@ -61,7 +60,7 @@ export default function LayersHouses() {
               setOpen(true);
             }}
           >
-            New house
+            Add house
           </NewButton>
         }
       />
@@ -71,14 +70,11 @@ export default function LayersHouses() {
         onClose={() => setEdit(null)}
         title={`Edit ${edit?.code ?? "house"}`}
         onSubmit={() => void saveEdit()}
-        submitLabel="Save"
+        submitLabel="Save house"
       >
         {edit ? (
           <>
             <TextField label="Name" value={edit.name} onChange={(v) => setEdit({ ...edit, name: v })} />
-            <div className="-mt-2 text-[12px] text-[#8d9893]">
-              Renaming keeps everything recorded under it — production, feed, water, health and batches.
-            </div>
             <TextField
               label="Capacity (birds)"
               type="number"
@@ -99,7 +95,7 @@ export default function LayersHouses() {
               }}
               className="self-start text-[12.5px] font-semibold text-[#b3473a]"
             >
-              Delete this house
+              Delete house
             </button>
             <FormError message={editError} />
           </>
@@ -108,8 +104,7 @@ export default function LayersHouses() {
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        title="New house"
-        sub="Birds come in with batches — place a batch here to fill it"
+        title="Add house"
         onSubmit={save}
         submitLabel="Add house"
       >
@@ -161,7 +156,6 @@ export default function LayersHouses() {
               <div className="mt-0.5 text-[12.5px] text-[#8d9893]">
                 {h.batch === "—" ? "Empty" : `Batch ${h.batch}`}
               </div>
-              <Recorded at={h.createdAt} />
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#e8ecea]">
                 <div
                   className="h-full rounded-full"
@@ -175,10 +169,6 @@ export default function LayersHouses() {
           );
         })}
       </div>
-      <Note>
-        A house&apos;s birds are counted from the active batches in it, so moving
-        or closing a batch updates it straight away.
-      </Note>
     </>
   );
 }

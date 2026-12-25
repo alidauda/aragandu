@@ -226,7 +226,7 @@ export async function submitProof(
       alertAdmins(
         "A payment receipt to check",
         `${buyerName} uploaded a receipt for ${what}: ${naira.format(amount)}${reference ? ` (ref ${reference})` : ""}. Check it on ${
-          kind === "order" ? "Egg orders" : "Sales & invoices"
+          kind === "order" ? "Egg orders" : "Sales and invoices"
         } and mark it paid.`
       )
     );

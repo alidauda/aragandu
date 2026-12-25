@@ -11,14 +11,13 @@ import {
   asCondition,
   CONDITION_LABEL,
   CONDITION_TONE,
-  joinTag,
   nextNumber,
   splitTag,
   type AssetCondition,
 } from "@/lib/erp/assets";
 import { InventoryTabs } from "@/components/erp/InventoryTabs";
 import { Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
-import { Badge, Card, Kpi, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Badge, Card, Kpi, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { confirmDialog, promptDialog } from "@/components/Dialogs";
 
 const DEFAULT_PREFIX = "AF/AD/OFE";
@@ -173,9 +172,7 @@ export default function AssetRegister() {
   return (
     <>
       <PageHeader
-        eyebrow="Across the farm"
         title="Inventory"
-        sub="The asset register — every tagged item, where it is and its condition"
         action={
           <>
             <a
@@ -193,7 +190,7 @@ export default function AssetRegister() {
               }}
               className="rounded-[10px] border border-[#d7ddda] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#055a5b]"
             >
-              Import
+              Import register
             </button>
             <NewButton
               onClick={() => {
@@ -210,13 +207,13 @@ export default function AssetRegister() {
       <InventoryTabs />
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Kpi label="Assets" value={fmtK(live.length)} sub={`${names.length} kinds of item`} />
-        <Kpi label="Locations" value={String(new Set(live.map((a) => a.location)).size)} sub="rooms and offices" color="#3a8bd6" />
+        <Kpi label="Assets" value={fmtK(live.length)} />
+        <Kpi label="Locations" value={String(new Set(live.map((a) => a.location)).size)} color="#3a8bd6" />
         <Kpi label="In good order" value={fmtK(live.filter((a) => a.condition === "good" || a.condition === "fair").length)} color="#016559" />
         <Kpi
           label="Need attention"
           value={String(attention)}
-          sub={`${live.filter((a) => a.condition === "lost").length} lost`}
+          help="Items that need repair or are damaged"
           color={attention ? "#c7264b" : "#111814"}
         />
       </div>
@@ -246,7 +243,7 @@ export default function AssetRegister() {
           </select>
           <label className="flex items-center gap-1.5 text-[13px] text-[#5e6b66]">
             <input type="checkbox" checked={showGone} onChange={(e) => setShowGone(e.target.checked)} className="accent-[#055a5b]" />
-            Written off
+            Show written off
           </label>
           <button type="button" onClick={exportCsv} disabled={shown.length === 0} className="text-[13px] font-semibold text-[#055a5b] underline disabled:opacity-40">
             Download CSV
@@ -277,10 +274,10 @@ export default function AssetRegister() {
               disabled={S.saving}
               className="rounded-lg bg-[#055a5b] px-3 py-1.5 text-[13px] font-semibold text-white disabled:opacity-50"
             >
-              Apply
+              Update selected
             </button>
             <button type="button" onClick={() => setPicked(new Set())} className="text-[13px] font-semibold text-[#5e6b66]">
-              Clear
+              Clear selection
             </button>
             {bulkError ? <span className="text-[13px] text-[#c7264b]">{bulkError}</span> : null}
           </div>
@@ -288,7 +285,7 @@ export default function AssetRegister() {
 
         <Table pager={paged.pager}>
           <THead>
-            <Th>Item number</Th>
+            <Th>Tag</Th>
             <Th>Item</Th>
             <Th>Location</Th>
             <Th>Condition</Th>
@@ -299,7 +296,7 @@ export default function AssetRegister() {
             {shown.length === 0 ? (
               <TRow>
                 <Td colSpan={6} className="text-[#8d9893]">
-                  {S.assets.length ? "Nothing matches the filters." : "No assets yet — add them, or import your register."}
+                  {S.assets.length ? "Nothing matches the filters." : "No assets yet."}
                 </Td>
               </TRow>
             ) : null}
@@ -324,6 +321,8 @@ export default function AssetRegister() {
                 <Td>
                   {a.disposedAt ? (
                     <Badge label="written off" bg="#e8ecea" fg="#5e6b66" />
+                  ) : a.condition === "good" || a.condition === "fair" ? (
+                    <span className="text-[#5e6b66]">{CONDITION_LABEL[a.condition]}</span>
                   ) : (
                     <Badge label={CONDITION_LABEL[a.condition]} bg={CONDITION_TONE[a.condition].bg} fg={CONDITION_TONE[a.condition].fg} />
                   )}
@@ -359,18 +358,11 @@ export default function AssetRegister() {
         ))}
       </datalist>
 
-      <Note>
-        Each item carries its tag (AF/AD/OFE/121). Moving it or changing its condition is kept in its history (View).
-        Something sold, scrapped or gone for good is <span className="font-semibold">written off</span> — off the register
-        but kept on record. Tick several to move them or set their condition together.
-      </Note>
-
       {/* Add */}
       <Drawer
         open={addOpen}
         onClose={() => setAddOpen(false)}
         title="Add assets"
-        sub="One item, or a run of the same item with consecutive tags"
         onSubmit={() => void saveAdd()}
         submitLabel={qty > 1 ? `Add ${qty} assets` : "Add asset"}
       >
@@ -380,22 +372,12 @@ export default function AssetRegister() {
           <TextField label="How many" type="number" value={add.quantity} onChange={(v) => setAdd({ ...add, quantity: v })} />
         </FieldRow>
         <TextField
-          label={`First number (suggested ${suggested})`}
+          label="First number"
           type="number"
           value={add.start}
           onChange={(v) => setAdd({ ...add, start: v })}
           placeholder={String(suggested)}
         />
-        {add.prefix.trim() && Number.isInteger(start) && start > 0 && qty > 0 ? (
-          <div className="-mt-1 rounded-[10px] bg-[#f3f5f4] px-3 py-2 text-[13px] text-[#5e6b66]">
-            Tags <span className="font-figure font-semibold text-[#111814]">{joinTag(add.prefix, start)}</span>
-            {qty > 1 ? (
-              <>
-                {" "}to <span className="font-figure font-semibold text-[#111814]">{joinTag(add.prefix, start + qty - 1)}</span>
-              </>
-            ) : null}
-          </div>
-        ) : null}
         <FieldRow>
           <TextField label="Location" value={add.location} onChange={(v) => setAdd({ ...add, location: v })} placeholder="Board Room" list="asset-locations" />
           <SelectField label="Condition" value={add.condition} onChange={(v) => setAdd({ ...add, condition: v })} options={conditionOptions} />
@@ -408,17 +390,17 @@ export default function AssetRegister() {
       <Drawer
         open={viewing !== undefined}
         onClose={() => setViewId(null)}
-        title={viewing ? `${viewing.name} · ${viewing.tag}` : ""}
-        sub={viewing?.disposedAt ? `Written off ${fmtD(viewing.disposedAt.slice(0, 10))}${viewing.disposedNote ? ` — ${viewing.disposedNote}` : ""}` : "Correct its details, move it or change its condition"}
+        title={viewing ? `${viewing.name}, ${viewing.tag}` : ""}
+        sub={viewing?.disposedAt ? `Written off ${fmtD(viewing.disposedAt.slice(0, 10))}${viewing.disposedNote ? ` (${viewing.disposedNote})` : ""}` : undefined}
         onSubmit={() => void saveEdit()}
-        submitLabel={viewing?.disposedAt ? "Done" : "Save"}
+        submitLabel={viewing?.disposedAt ? "Close" : "Save asset"}
       >
         {viewing ? (
           <>
             {!viewing.disposedAt ? (
               <>
                 <FieldRow>
-                  <TextField label="Item number (tag)" value={edit.tag} onChange={(v) => setEdit({ ...edit, tag: v })} />
+                  <TextField label="Tag" value={edit.tag} onChange={(v) => setEdit({ ...edit, tag: v })} />
                   <TextField label="Item" value={edit.name} onChange={(v) => setEdit({ ...edit, name: v })} list="asset-names" />
                 </FieldRow>
                 <FieldRow>
@@ -437,9 +419,9 @@ export default function AssetRegister() {
                 viewing.history.map((h, i) => (
                   <div key={i} className="border-t border-[#e8ecea] py-1.5 text-[13px]">
                     <div className="text-[#111814]">{h.summary}</div>
-                    <div className="text-[12px] text-[#8d9893]">
-                      {new Date(h.at).toLocaleString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })} ·{" "}
-                      {h.by}
+                    <div className="flex flex-wrap gap-x-2 text-[12px] text-[#8d9893]">
+                      <span>{new Date(h.at).toLocaleString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+                      <span>{h.by}</span>
                     </div>
                   </div>
                 ))
@@ -498,8 +480,8 @@ export default function AssetRegister() {
       <Drawer
         open={importOpen}
         onClose={() => setImportOpen(false)}
-        title="Import the register"
-        sub="Paste rows from Excel or Google Sheets, or choose a CSV file. Columns: S/N, Item, Item number, Location, Condition — the order of the paper register — or any order with a header row."
+        title="Import register"
+        sub="Paste rows from a spreadsheet."
         onSubmit={() => void runImport()}
         submitLabel={parsed.rows.length ? `Import ${parsed.rows.length} asset${parsed.rows.length === 1 ? "" : "s"}` : "Import"}
       >
@@ -520,18 +502,23 @@ export default function AssetRegister() {
           value={importText}
           onChange={(e) => setImportText(e.target.value)}
           rows={8}
-          placeholder={"S/N\tITEM\tITEM NUMBER\tLOCATION\tCONDITION\n1\tConference table\tAF/AD/OFE/1\tBoard Room\tGOOD"}
+          placeholder={"S/N\tItem\tTag\tLocation\tCondition\n1\tConference table\tAF/AD/OFE/1\tBoard room\tGood"}
           className="w-full rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2.5 font-mono text-[12.5px]"
         />
         {importText.trim() ? (
           <div className="rounded-[10px] bg-[#f3f5f4] px-3 py-2.5 text-[13px] text-[#5e6b66]">
-            <div className="font-semibold text-[#111814]">
-              {parsed.rows.length} row{parsed.rows.length === 1 ? "" : "s"} ready
-              {parsed.issues.length ? ` · ${parsed.issues.length} skipped` : ""}
+            <div className="flex flex-wrap gap-x-3 font-semibold text-[#111814]">
+              <span>
+                {parsed.rows.length} row{parsed.rows.length === 1 ? "" : "s"} ready
+              </span>
+              {parsed.issues.length ? <span className="text-[#c7264b]">{parsed.issues.length} skipped</span> : null}
             </div>
             {parsed.rows.slice(0, 4).map((r) => (
-              <div key={r.tag} className="truncate">
-                {r.tag} · {r.name} · {r.location} · {CONDITION_LABEL[r.condition]}
+              <div key={r.tag} className="flex gap-3 overflow-hidden whitespace-nowrap">
+                <span>{r.tag}</span>
+                <span>{r.name}</span>
+                <span>{r.location}</span>
+                <span>{CONDITION_LABEL[r.condition]}</span>
               </div>
             ))}
             {parsed.rows.length > 4 ? <div>…and {parsed.rows.length - 4} more</div> : null}

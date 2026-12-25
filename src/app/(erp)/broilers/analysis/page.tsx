@@ -4,7 +4,7 @@ import { broilerStats, fmtKg } from "@/lib/erp/broilers";
 import { downloadCsv } from "@/lib/csv";
 import { fmtAge, fmtBags, fmtK, fmtN } from "@/lib/erp/derive";
 import { useBirdUnit } from "@/components/erp/useUnit";
-import { Badge, Card, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Badge, Card, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 
 /** Every batch side by side: liveability, weight, feed and FCR. */
 export default function BroilerAnalysis() {
@@ -47,9 +47,8 @@ export default function BroilerAnalysis() {
   return (
     <>
       <PageHeader
-        eyebrow={S.u.label}
         title="Analysis"
-        sub="Every batch side by side"
+        help="Weight is the last sample weighed, or the average sold for a closed batch. Sold includes birds processed. FCR is the feed eaten for each kg of weight put on: lower is better. EPEF combines liveability, weight, age and FCR: higher is better. Costs are the batch's own expenses and processing, without feed."
         action={
           <button
             type="button"
@@ -93,22 +92,14 @@ export default function BroilerAnalysis() {
                       <Badge label="closed" bg="#e8ecea" fg="#5e6b66" />
                     </span>
                   ) : null}
-                  <div className="text-[12px] text-[#8d9893]">
-                    {b.breed}
-                    {b.house ? ` · ${b.house}` : ""}
+                  <div className="flex gap-2 text-[12px] text-[#8d9893]">
+                    <span>{b.breed}</span>
+                    {b.house ? <span>{b.house}</span> : null}
                   </div>
                 </Td>
                 <Td right>{b.ageDays === null ? "—" : fmtAge(b.ageDays)}</Td>
-                <Td right>
-                  {fmtK(b.placed)}
-                  <div className="text-[11.5px] text-[#8d9893]">{fmtK(b.alive)} alive</div>
-                </Td>
-                <Td right>
-                  {pct(b.liveability)}
-                  <div className="text-[11.5px] text-[#8d9893]">
-                    {fmtK(b.died)} died · {fmtK(b.culled)} culled
-                  </div>
-                </Td>
+                <Td right>{fmtK(b.placed)}</Td>
+                <Td right>{pct(b.liveability)}</Td>
                 <Td right>
                   {fmtBags(b.feedKg, S.feedBagKg)}
                   <div className="text-[11.5px] text-[#8d9893]">{b.placed ? fmtKg(b.feedKg / b.placed, 2) : "—"} a bird</div>
@@ -136,12 +127,6 @@ export default function BroilerAnalysis() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Sold includes birds processed, at their live weight. Costs are the batch&apos;s own expenses and the cost of
-        processing it; feed isn&apos;t costed here yet. Liveability is birds that didn&apos;t die or get culled ÷ birds placed. Weight is the last sample weighed, or the
-        average sold for a closed batch. FCR = feed ÷ live weight produced (sold + on the farm − the chicks&apos; weight):
-        lower is better. EPEF = liveability × weight in kg × 100 ÷ (age in days × FCR): higher is better.
-      </Note>
     </>
   );
 }

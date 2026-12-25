@@ -7,7 +7,7 @@ import { addDays, fmtD, fmtK } from "@/lib/erp/derive";
 import { fishFeedPosition, fishSpeciesOf, fishStats, fmtG, latestWater, waterIssues } from "@/lib/erp/fish";
 import { useErp } from "@/lib/erp/store";
 import { WaterFlags } from "@/components/erp/WaterFlags";
-import { Card, CardTitle, Kpi, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, CardTitle, Help, Kpi, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 
 /** Fish at a glance: fish in the ponds, their weight, feed and water. */
 export default function FishOverview() {
@@ -20,15 +20,11 @@ export default function FishOverview() {
   const diedWeek = S.fishDaily.filter((r) => r.date >= weekAgo).reduce((a, r) => a + r.died, 0);
   const alive = stats.reduce((a, b) => a + b.alive, 0);
   const biomass = stats.reduce((a, b) => a + b.biomassKg, 0);
-  const month = S.today.slice(0, 7);
-  const soldMonth = S.fishSales.filter((x) => x.date.slice(0, 7) === month).reduce((a, x) => a + x.kg, 0);
 
   return (
     <>
       <PageHeader
-        eyebrow="Fish"
         title="Overview"
-        sub="Fish in the ponds, their weight, feed and water"
         action={
           <Link href="/fish/daily" className="font-sub rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] text-white hover:bg-[#044a4b]">
             Daily entry
@@ -37,15 +33,15 @@ export default function FishOverview() {
       />
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Kpi label="Fish in the ponds" value={fmtK(alive)} sub={`${stats.length} ${stats.length === 1 ? "stocking" : "stockings"} growing`} color="#055a5b" />
-        <Kpi label="Weight in the ponds" value={fmtKg(biomass, 0)} sub="from the last samples" />
+        <Kpi label="Fish in the ponds" value={fmtK(alive)} color="#055a5b" />
+        <Kpi label="Weight in the ponds" value={fmtKg(biomass, 0)} help="Worked out from the latest samples." />
         <Kpi
           label="Feed on hand"
           value={fmtKg(Math.max(0, feed.stockKg), 0)}
-          sub={feed.daysCover ? `about ${feed.daysCover} days` : "no recent feeding"}
+          help={feed.daysCover ? `Lasts about ${feed.daysCover} days at the recent rate of feeding.` : undefined}
           color={feed.stockKg < 0 || (feed.daysCover > 0 && feed.daysCover < 7) ? "#c7264b" : undefined}
         />
-        <Kpi label="Died this week" value={fmtK(diedWeek)} sub={`${fmtKg(soldMonth, 0)} sold this month`} color={diedWeek ? "#c7264b" : undefined} />
+        <Kpi label="Died this week" value={fmtK(diedWeek)} color={diedWeek ? "#c7264b" : undefined} />
       </div>
 
       <Card className="overflow-hidden">
@@ -62,14 +58,19 @@ export default function FishOverview() {
               <Th right>Survival</Th>
               <Th right>Average weight</Th>
               <Th right>Weight in pond</Th>
-              <Th right>Growth a day</Th>
-              <Th right>FCR</Th>
+              <Th right>Gain a day</Th>
+              <Th right>
+                <span className="inline-flex items-center gap-1">
+                  FCR
+                  <Help>Feed given for each kg of fish gained. Lower is better; catfish are usually 1.0 to 1.5.</Help>
+                </span>
+              </Th>
             </THead>
             <tbody>
               {stats.length === 0 ? (
                 <TRow>
                   <Td colSpan={9} className="text-[#8d9893]">
-                    No fish stocked yet. Add a pond and a stocking on <Link href="/fish/ponds" className="font-semibold text-[#055a5b]">Ponds &amp; stockings</Link>.
+                    No fish stocked yet. <Link href="/fish/ponds" className="font-semibold text-[#055a5b]">Stock a pond</Link>
                   </Td>
                 </TRow>
               ) : null}
@@ -87,7 +88,7 @@ export default function FishOverview() {
                   </Td>
                   <Td right className="font-semibold">
                     {fmtG(b.weightG)}
-                    <div className="text-[12px] font-normal text-[#8d9893]">{b.sampledOn ? `sampled ${fmtD(b.sampledOn)}` : "stocking weight"}</div>
+                    <div className="text-[12px] font-normal text-[#8d9893]">{b.sampledOn ? `Sampled ${fmtD(b.sampledOn)}` : "At stocking"}</div>
                   </Td>
                   <Td right>{fmtKg(b.biomassKg, 0)}</Td>
                   <Td right>{b.growthGPerDay === null ? "—" : `${b.growthGPerDay.toFixed(1)} g`}</Td>
@@ -143,10 +144,6 @@ export default function FishOverview() {
           </Table>
         </div>
       </Card>
-      <Note>
-        Average weight comes from the latest sample on Sampling; until a stocking is sampled it shows the stocking
-        weight. FCR is the feed given for each kg of fish gained — lower is better (catfish around 1.0–1.5).
-      </Note>
     </>
   );
 }

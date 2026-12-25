@@ -9,7 +9,7 @@ import { invNo } from "@/lib/orders";
 import { CustomerTabs } from "@/components/erp/CustomerTabs";
 import { proofsFor, ReceiptChip, StaffUpload } from "@/components/erp/Receipts";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SelectField, TextField } from "@/components/erp/Drawer";
-import { Badge, Card, CardTitle, Kpi, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Badge, Card, CardTitle, Kpi, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 
 const EGGS = "Eggs (crates)";
 const WALK_IN = / \(walk-in\)$/;
@@ -59,10 +59,10 @@ export default function WalkInBuyers() {
   const unit = S.isAdmin && form.price.trim() ? Number(form.price) : S.cratePrice;
 
   const sell = async () => {
-    if (!form.name.trim()) return setError("Enter the buyer's name.");
+    if (!form.name.trim()) return setError("Enter the customer's name.");
     if (!Number.isInteger(qty) || qty <= 0) return setError("Enter a whole number of crates.");
     if (S.isAdmin && form.price.trim() && !(Number(form.price) > 0)) return setError("Enter the price per crate.");
-    if (!unit) return setError("Set the crate price first (Egg orders → crate price).");
+    if (!unit) return setError("Set the crate price on Egg orders first.");
     setError("");
     const r = await S.addInvoice({
       cust: null,
@@ -77,7 +77,7 @@ export default function WalkInBuyers() {
     setOpen(false);
     setMsg(
       `Sold ${qty} crate${qty === 1 ? "" : "s"} to ${form.name.trim()}${
-        money && form.paidNow ? "" : " — the money waits on Sales & invoices until an admin confirms it"
+        money && form.paidNow ? "" : ". An admin confirms the payment on Sales and invoices"
       }.`
     );
   };
@@ -92,7 +92,7 @@ export default function WalkInBuyers() {
     setPromoteError("");
     const r = await S.addCustomer({ name: promote.name.trim(), phone: promote.phone.trim(), alloc, email: "" });
     if (!r.ok) return setPromoteError(r.error);
-    setMsg(`${promote.name.trim()} is now on the register — find them under Registered buyers.`);
+    setMsg(`${promote.name.trim()} is now a registered customer.`);
     setPromote(null);
   };
 
@@ -101,23 +101,21 @@ export default function WalkInBuyers() {
   return (
     <>
       <PageHeader
-        eyebrow="Enterprise"
         title="Customers"
-        sub="Local buyers who aren't on the register — sell to them by name"
-        action={sells ? <NewButton onClick={() => startSale()}>Sell to walk-in</NewButton> : null}
+        help="Walk-in customers pay on the spot and can't hold credit or order ahead. Register someone who buys every week so they get a weekly allowance and can order from the portal."
+        action={sells ? <NewButton onClick={() => startSale()}>Record walk-in sale</NewButton> : null}
       />
       <CustomerTabs />
 
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        title="Sell to a walk-in buyer"
-        sub="Crates sold at the gate — no account needed"
+        title="Record walk-in sale"
         onSubmit={() => void sell()}
         submitLabel="Record sale"
       >
         <TextField
-          label="Buyer's name"
+          label="Customer name"
           value={form.name}
           onChange={(v) => setForm({ ...form, name: v })}
           placeholder="Mama Tolu"
@@ -138,7 +136,7 @@ export default function WalkInBuyers() {
           />
           {S.isAdmin ? (
             <TextField
-              label="Price per crate ₦"
+              label="Price per crate (₦)"
               type="number"
               value={form.price}
               onChange={(v) => setForm({ ...form, price: v })}
@@ -182,21 +180,16 @@ export default function WalkInBuyers() {
               </FieldRow>
             ) : null}
           </>
-        ) : (
-          <div className="text-[12.5px] text-[#8d9893]">
-            The money waits on Sales &amp; invoices until an admin confirms it.
-          </div>
-        )}
+        ) : null}
         <FormError message={error} />
       </Drawer>
 
       <Drawer
         open={promote !== null}
         onClose={() => setPromote(null)}
-        title="Add to the register"
-        sub="For a regular: a buyer record with allocation, credit and a portal login. Past walk-in sales stay as they are."
+        title="Register customer"
         onSubmit={() => void savePromote()}
-        submitLabel="Add buyer"
+        submitLabel="Register customer"
       >
         {promote ? (
           <>
@@ -222,25 +215,16 @@ export default function WalkInBuyers() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        <Kpi label="Walk-in sales this month" value={fmtN(thisMonth.reduce((a, v) => a + v.qty * v.price, 0))} />
         <Kpi
-          label="Walk-in sales · this month"
-          value={fmtN(thisMonth.reduce((a, v) => a + v.qty * v.price, 0))}
-          sub={`${thisMonth.length} sale${thisMonth.length === 1 ? "" : "s"}`}
-        />
-        <Kpi
-          label="Crates · this month"
+          label="Crates this month"
           value={fmtK(thisMonth.filter((v) => v.product === EGGS).reduce((a, v) => a + v.qty, 0))}
           color="#3a8bd6"
         />
-        <Kpi
-          label="Buyers · this month"
-          value={String(new Set(thisMonth.map(nameOf)).size)}
-          sub={`${buyers.length} walk-in buyer${buyers.length === 1 ? "" : "s"} in all`}
-        />
+        <Kpi label="Customers this month" value={String(new Set(thisMonth.map(nameOf)).size)} />
         <Kpi
           label="Money to confirm"
           value={fmtN(sales.reduce((a, v) => a + Math.max(0, balance(v)), 0))}
-          sub="walk-in sales not marked paid"
           color="#9a6a12"
         />
       </div>
@@ -249,15 +233,15 @@ export default function WalkInBuyers() {
 
       <Card className="mb-4 overflow-hidden">
         <div className="px-5 pt-4">
-          <CardTitle>Walk-in buyers</CardTitle>
+          <CardTitle>Walk-in customers</CardTitle>
         </div>
         <Table pager={buyerPage.pager}>
           <THead>
-            <Th>Buyer</Th>
+            <Th>Customer</Th>
             <Th right>Purchases</Th>
             <Th right>Crates</Th>
             <Th right>Total</Th>
-            <Th right>Not yet paid</Th>
+            <Th right>To confirm</Th>
             <Th>Last bought</Th>
             <Th right />
           </THead>
@@ -289,7 +273,7 @@ export default function WalkInBuyers() {
                         Sell again
                       </button>
                       {registered.has(b.name.trim().toLowerCase()) ? (
-                        <span className="ml-2 text-[12px] text-[#8d9893]">on the register</span>
+                        <span className="ml-2 text-[12px] text-[#8d9893]">Registered</span>
                       ) : (
                         <button
                           onClick={() => {
@@ -298,7 +282,7 @@ export default function WalkInBuyers() {
                           }}
                           className="ml-1.5 rounded-lg px-2 py-1 text-[12px] font-semibold text-[#055a5b] opacity-80 hover:opacity-100"
                         >
-                          Add to register
+                          Register
                         </button>
                       )}
                     </>
@@ -318,7 +302,7 @@ export default function WalkInBuyers() {
           <THead>
             <Th>Date</Th>
             <Th>Invoice</Th>
-            <Th>Buyer</Th>
+            <Th>Customer</Th>
             <Th>Item</Th>
             <Th right>Qty</Th>
             <Th right>Amount</Th>
@@ -341,11 +325,7 @@ export default function WalkInBuyers() {
                 <Td right>{v.qty}</Td>
                 <Td right>{fmtN(v.qty * v.price)}</Td>
                 <Td>
-                  <Badge
-                    label={v.status === "paid" ? "paid" : "to confirm"}
-                    bg={v.status === "paid" ? "#e2f0ed" : "#fcf2de"}
-                    fg={v.status === "paid" ? "#016559" : "#9a6a12"}
-                  />
+                  {v.status === "paid" ? null : <Badge label="To confirm" bg="#fcf2de" fg="#9a6a12" />}
                   <ReceiptChip proofs={proofsFor(S.proofs, { invoiceId: v.id })} />
                   {v.status === "pending" ? (
                     <div className="mt-0.5">
@@ -358,10 +338,6 @@ export default function WalkInBuyers() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Walk-in buyers pay on the spot and can&apos;t hold credit or order ahead. Someone who buys every week is
-        better on the register: they get a weekly allocation, can pay ahead and order from the portal.
-      </Note>
     </>
   );
 }

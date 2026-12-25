@@ -17,7 +17,6 @@ import {
   Card,
   DeleteButton,
   EditButton,
-  Note,
   PageHeader,
   Recorded,
   Table,
@@ -82,9 +81,7 @@ export default function FeedIngredients() {
   return (
     <>
       <PageHeader
-        eyebrow="Feed Mill"
         title="Ingredients"
-        sub="Stock on hand: everything delivered, less what production runs used"
         action={
           <NewButton
             onClick={() => {
@@ -92,7 +89,7 @@ export default function FeedIngredients() {
               setOpen(true);
             }}
           >
-            New ingredient
+            Add ingredient
           </NewButton>
         }
       />
@@ -102,7 +99,7 @@ export default function FeedIngredients() {
         onClose={() => setEdit(null)}
         title="Edit ingredient"
         onSubmit={() => void saveEdit()}
-        submitLabel="Save"
+        submitLabel="Save ingredient"
       >
         {edit ? (
           <>
@@ -112,10 +109,10 @@ export default function FeedIngredients() {
                 label="Category"
                 value={edit.cat}
                 onChange={(v) => setEdit({ ...edit, cat: v })}
-                options={["energy", "protein", "fibre", "mineral", "additive"].map((c) => ({ label: c, value: c }))}
+                options={["energy", "protein", "fibre", "mineral", "additive"].map((c) => ({ label: c[0].toUpperCase() + c.slice(1), value: c }))}
               />
               <TextField
-                label="Reorder at (kg)"
+                label="Reorder level (kg)"
                 type="number"
                 value={edit.reorder}
                 onChange={(v) => setEdit({ ...edit, reorder: v })}
@@ -128,8 +125,7 @@ export default function FeedIngredients() {
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        title="New ingredient"
-        sub="A catalog entry — stock arrives later, through deliveries"
+        title="Add ingredient"
         onSubmit={save}
         submitLabel="Add ingredient"
       >
@@ -145,7 +141,7 @@ export default function FeedIngredients() {
             value={form.cat}
             onChange={(v) => setForm({ ...form, cat: v })}
             options={["energy", "protein", "fibre", "mineral", "additive"].map(
-              (c) => ({ label: c, value: c })
+              (c) => ({ label: c[0].toUpperCase() + c.slice(1), value: c })
             )}
           />
         </FieldRow>
@@ -170,9 +166,9 @@ export default function FeedIngredients() {
             <Th>Ingredient</Th>
             <Th>Category</Th>
             <Th right>Received kg</Th>
-            <Th right>Consumed kg</Th>
+            <Th right>Used kg</Th>
             <Th right>On hand kg</Th>
-            <Th right>Reorder at kg</Th>
+            <Th right>Reorder level kg</Th>
             <Th right>Avg ₦/kg</Th>
             <Th>Status</Th>
           </THead>
@@ -204,7 +200,7 @@ export default function FeedIngredients() {
                   </Td>
                   <Td right>{fmtK(Math.round(r.avg))}</Td>
                   <Td>
-                    <Badge label={r.st} bg={b.bg} fg={b.fg} />
+                    {r.st !== "in-stock" ? <Badge label={r.st} bg={b.bg} fg={b.fg} /> : null}
                   </Td>
                 </TRow>
               );
@@ -212,10 +208,6 @@ export default function FeedIngredients() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        On hand = kg delivered − kg used in production runs. An ingredient shows Low once its stock
-        falls below its reorder level; an admin can change that level with Edit.
-      </Note>
     </>
   );
 }

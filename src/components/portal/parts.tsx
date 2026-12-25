@@ -20,7 +20,7 @@ import type { PayTo } from "@/lib/payment-mode";
 import { ReceiptStatus, receiptsFor, sentFor, UploadReceipt } from "@/components/portal/UploadReceipt";
 import { Drawer, FormError } from "@/components/erp/Drawer";
 import { usePortalPath } from "@/components/portal/base";
-import { Badge, Card, CardTitle, ForestTile, Kpi, Recorded, Table, THead, TRow, Td, Th, usePaged } from "@/components/erp/ui";
+import { Badge, Card, CardTitle, ForestTile, Kpi, Table, THead, TRow, Td, Th, usePaged } from "@/components/erp/ui";
 import { confirmDialog } from "@/components/Dialogs";
 
 /** The pieces the buyer's Dashboard, Orders and Payments pages share. */
@@ -37,6 +37,11 @@ function Pill({ label, tone }: { label: string; tone: keyof typeof TONES }) {
   return <Badge label={label} bg={TONES[tone].bg} fg={TONES[tone].fg} />;
 }
 
+/** A status that needs no attention: plain text, no badge. */
+function Plain({ label }: { label: string }) {
+  return <span className="text-[13px] text-[#5e6b66]">{label}</span>;
+}
+
 const ICONS = { egg: Egg, receipt: ReceiptText, wallet: Wallet };
 
 /** A headline figure; server pages name the icon instead of passing it. */
@@ -47,7 +52,7 @@ export function Tile({
 }: {
   label: string;
   value: string;
-  sub?: string;
+  help?: string;
   color?: string;
   icon?: keyof typeof ICONS;
   forest?: boolean;
@@ -83,7 +88,7 @@ function PayToDetails({ payTo }: { payTo: PayTo }) {
                 }}
                 className="ml-2 text-[12px] font-semibold text-[#055a5b] underline"
               >
-                {copied ? "Copied ✓" : "Copy"}
+                {copied ? "Copied" : "Copy"}
               </button>
             ) : null}
           </dd>
@@ -102,13 +107,10 @@ export function HowToPay({ payTo }: { payTo: PayTo }) {
       {hasAccount ? (
         <PayToDetails payTo={payTo} />
       ) : (
-        <p className="mt-1 text-[14px] text-[#5e6b66]">Pay the farm by bank transfer or cash, as you normally do.</p>
+        <p className="mt-1 text-[14px] text-[#5e6b66]">Pay the farm by bank transfer or cash.</p>
       )}
       {payTo.note.trim() ? <p className="mt-2 whitespace-pre-line text-[13.5px] text-[#5e6b66]">{payTo.note.trim()}</p> : null}
-      <p className="mt-2 text-[12.5px] text-[#5e6b66]">
-        Use your business name as the reference, then upload the receipt on the order. The farm marks it paid once
-        the money arrives — then your order goes through.
-      </p>
+      <p className="mt-2 text-[12.5px] text-[#5e6b66]">Use your business name as the reference, then upload the receipt.</p>
     </Card>
   );
 }
@@ -124,10 +126,10 @@ export function PaymentNotice({ result }: { result?: string }) {
   return (
     <p className={`mb-5 rounded-2xl px-4 py-3 text-[14px] ${tone}`}>
       {result === "paid"
-        ? "Payment received — thank you. Your invoice is updated."
+        ? "Payment received. Thank you."
         : result === "failed"
-          ? "The payment didn't go through and nothing was charged. You can try again."
-          : "We're confirming your payment with Paystack. It will show here within a few minutes."}
+          ? "The payment didn't go through. You weren't charged."
+          : "Confirming your payment. It will show here within a few minutes."}
     </p>
   );
 }
@@ -139,22 +141,31 @@ export function DebtBanner({ owed, count, payOnline }: { owed: number; count: nu
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f0cfc9] bg-[#fde8ec] px-4 py-3 text-[14px] text-[#a3203f]">
       <span>
-        Ordering is paused: <strong>{naira.format(owed)}</strong> is unpaid on {count} invoice
-        {count > 1 ? "s" : ""} from previous weeks.{" "}
-        {payOnline ? "Pay it online and ordering reopens straight away." : "It reopens once the farm records your payment."}
+        Ordering is paused until you pay the <strong>{naira.format(owed)}</strong> overdue.
       </span>
       <Link
         href={link("/payments")}
         className="rounded-[10px] bg-[#c7264b] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[#ad3527]"
       >
-        {payOnline ? "Pay now" : "See invoices"}
+        {payOnline ? "Pay overdue invoices" : "View overdue invoices"}
       </Link>
     </div>
   );
 }
 
-/** This week's allocation as a bar: already ordered, this order, what's left. */
-export function AllocationBar({ weekly, used, adding = 0 }: { weekly: number; used: number; adding?: number }) {
+/** This week's allowance as a bar: already ordered, this order, what's left. */
+export function AllocationBar({
+  weekly,
+  used,
+  adding = 0,
+  labels = true,
+}: {
+  weekly: number;
+  used: number;
+  adding?: number;
+  /** Off where the page already shows the figures. */
+  labels?: boolean;
+}) {
   const pct = (n: number) => (weekly ? `${Math.min(100, (n / weekly) * 100)}%` : "0%");
   return (
     <div>
@@ -162,21 +173,23 @@ export function AllocationBar({ weekly, used, adding = 0 }: { weekly: number; us
         <div className="bg-[#8eb0b0]" style={{ width: pct(used) }} />
         <div className="bg-[#055a5b] transition-[width] duration-200" style={{ width: pct(adding) }} />
       </div>
-      <div className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-[12.5px] text-[#5e6b66]">
-        <span>
-          {used} ordered{adding ? ` + ${adding} now` : ""} of {weekly}
-        </span>
-        <span className="font-semibold text-[#111814]">{Math.max(0, weekly - used - adding)} left this week</span>
-      </div>
+      {labels ? (
+        <div className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-[12.5px] text-[#5e6b66]">
+          <span>
+            {used + adding} of {weekly} ordered
+          </span>
+          <span className="font-semibold text-[#111814]">{Math.max(0, weekly - used - adding)} left this week</span>
+        </div>
+      ) : null}
     </div>
   );
 }
 
 /** Why a buyer can't order right now, or null if they can. */
 function cannotOrder(p: { blocked: boolean; weeklyCrates: number; left: number }) {
-  if (p.blocked) return "Ordering is paused until last week's balance is paid.";
-  if (p.weeklyCrates === 0) return "The farm hasn't set your weekly allocation yet — call the farm office.";
-  if (p.left === 0) return "You've used this week's allocation. It resets on Monday.";
+  if (p.blocked) return "Ordering is paused until your overdue invoices are paid.";
+  if (p.weeklyCrates === 0) return "The farm hasn't set your weekly allowance yet. Call the farm office.";
+  if (p.left === 0) return "You've used this week's allowance. It resets on Monday.";
   return null;
 }
 
@@ -187,9 +200,9 @@ const stepBtn =
   "grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-[#d7ddda] bg-white text-[20px] font-semibold text-[#111814] hover:border-[#055a5b] disabled:opacity-40";
 
 /**
- * "New order": pick the product, then the quantity — the stepper and slider
- * only go as far as this week's allocation allows. The server re-checks
- * allocation and debt when it's placed.
+ * "Order eggs": pick the product, then the quantity — the stepper and slider
+ * only go as far as this week's allowance allows. The server re-checks
+ * allowance and debt when it's placed.
  */
 export function NewOrderButton({
   left,
@@ -198,7 +211,6 @@ export function NewOrderButton({
   cratePrice,
   eggsPerCrate,
   blocked,
-  weekStart,
   freeCredit,
   payOnline,
   payTo,
@@ -252,9 +264,8 @@ export function NewOrderButton({
       setOpen(false);
       setDone(
         r.paid
-          ? `Paid from your credit — your ${qty} crates are with the farm now.`
-          : (r.notice ??
-              `Order saved — pay ${naira.format(r.due)} by bank transfer within 24 hours and the farm will confirm it.`)
+          ? "Paid from your credit. Your order is with the farm."
+          : (r.notice ?? `Order placed. Pay ${naira.format(r.due)} within 24 hours.`)
       );
     });
 
@@ -270,7 +281,7 @@ export function NewOrderButton({
           title={reason ?? undefined}
           className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#055a5b] px-4 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#044a4b] disabled:cursor-not-allowed disabled:bg-[#8eb0b0]"
         >
-          <span className="text-[17px] leading-none">+</span> New order
+          Order eggs
         </button>
         {done ? <span className="text-[12.5px] text-[#016559]">{done}</span> : null}
       </span>
@@ -278,16 +289,13 @@ export function NewOrderButton({
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        title="New order"
-        sub={`Week of ${shortDate(weekStart)} · price locked in when you order`}
+        title="Order eggs"
         onSubmit={submit}
-        submitLabel={
-          toPay === 0 ? "Order — paid from credit" : payOnline ? `Pay ${naira.format(toPay)}` : `Order ${qty} crates`
-        }
+        submitLabel={toPay > 0 && payOnline ? `Pay ${naira.format(toPay)}` : `Order ${qty} crate${qty > 1 ? "s" : ""}`}
         busy={placing}
       >
         <div>
-          <div className="mb-2 text-[13px] font-semibold text-[#5e6b66]">What would you like?</div>
+          <div className="mb-2 text-[13px] font-semibold text-[#5e6b66]">Product</div>
           <div className="grid gap-2">
             {PRODUCTS.map((p) => {
               const on = product === p.id;
@@ -304,12 +312,7 @@ export function NewOrderButton({
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#fcf2de] text-[#b07a1a]">
                     <Egg size={22} strokeWidth={2} />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-semibold text-[#111814]">{p.name}</span>
-                    <span className="block text-[12.5px] text-[#5e6b66]">
-                      Sold by the {p.unit} · {eggsPerCrate} eggs a {p.unit}
-                    </span>
-                  </span>
+                  <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#111814]">{p.name}</span>
                   <span className="text-right">
                     <span className="font-data block text-[15px] font-bold text-[#111814]">
                       {cratePrice > 0 ? naira.format(cratePrice) : "—"}
@@ -323,10 +326,7 @@ export function NewOrderButton({
         </div>
 
         <div>
-          <div className="mb-2 flex items-baseline justify-between">
-            <span className="text-[13px] font-semibold text-[#5e6b66]">How many crates?</span>
-            <span className="text-[12.5px] text-[#8d9893]">up to {left} this week</span>
-          </div>
+          <div className="mb-2 text-[13px] font-semibold text-[#5e6b66]">Crates</div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => set(qty - 1)} disabled={qty <= 1} className={stepBtn} aria-label="One less">
               −
@@ -392,19 +392,15 @@ export function NewOrderButton({
             </>
           ) : null}
           <div className="mt-1 flex items-baseline justify-between">
-            <span className="text-[13.5px] font-semibold text-[#111814]">{fromCredit > 0 ? "To pay now" : "Total to pay now"}</span>
+            <span className="text-[13.5px] font-semibold text-[#111814]">To pay now</span>
             <span className="font-figure text-[22px] font-bold text-[#111814]">
               {cratePrice > 0 ? naira.format(toPay) : "—"}
             </span>
           </div>
         </div>
-        <p className="-mt-1 text-[12.5px] text-[#5e6b66]">
-          {toPay === 0
-            ? "Your credit covers it — the order goes straight to the farm."
-            : payOnline
-              ? "You pay now on Paystack (card, transfer or USSD). Your order goes to the farm once it's paid; if they can't supply it all, the rest stays as your credit."
-              : "Pay the farm within 24 hours (transfer or cash) — they confirm it and your order goes through. Unpaid orders are released."}
-        </p>
+        {toPay > 0 && !payOnline ? (
+          <p className="-mt-1 text-[12.5px] text-[#5e6b66]">Pay within 24 hours or the order is released.</p>
+        ) : null}
         {toPay > 0 && !payOnline && payTo && (payTo.accountNumber.trim() || payTo.note.trim()) ? (
           <div className="-mt-1 rounded-[10px] bg-[#f3f8f7] px-3 py-2.5 text-[13px] text-[#5e6b66]">
             <PayToDetails payTo={payTo} />
@@ -428,9 +424,10 @@ export function NewOrderButton({
   );
 }
 
-/** The dashboard's order card: this week's allocation and the New order button. */
+/** The dashboard's order card: this week's allowance and the Order eggs button. */
 export function OrderCard(props: Parameters<typeof NewOrderButton>[0]) {
-  const reason = cannotOrder(props);
+  // The debt banner already says when ordering is paused.
+  const reason = props.blocked ? null : cannotOrder(props);
   return (
     <Card className="flex flex-col px-5 py-4">
       <div className="flex items-start justify-between gap-3">
@@ -438,11 +435,9 @@ export function OrderCard(props: Parameters<typeof NewOrderButton>[0]) {
         <NewOrderButton {...props} />
       </div>
       <div className="mt-4">
-        <AllocationBar weekly={props.weeklyCrates} used={props.used} />
+        <AllocationBar weekly={props.weeklyCrates} used={props.used} labels={false} />
       </div>
-      <p className={`mt-3 text-[13px] ${reason ? "text-[#9a6a12]" : "text-[#5e6b66]"}`}>
-        {reason ?? "Your allocation resets every Monday. Pick how many crates and the price is locked in."}
-      </p>
+      {reason ? <p className="mt-3 text-[13px] text-[#9a6a12]">{reason}</p> : null}
     </Card>
   );
 }
@@ -456,41 +451,41 @@ function OrderStatus({ o }: { o: PortalOrder }) {
     return (
       <span className="inline-flex flex-col gap-1">
         {why === "Not paid in time" ? (
-          <Pill label="Released — not paid" tone="gray" />
+          <Plain label="Not paid in time" />
         ) : why.startsWith("Cancelled") ? (
-          <Pill label="Cancelled" tone="gray" />
+          <Plain label="Cancelled" />
         ) : why === "Expired" ? (
-          <Pill label="Expired" tone="gray" />
+          <Plain label="Expired" />
         ) : (
-          <Pill label="Not fulfilled" tone="red" />
+          <Pill label="Not supplied" tone="red" />
         )}
-        {o.paidAt ? <span className="text-[11.5px] text-[#016559]">Payment kept as your credit</span> : null}
+        {o.paidAt ? <span className="text-[11.5px] text-[#016559]">Payment kept as credit</span> : null}
       </span>
     );
   }
   if (o.status === "pending") {
     return o.paidAt ? (
-      <Pill label="Paid · with the farm" tone="green" />
+      <Plain label="Being prepared" />
     ) : (
       <span className="inline-flex flex-col gap-1">
-        <Pill label={o.paidSoFar > 0 ? "Part-paid" : "Awaiting payment"} tone="amber" />
+        <Pill label={o.paidSoFar > 0 ? "Part-paid" : "Unpaid"} tone="amber" />
         {o.paidSoFar > 0 ? (
           <span className="text-[11.5px] font-semibold text-[#9a6a12]">
-            {naira.format(o.paidSoFar)} paid · {naira.format(Math.max(0, o.crates * (o.price ?? 0) - o.paidSoFar))} to pay
+            {naira.format(Math.max(0, o.crates * (o.price ?? 0) - o.paidSoFar))} left to pay
           </span>
         ) : null}
-        {o.payBy ? <span className="text-[11.5px] text-[#8d9893]">held until {holdUntil(o.payBy)}</span> : null}
+        {o.payBy ? <span className="text-[11.5px] text-[#8d9893]">Pay by {holdUntil(o.payBy)}</span> : null}
       </span>
     );
   }
-  return o.deliveredAt ? <Pill label="Received" tone="green" /> : <Pill label="On its way" tone="green" />;
+  return o.deliveredAt ? <Plain label="Received" /> : <Plain label="On its way" />;
 }
 
 export function OrdersTable({
   orders,
   payOnline,
   proofs = [],
-  empty = "No orders yet — your first one will show up here.",
+  empty = "No orders yet.",
 }: {
   orders: PortalOrder[];
   payOnline: boolean;
@@ -510,7 +505,7 @@ export function OrdersTable({
   const cancel = async (id: number) => {
     const ok = await confirmDialog({
       title: "Cancel this order?",
-      body: "Its crates go back on your allocation. Anything you've paid towards it stays as your credit.",
+      body: "The crates go back on your weekly allowance. Anything you've paid towards it is kept as credit.",
       confirmLabel: "Cancel order",
       cancelLabel: "Keep order",
       danger: true,
@@ -555,7 +550,6 @@ export function OrdersTable({
             <TRow key={o.id}>
               <Td>
                 {shortDate(o.date)}
-                <Recorded at={o.createdAt} date={o.date} verb="placed" />
                 {o.notes ? <span className="block text-[12px] text-[#8d9893]">{o.notes}</span> : null}
               </Td>
               <Td right className="font-semibold">
@@ -585,7 +579,7 @@ export function OrdersTable({
                       <button
                         onClick={() => void pay(o.id)}
                         disabled={paying !== null || confirming}
-                        className="rounded-[10px] bg-[#055a5b] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#044a4b] disabled:opacity-50"
+                        className="rounded-[10px] border border-[#d7ddda] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b] hover:border-[#055a5b] disabled:opacity-50"
                       >
                         {paying === o.id ? "Opening…" : "Pay now"}
                       </button>
@@ -602,7 +596,7 @@ export function OrdersTable({
                       disabled={paying !== null || confirming}
                       className="rounded-[10px] border border-[#f0cfc9] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#b3473a] disabled:opacity-50"
                     >
-                      Cancel
+                      Cancel order
                     </button>
                   </span>
                 ) : o.status === "fulfilled" && !o.deliveredAt ? (
@@ -625,7 +619,7 @@ export function OrdersTable({
 }
 
 /** Opens Paystack's checkout for what's left on the invoice. */
-function PayButton({ invoiceId }: { invoiceId: number }) {
+function PayButton({ invoiceId, balance }: { invoiceId: number; balance: number }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const pay = async () => {
@@ -643,9 +637,9 @@ function PayButton({ invoiceId }: { invoiceId: number }) {
       <button
         onClick={() => void pay()}
         disabled={busy}
-        className="rounded-[10px] bg-[#055a5b] px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#044a4b] disabled:opacity-50"
+        className="rounded-[10px] border border-[#d7ddda] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b] hover:border-[#055a5b] disabled:opacity-50"
       >
-        {busy ? "Opening…" : "Pay now"}
+        {busy ? "Opening…" : `Pay ${naira.format(balance)}`}
       </button>
       {error ? <span className="mt-1 max-w-[220px] whitespace-normal text-[11.5px] text-[#c7264b]">{error}</span> : null}
     </span>
@@ -657,7 +651,7 @@ export function InvoicesTable({
   payOnline,
   weekStart,
   proofs = [],
-  empty = "Invoices appear here once the farm fulfils an order.",
+  empty = "No invoices yet.",
 }: {
   invoices: PortalInvoice[];
   payOnline: boolean;
@@ -692,12 +686,9 @@ export function InvoicesTable({
                   {invNo(v.id)}
                 </Link>
               </Td>
-              <Td>
-                {shortDate(v.date)}
-                <Recorded at={v.createdAt} date={v.date} />
-              </Td>
+              <Td>{shortDate(v.date)}</Td>
               <Td className="text-[#5e6b66]">
-                {v.qty} {v.unit === "crates" ? "crates" : v.unit} · {v.product}
+                {v.qty} {v.unit} of {v.product.replace(/\s*\(.*\)$/, "").toLowerCase()}
               </Td>
               <Td right>{naira.format(v.amount)}</Td>
               <Td right className="text-[#5e6b66]">
@@ -708,7 +699,7 @@ export function InvoicesTable({
               </Td>
               <Td>
                 {v.status === "paid" ? (
-                  <Pill label="Paid" tone="green" />
+                  <Plain label="Paid" />
                 ) : overdue ? (
                   <Pill label="Overdue" tone="red" />
                 ) : (
@@ -718,7 +709,7 @@ export function InvoicesTable({
               </Td>
               <Td right>
                 {v.status === "pending" && payOnline ? (
-                  <PayButton invoiceId={v.id} />
+                  <PayButton invoiceId={v.id} balance={balance} />
                 ) : v.status === "pending" ? (
                   <UploadReceipt
                     kind="invoice"
@@ -758,10 +749,7 @@ export function PaymentsTable({ payments }: { payments: PortalPayment[] }) {
       <tbody>
         {paged.rows.map((p) => (
           <TRow key={p.id}>
-            <Td>
-              {shortDate(p.date)}
-              <Recorded at={p.createdAt} date={p.date} />
-            </Td>
+            <Td>{shortDate(p.date)}</Td>
             <Td>
               <Link href={link(`/invoices/${p.invoiceId}`)} className="font-medium text-[#055a5b] hover:underline">
                 {invNo(p.invoiceId)}
@@ -785,16 +773,13 @@ export function CreditTable({ credits }: { credits: PortalCredit[] }) {
     <Table pager={paged.pager}>
       <THead>
         <Th>Date</Th>
-        <Th>What</Th>
+        <Th>Details</Th>
         <Th right>Amount</Th>
       </THead>
       <tbody>
         {paged.rows.map((c) => (
           <TRow key={c.id}>
-            <Td>
-              {shortDate(c.date)}
-              <Recorded at={c.createdAt} date={c.date} />
-            </Td>
+            <Td>{shortDate(c.date)}</Td>
             <Td className="text-[#5e6b66]">{c.note}</Td>
             <Td right className={`font-semibold ${c.amount > 0 ? "text-[#016559]" : "text-[#5e6b66]"}`}>
               {c.amount > 0 ? "+" : "−"}

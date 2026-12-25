@@ -68,7 +68,7 @@ export function PeriodPicker({
           disabled={!from || !to}
           className="rounded-lg bg-[#055a5b] px-3 py-1.5 text-[12.5px] font-semibold text-white disabled:opacity-50"
         >
-          Go
+          Show range
         </button>
       </form>
     </div>

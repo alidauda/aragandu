@@ -31,7 +31,7 @@ export const proofsFor = (proofs: PaymentProof[], target: { orderId: number } | 
 export const openTotal = (proofs: PaymentProof[]) =>
   proofs.filter((p) => p.status === "submitted").reduce((a, p) => a + p.amount, 0);
 
-/** The compact line on a table row: "3 receipts sent · ₦500,000 · view 1 2 3". */
+/** The compact line on a table row: "3 receipts for ₦500,000 sent  View 1  View 2  View 3". */
 export function ReceiptChip({ proofs }: { proofs: PaymentProof[] }) {
   const open = proofs.filter((p) => p.status === "submitted");
   const accepted = proofs.filter((p) => p.status === "accepted");
@@ -40,24 +40,27 @@ export function ReceiptChip({ proofs }: { proofs: PaymentProof[] }) {
   if (shown.length === 0) return null;
   const total = shown.reduce((a, p) => a + p.amount, 0);
   const n = shown.length;
+  const what = n > 1 ? `${n} receipts` : "Receipt";
   const text = open.length
-    ? `${n > 1 ? `${n} receipts` : "Receipt"} sent · ${fmtN(total)}`
+    ? `${what} for ${fmtN(total)} sent`
     : accepted.length
-      ? `${n > 1 ? `${n} receipts` : "Receipt"} accepted · ${fmtN(total)}`
+      ? `${what} for ${fmtN(total)} accepted`
       : `Receipt ${TONE[shown[0].status].label}`;
   return (
-    <div className="mt-1 text-[12px]" title={`Uploaded by ${[...new Set(shown.map((p) => p.by))].join(", ")}`}>
+    <div
+      className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[12px]"
+      title={`Uploaded by ${[...new Set(shown.map((p) => p.by))].join(", ")}`}
+    >
       <span className={open.length ? "font-semibold text-[#9a6a12]" : "text-[#8d9893]"}>{text}</span>
-      <span className="text-[#8d9893]"> · by {[...new Set(shown.map((p) => p.by))].join(", ")}</span>
       {[...shown].reverse().map((p, i) => (
         <a
           key={p.id}
           href={`/api/proofs/${p.id}`}
           target="_blank"
           rel="noopener"
-          className="ml-1.5 font-semibold text-[#055a5b] underline"
+          className="font-semibold text-[#055a5b] underline"
         >
-          {n > 1 ? `view ${i + 1}` : "view"}
+          {n > 1 ? `View ${i + 1}` : "View"}
         </a>
       ))}
     </div>
@@ -69,7 +72,7 @@ export function ReceiptList({ proofs }: { proofs: PaymentProof[] }) {
   const S = useErp();
   const money = S.canDo("money", "admin");
   if (proofs.length === 0) {
-    return <div className="text-[12.5px] text-[#8d9893]">No receipt uploaded for this yet.</div>;
+    return <div className="text-[12.5px] text-[#8d9893]">No receipt uploaded.</div>;
   }
   const open = proofs.filter((p) => p.status === "submitted");
   return (
@@ -78,7 +81,7 @@ export function ReceiptList({ proofs }: { proofs: PaymentProof[] }) {
         <span className="text-[13px] font-semibold text-[#5e6b66]">Receipts</span>
         {open.length > 1 ? (
           <span className="text-[12.5px] text-[#5e6b66]">
-            {open.length} to check · <span className="font-semibold">{fmtN(openTotal(open))}</span>
+            <span className="font-semibold">{fmtN(openTotal(open))}</span> to check
           </span>
         ) : null}
       </div>
@@ -86,19 +89,24 @@ export function ReceiptList({ proofs }: { proofs: PaymentProof[] }) {
         <div key={p.id} className="rounded-xl border border-[#e8ecea] px-3 py-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold">{fmtN(p.amount)}</span>
-            <Badge label={TONE[p.status].label} bg={TONE[p.status].bg} fg={TONE[p.status].fg} />
+            {p.status === "accepted" ? null : (
+              <Badge label={TONE[p.status].label} bg={TONE[p.status].bg} fg={TONE[p.status].fg} />
+            )}
           </div>
-          <div className="mt-0.5 text-[12.5px] text-[#5e6b66]">
-            {[p.reference && `ref ${p.reference}`, `uploaded by ${p.by}`, when(p.createdAt)].filter(Boolean).join(" · ")}
+          <div className="mt-0.5 flex flex-wrap gap-x-3 text-[12.5px] text-[#5e6b66]">
+            {p.reference ? <span>Ref {p.reference}</span> : null}
+            <span>Uploaded by {p.by}</span>
+            <span>{when(p.createdAt)}</span>
           </div>
           {p.note ? <div className="mt-0.5 text-[12.5px] text-[#5e6b66]">“{p.note}”</div> : null}
           {p.status === "rejected" && p.rejectReason ? (
             <div className="mt-0.5 text-[12.5px] text-[#c7264b]">
-              Not accepted{p.reviewedBy ? ` by ${p.reviewedBy}` : ""}: {p.rejectReason}
+              {p.reviewedBy ? `${p.reviewedBy}: ` : ""}
+              {p.rejectReason}
             </div>
           ) : null}
-          {p.status === "accepted" && p.reviewedBy ? (
-            <div className="mt-0.5 text-[12.5px] text-[#016559]">Accepted by {p.reviewedBy}</div>
+          {p.status === "accepted" ? (
+            <div className="mt-0.5 text-[12.5px] text-[#016559]">Accepted{p.reviewedBy ? ` by ${p.reviewedBy}` : ""}</div>
           ) : null}
           <div className="mt-1.5 flex gap-3">
             <a
@@ -115,21 +123,21 @@ export function ReceiptList({ proofs }: { proofs: PaymentProof[] }) {
                 disabled={S.saving}
                 onClick={async () => {
                   const reason = await promptDialog({
-                    title: "Not accepting this receipt?",
+                    title: "Don't accept this receipt?",
                     body:
                       p.cust === undefined
                         ? `${fmtN(p.amount)}. Whoever uploaded it sees your reason and can upload another.`
-                        : `${fmtN(p.amount)}. The buyer sees your reason and can send another.`,
+                        : `${fmtN(p.amount)}. The customer sees your reason and can send another.`,
                     label: "Why?",
                     placeholder: "Amount doesn't match our statement",
-                    confirmLabel: "Not accepted",
+                    confirmLabel: "Don't accept",
                     danger: true,
                   });
                   if (reason) void S.rejectProof(p.id, reason);
                 }}
                 className="text-[12.5px] font-semibold text-[#b3473a]"
               >
-                Not accepted…
+                Don&apos;t accept…
               </button>
             ) : null}
           </div>
@@ -167,7 +175,7 @@ export function StaffUpload({
       id={id}
       due={Math.max(0, due - sent)}
       endpoint="/api/erp/proofs"
-      label={sent ? "add receipts" : "upload receipts"}
+      label={sent ? "Add receipts" : "Upload receipts"}
       small
     />
   );

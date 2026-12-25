@@ -9,7 +9,6 @@ import {
   Card,
   DeleteButton,
   Kpi,
-  Note,
   PageHeader,
   Recorded,
   Table,
@@ -47,7 +46,7 @@ export default function LayersMortality() {
 
   const save = async () => {
     const n = Number(form.birds);
-    if (!batch) return setError("There's no active batch.");
+    if (!batch) return setError("There's no active flock.");
     if (!Number.isInteger(n) || n <= 0) return setError("Enter a whole number of birds.");
     setError("");
     const r = await S.recordMortality({
@@ -66,9 +65,8 @@ export default function LayersMortality() {
   return (
     <>
       <PageHeader
-        eyebrow="Layers"
         title="Mortality"
-        sub="Deaths, culls and hens sold — by batch and house"
+        help="Hens sold come from their invoice. Delete the invoice to undo a sale."
         action={
           S.canDo("layers") ? (
             <NewButton
@@ -87,13 +85,12 @@ export default function LayersMortality() {
         open={open}
         onClose={() => setOpen(false)}
         title="Birds out"
-        sub="Deaths and culls. Spent hens sold go through Record sale."
         onSubmit={() => void save()}
-        submitLabel="Record"
+        submitLabel="Record birds out"
       >
         <FieldRow>
           <SelectField
-            label="Batch"
+            label="Flock"
             value={batch?.batch ?? ""}
             onChange={(v) => setForm({ ...form, batch: v, house: "" })}
             options={active.map((b) => ({ label: `${b.batch} (${fmtK(b.birds - b.mortality)} birds)`, value: b.batch }))}
@@ -130,21 +127,21 @@ export default function LayersMortality() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Kpi label="Died · this month" value={fmtK(sum(thisMonth, "died"))} color="#c7264b" />
-        <Kpi label="Culled · this month" value={fmtK(sum(thisMonth, "culled"))} color="#9a6a12" />
+        <Kpi label="Died this month" value={fmtK(sum(thisMonth, "died"))} color="#c7264b" />
+        <Kpi label="Culled this month" value={fmtK(sum(thisMonth, "culled"))} color="#9a6a12" />
         <Kpi
-          label="Mortality · this month"
+          label="Mortality this month"
           value={alive ? `${((100 * sum(thisMonth, "died")) / (alive + sum(thisMonth))).toFixed(2)}%` : "—"}
-          sub="deaths of the birds at the start of the month"
+          help="Deaths as a share of the birds at the start of the month."
         />
-        <Kpi label="Birds now" value={fmtK(alive)} sub={`${active.length} active batch${active.length === 1 ? "" : "es"}`} />
+        <Kpi label="Birds now" value={fmtK(alive)} />
       </div>
 
       <Card className="overflow-hidden">
         <Table pager={paged.pager}>
           <THead>
             <Th>Date</Th>
-            <Th>Batch</Th>
+            <Th>Flock</Th>
             <Th>House</Th>
             <Th>Why</Th>
             <Th right>Birds</Th>
@@ -185,10 +182,6 @@ export default function LayersMortality() {
           </tbody>
         </Table>
       </Card>
-      <Note>
-        Birds out come off the house they left, so each house&apos;s count stays right. Deleting a death or cull
-        (admin) puts the birds back. Hens sold go with their invoice — delete the invoice to undo a sale.
-      </Note>
     </>
   );
 }

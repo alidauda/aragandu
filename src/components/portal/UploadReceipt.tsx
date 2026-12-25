@@ -40,7 +40,7 @@ export function ReceiptStatus({ proofs }: { proofs: PortalProof[] }) {
     const total = open.reduce((a, p) => a + p.amount, 0);
     return (
       <div className="mt-1 text-[12px] text-[#5e6b66]">
-        {open.length > 1 ? `${open.length} receipts sent` : "Receipt sent"} · {naira.format(total)} — the farm is checking
+        {open.length > 1 ? "Receipts" : "Receipt"} for {naira.format(total)} being checked
         {links([...open].reverse())}
       </div>
     );
@@ -49,14 +49,14 @@ export function ReceiptStatus({ proofs }: { proofs: PortalProof[] }) {
   if (last.status === "rejected") {
     return (
       <div className="mt-1 text-[12px] text-[#c7264b]">
-        Receipt not accepted{last.rejectReason ? `: ${last.rejectReason}` : ""} — send another.
+        Receipt not accepted{last.rejectReason ? `: ${last.rejectReason}` : ""}. Upload another.
       </div>
     );
   }
   const accepted = proofs.filter((p) => p.status === "accepted");
   return (
     <div className="mt-1 text-[12px] text-[#5e6b66]">
-      {accepted.length > 1 ? `${accepted.length} receipts accepted ✓` : "Receipt accepted ✓"}
+      {accepted.length > 1 ? "Receipts accepted" : "Receipt accepted"}
       {links([...accepted].reverse())}
     </div>
   );
@@ -112,12 +112,12 @@ export function UploadReceipt({
     setRows((now) => now.map((r) => (r.key === key ? { ...r, ...change, error: undefined } : r)));
 
   const submit = async () => {
-    if (rows.length === 0) return setError("Choose the receipt — a photo, screenshot or PDF.");
+    if (rows.length === 0) return setError("Choose a receipt to upload.");
     const bad = rows.find((r) => r.file.size > MAX_MB * 1024 * 1024 || !(Number(r.amount) > 0));
     if (bad) {
       return setError(
         bad.file.size > MAX_MB * 1024 * 1024
-          ? `${bad.file.name} is over ${MAX_MB} MB — take a smaller photo or screenshot.`
+          ? `${bad.file.name} is over ${MAX_MB} MB. Use a smaller photo or screenshot.`
           : "Enter the amount paid on each receipt."
       );
     }
@@ -136,7 +136,7 @@ export function UploadReceipt({
       body.set("note", note);
       const res = await fetch(endpoint, { method: "POST", body })
         .then((x) => x.json() as Promise<{ ok: boolean; error?: string }>)
-        .catch(() => ({ ok: false, error: "Couldn't upload — check your connection and try again." }));
+        .catch(() => ({ ok: false, error: "Couldn't upload. Check your connection and try again." }));
       if (!res.ok) left.push({ ...r, error: res.error ?? "Couldn't upload this one." });
     }
     setBusy(false);
@@ -163,7 +163,7 @@ export function UploadReceipt({
         className={
           small
             ? "text-[12px] font-semibold text-[#055a5b] underline"
-            : "rounded-[10px] bg-[#055a5b] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#044a4b]"
+            : "rounded-[10px] border border-[#d7ddda] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#055a5b] hover:border-[#055a5b]"
         }
       >
         {label}
@@ -171,23 +171,16 @@ export function UploadReceipt({
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        title={buyer ? "Upload your payment receipts" : "Upload the buyer's receipts"}
-        sub={
-          buyer
-            ? "Paid in more than one transfer? Add a receipt for each — a photo, screenshot or the bank's PDF. The farm checks them and confirms your payment."
-            : "The receipts they sent you (WhatsApp, email, a photo of the slip) — one per transfer. They're kept with the sale for whoever confirms the payment."
-        }
+        title={buyer ? "Upload receipts" : "Upload the buyer's receipts"}
+        sub="Add one receipt for each transfer."
         onSubmit={() => void submit()}
         submitLabel={busy ? "Uploading…" : rows.length > 1 ? `Send ${rows.length} receipts` : "Send receipt"}
         busy={busy}
       >
-        {rows.map((r, i) => (
+        {rows.map((r) => (
           <div key={r.key} className={`rounded-xl border px-3 py-3 ${r.error ? "border-[#f0cfc9]" : "border-[#e8ecea]"}`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate text-[13.5px] font-semibold text-[#111814]">
-                {rows.length > 1 ? `${i + 1}. ` : ""}
-                {r.file.name}
-              </span>
+              <span className="min-w-0 truncate text-[13.5px] font-semibold text-[#111814]">{r.file.name}</span>
               <button
                 type="button"
                 onClick={() => setRows((now) => now.filter((x) => x.key !== r.key))}
@@ -212,7 +205,7 @@ export function UploadReceipt({
                 <input
                   value={r.reference}
                   onChange={(e) => update(r.key, { reference: e.target.value })}
-                  placeholder="Bank ref / session ID"
+                  placeholder="Bank reference"
                   className={field}
                 />
               </label>
@@ -222,10 +215,7 @@ export function UploadReceipt({
         ))}
 
         <label className="block cursor-pointer rounded-xl border border-dashed border-[#c5dcd9] px-3 py-3 text-center text-[13.5px] font-semibold text-[#055a5b] hover:bg-[#f3f8f7]">
-          {rows.length ? "+ Add another receipt" : "Choose receipts"}
-          <span className="block text-[12px] font-normal text-[#8d9893]">
-            JPEG, PNG, WebP or PDF · up to {MAX_MB} MB each · pick several at once if you like
-          </span>
+          {rows.length ? "Add another receipt" : "Choose receipts"}
           <input
             type="file"
             multiple
@@ -240,15 +230,13 @@ export function UploadReceipt({
 
         {rows.length ? (
           <div className="flex items-baseline justify-between rounded-[10px] bg-[#f3f5f4] px-3 py-2.5 text-[13.5px]">
-            <span className="text-[#5e6b66]">
-              {rows.length > 1 ? `${rows.length} receipts` : "Receipt"} total
-            </span>
-            <span>
+            <span className="text-[#5e6b66]">Total</span>
+            <span className="flex items-baseline gap-2">
               <span className="font-semibold text-[#111814]">{naira.format(total)}</span>
-              {due > 0 ? (
-                <span className={`ml-1.5 text-[12.5px] ${total === due ? "text-[#016559]" : "text-[#9a6a12]"}`}>
-                  of {naira.format(due)}
-                  {total === due ? " ✓" : total < due ? ` · ${naira.format(due - total)} short` : ` · ${naira.format(total - due)} over`}
+              {due > 0 ? <span className="text-[12.5px] text-[#5e6b66]">of {naira.format(due)}</span> : null}
+              {due > 0 && total !== due ? (
+                <span className="text-[12.5px] text-[#9a6a12]">
+                  {total < due ? `${naira.format(due - total)} short` : `${naira.format(total - due)} over`}
                 </span>
               ) : null}
             </span>

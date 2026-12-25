@@ -7,7 +7,7 @@ import { isDivisionBuyer } from "@/lib/erp/divisions";
 import { feedByType, fmtBags, fmtD, fmtK, fmtN, millFeed } from "@/lib/erp/derive";
 import { useErp } from "@/lib/erp/store";
 import { FeedStockCard, feedTypeName } from "@/components/erp/FeedTypes";
-import { Card, CardTitle, DeleteButton, Kpi, Note, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, CardTitle, DeleteButton, Kpi, PageHeader, Recorded, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 import { DayField, Drawer, FieldRow, FormError, NewButton, SecondButton, SelectField, TextField } from "@/components/erp/Drawer";
 import { EditDelivery, EditRuminantFeed } from "@/components/erp/EditEntry";
 
@@ -59,9 +59,7 @@ export default function RuminantFeed() {
   return (
     <>
       <PageHeader
-        eyebrow="Ruminants"
         title="Feed"
-        sub="Feed bought in and from the mill, less what each species ate"
         action={
           <div className="flex flex-wrap gap-2">
             <SecondButton onClick={() => {
@@ -80,7 +78,7 @@ export default function RuminantFeed() {
         }
       />
 
-      <Drawer open={give !== null} onClose={() => setGive(null)} title="Record feed given" sub="What a species ate on a day" onSubmit={() => void saveGive()} submitLabel="Record">
+      <Drawer open={give !== null} onClose={() => setGive(null)} title="Record feed given" onSubmit={() => void saveGive()} submitLabel="Record feed given">
         {give ? (
           <>
             <FieldRow>
@@ -94,7 +92,7 @@ export default function RuminantFeed() {
         <FormError message={error} />
       </Drawer>
 
-      <Drawer open={deliv !== null} onClose={() => setDeliv(null)} title="Record delivery" sub="Feed bought outside — the mill's transfers arrive on their own" onSubmit={() => void saveDeliv()} submitLabel="Record delivery">
+      <Drawer open={deliv !== null} onClose={() => setDeliv(null)} title="Record delivery" onSubmit={() => void saveDeliv()} submitLabel="Record delivery">
         {deliv ? (
           <>
             <TextField label="Supplier" value={deliv.supplier} onChange={(v) => setDeliv({ ...deliv, supplier: v })} />
@@ -110,9 +108,9 @@ export default function RuminantFeed() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-3">
-        <Kpi label="Feed stock" value={bags(stock)} color={stock < 0 ? "#c7264b" : "#055a5b"} />
+        <Kpi label="Feed on hand" value={bags(stock)} color={stock < 0 ? "#c7264b" : "#055a5b"} />
         <Kpi label="Given today" value={bags(S.ruminantFeed.filter((f) => f.date === S.today).reduce((a, f) => a + f.kg, 0))} color="#9a6a12" />
-        <Kpi label="From mill" value={bags(millFeed(S.feedSales, S.products, "ruminants").reduce((a, x) => a + x.kg, 0))} color="#3a8bd6" />
+        <Kpi label="From the mill to date" value={bags(millFeed(S.feedSales, S.products, "ruminants").reduce((a, x) => a + x.kg, 0))} color="#3a8bd6" />
       </div>
       <FeedStockCard rows={byType} bagKg={bagKg} />
 
@@ -171,7 +169,7 @@ export default function RuminantFeed() {
                 <Th>Supplier</Th>
                 <Th>Feed type</Th>
                 <Th right>Bags</Th>
-                <Th right>₦/bag</Th>
+                <Th right>Price per bag</Th>
                 <Th right />
               </THead>
               <tbody>
@@ -222,7 +220,6 @@ export default function RuminantFeed() {
           </div>
         </Card>
       </div>
-      <Note>Feed of a type can&apos;t be given beyond what&apos;s on hand of it. Ask the mill on Feed requests.</Note>
     </>
   );
 }

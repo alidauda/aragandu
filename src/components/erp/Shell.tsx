@@ -44,18 +44,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto w-full max-w-[1280px] px-4 pb-14 pt-6 md:px-8 md:pt-7">
           {allowed && !toHome && S.readOnly ? (
             <div className="mb-5 rounded-xl border border-[#f0dfb8] bg-[#fdf8ec] px-4 py-2.5 text-[13.5px] text-[#7a5410]">
-              <span className="font-semibold">View only.</span> You can look at this page, but you can&apos;t make entries or
-              changes here.
+              You can view this page but not change it.
             </div>
           ) : null}
           {allowed ? (
             toHome ? null : children
           ) : (
             <div className="mx-auto mt-16 max-w-md rounded-2xl border border-[#e8ecea] bg-white p-8 text-center">
-              <div className="font-display text-[20px] font-bold text-[#111814]">Not part of your work</div>
-              <p className="mt-2 text-[14px] text-[#5e6b66]">
-                Your roles don&apos;t include this part of the farm. Ask the owner or an admin if you need it.
-              </p>
+              <div className="font-display text-[20px] font-bold text-[#111814]">You don&apos;t have access to this page</div>
+              <p className="mt-2 text-[14px] text-[#5e6b66]">Ask the owner or an admin if you need it.</p>
               <Link
                 href={home}
                 className="mt-5 inline-block rounded-[10px] bg-[#055a5b] px-4 py-2.5 text-[14px] font-semibold text-white"

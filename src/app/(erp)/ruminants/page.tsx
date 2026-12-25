@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SPECIES } from "@/lib/erp/broilers";
 import { feedByType, fmtBags, fmtK, millFeed } from "@/lib/erp/derive";
 import { useErp } from "@/lib/erp/store";
-import { Card, CardTitle, Kpi, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, CardTitle, Kpi, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 
 /** The herd at a glance: animals by species and sex, and this month's comings and goings. */
 export default function RuminantsOverview() {
@@ -30,9 +30,7 @@ export default function RuminantsOverview() {
   return (
     <>
       <PageHeader
-        eyebrow="Ruminants"
         title="Overview"
-        sub="Goats, sheep and cattle, each by its tag"
         action={
           <Link href="/ruminants/animals" className="font-sub rounded-[10px] bg-[#055a5b] px-5 py-2.5 text-[14px] text-white hover:bg-[#044a4b]">
             Animals
@@ -40,10 +38,10 @@ export default function RuminantsOverview() {
         }
       />
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Kpi label="On the farm" value={fmtK(on.length)} sub={`${fmtK(on.filter((a) => a.sex === "female").length)} female`} color="#055a5b" />
+        <Kpi label="On the farm" value={fmtK(on.length)} color="#055a5b" />
         <Kpi label="Born this month" value={fmtK(born)} color="#016559" />
-        <Kpi label="Sold this month" value={fmtK(sold)} sub={`${fmtK(died)} died or culled`} color={died ? "#c7264b" : undefined} />
-        <Kpi label="Feed stock" value={fmtBags(Math.max(0, feed), S.feedBagKg)} sub="all types" />
+        <Kpi label="Sold this month" value={fmtK(sold)} help={died ? `${fmtK(died)} died or culled this month.` : undefined} color={died ? "#c7264b" : undefined} />
+        <Kpi label="Feed on hand" value={fmtBags(Math.max(0, feed), S.feedBagKg)} />
       </div>
       <Card className="overflow-hidden">
         <div className="px-4 pt-3.5">
@@ -61,7 +59,7 @@ export default function RuminantsOverview() {
               {rows.length === 0 ? (
                 <TRow>
                   <Td colSpan={4} className="text-[#8d9893]">
-                    No animals yet — add them on Animals.
+                    No animals yet.
                   </Td>
                 </TRow>
               ) : null}
@@ -79,7 +77,6 @@ export default function RuminantsOverview() {
           </Table>
         </div>
       </Card>
-      <Note>Counts are animals on the farm now. Births, deaths, culls and sales are recorded on Animals and Sales.</Note>
     </>
   );
 }

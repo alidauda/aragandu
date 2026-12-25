@@ -8,7 +8,7 @@ import { grantsOf } from "@/lib/grants";
 import { getSession } from "@/lib/session";
 import { ActivityTable } from "./ActivityTable";
 
-export const metadata: Metadata = { title: "Activity — AFEMS" };
+export const metadata: Metadata = { title: "Activity" };
 
 /** Admin: the audit log, newest first. */
 export default async function ActivityPage(props: PageProps<"/activity">) {

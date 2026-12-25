@@ -130,14 +130,14 @@ export function fishFeedPosition(d: Pick<ErpData, "broilerFeedDeliveries" | "fee
 export function waterIssues(w: Pick<FishWater, "tempC" | "ph" | "oxygen" | "ammonia">) {
   const out: { tone: "bad" | "warn"; text: string }[] = [];
   if (w.oxygen !== undefined) {
-    if (w.oxygen < 3) out.push({ tone: "bad", text: `Oxygen ${w.oxygen} mg/L — dangerously low` });
-    else if (w.oxygen < 5) out.push({ tone: "warn", text: `Oxygen ${w.oxygen} mg/L — low` });
+    if (w.oxygen < 3) out.push({ tone: "bad", text: `Oxygen ${w.oxygen} mg/L, dangerously low` });
+    else if (w.oxygen < 5) out.push({ tone: "warn", text: `Oxygen ${w.oxygen} mg/L, low` });
   }
-  if (w.ph !== undefined && (w.ph < 6.5 || w.ph > 8.5)) out.push({ tone: w.ph < 6 || w.ph > 9 ? "bad" : "warn", text: `pH ${w.ph} — ${w.ph < 6.5 ? "too acid" : "too alkaline"}` });
-  if (w.tempC !== undefined && (w.tempC < 25 || w.tempC > 32)) out.push({ tone: w.tempC < 20 || w.tempC > 35 ? "bad" : "warn", text: `${w.tempC} °C — too ${w.tempC < 25 ? "cold" : "warm"}` });
+  if (w.ph !== undefined && (w.ph < 6.5 || w.ph > 8.5)) out.push({ tone: w.ph < 6 || w.ph > 9 ? "bad" : "warn", text: `pH ${w.ph}, ${w.ph < 6.5 ? "too acid" : "too alkaline"}` });
+  if (w.tempC !== undefined && (w.tempC < 25 || w.tempC > 32)) out.push({ tone: w.tempC < 20 || w.tempC > 35 ? "bad" : "warn", text: `${w.tempC} °C, too ${w.tempC < 25 ? "cold" : "warm"}` });
   if (w.ammonia !== undefined) {
-    if (w.ammonia > 1) out.push({ tone: "bad", text: `Ammonia ${w.ammonia} mg/L — dangerous` });
-    else if (w.ammonia >= 0.5) out.push({ tone: "warn", text: `Ammonia ${w.ammonia} mg/L — high` });
+    if (w.ammonia > 1) out.push({ tone: "bad", text: `Ammonia ${w.ammonia} mg/L, dangerous` });
+    else if (w.ammonia >= 0.5) out.push({ tone: "warn", text: `Ammonia ${w.ammonia} mg/L, high` });
   }
   return out;
 }

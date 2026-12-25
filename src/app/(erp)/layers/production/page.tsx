@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { useErp } from "@/lib/erp/store";
-import { fmtD, fmtEggs, fmtK, ungradedEggs, withdrawals } from "@/lib/erp/derive";
+import { fmtD, fmtEggs, ungradedEggs, withdrawals } from "@/lib/erp/derive";
 import {
   Card,
   DeleteButton,
@@ -72,7 +72,7 @@ export default function LayersProduction() {
       return;
     }
     if (c + r > n) {
-      setMsg("Cracked + rejects can't exceed total eggs.");
+      setMsg("Cracked and rejects can't be more than the eggs collected.");
       return;
     }
     if (!(await S.addProduction(house, n, c, r, day || undefined, flock || undefined)).ok) return setMsg("");
@@ -86,11 +86,7 @@ export default function LayersProduction() {
   const paged = usePaged(S.prodLog);
   return (
     <>
-      <PageHeader
-        eyebrow="Layers"
-        title="Egg production"
-        sub="Daily collections, house by house"
-      />
+      <PageHeader title="Egg production" />
 
       {held.size ? (
         <div className="mb-4 rounded-2xl border border-[#f0cfc9] bg-[#fde8ec] px-4 py-3 text-[14px] text-[#a3203f]">
@@ -102,7 +98,7 @@ export default function LayersProduction() {
             </span>
           ))}
           . Good eggs from {held.size > 1 ? "these houses" : "this house"} are recorded as withheld and
-          can&apos;t be graded or sold.
+          can&apos;t be sorted or sold.
         </div>
       ) : null}
 
@@ -199,7 +195,6 @@ export default function LayersProduction() {
                 <Td className="text-[#5e6b66]">{p.batch ?? "—"}</Td>
                 <Td right>
                   {fmtEggs(p.eggs, per)}
-                  <div className="text-[11.5px] text-[#8d9893]">{fmtK(p.eggs)} eggs</div>
                 </Td>
                 <Td right className="text-[#b57a12]">
                   {p.cracked}
@@ -218,7 +213,7 @@ export default function LayersProduction() {
                     id={p.id}
                     what={`the ${fmtD(p.date)} ${p.house} collection${
                       p.eggs - p.cracked - p.rejects - p.withheld > ungraded
-                        ? " (crates were graded from these eggs — delete those crates on Egg inventory too)"
+                        ? " (crates were sorted from these eggs, so delete those crates on Egg inventory too)"
                         : ""
                     }`}
                   />

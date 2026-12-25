@@ -8,7 +8,7 @@ import { fmtAge, fmtEggs, fmtK, fmtN } from "@/lib/erp/derive";
 import { divisionSummary, fmtKobo, monthlySummary } from "@/lib/erp/finance";
 import { useErp } from "@/lib/erp/store";
 import { FinanceTabs, MonthSelect } from "@/components/erp/FinanceTabs";
-import { Card, CardTitle, Kpi, Note, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
+import { Card, CardTitle, Help, Kpi, PageHeader, Table, Td, Th, THead, TRow, usePaged } from "@/components/erp/ui";
 
 const input = "w-[120px] rounded-[10px] border border-[#d7ddda] bg-white px-3 py-2 text-[14px] outline-none focus:border-[#055a5b]";
 type Summary = ReturnType<typeof monthlySummary>;
@@ -51,7 +51,7 @@ function FlockRow({ f }: { f: Flock }) {
       <Td right>{fmtN(f.eggSales)}</Td>
       <Td right>
         {fmtK(f.manure.made)}
-        <Sub>C/F {fmtK(f.manure.cf)}</Sub>
+        <Sub>{fmtK(f.manure.cf)} in store</Sub>
       </Td>
       <Td right>{fmtN(f.manure.sales)}</Td>
       <Td right className="font-semibold">
@@ -79,7 +79,7 @@ function IncomeRow({ label, amount, bags }: { label: string; amount: number; bag
       <Td right>—</Td>
       <Td right>
         {bags ? fmtK(bags.made) : "—"}
-        {bags ? <Sub>C/F {fmtK(bags.cf)}</Sub> : null}
+        {bags ? <Sub>{fmtK(bags.cf)} in store</Sub> : null}
       </Td>
       <Td right>{bags ? fmtN(amount) : "—"}</Td>
       <Td right className="font-semibold">
@@ -134,8 +134,12 @@ function DivisionCard({
   const paged = usePaged(divs.rows);
   return (
     <Card className="mt-4 overflow-hidden">
-      <div className="px-4 pt-3.5">
+      <div className="flex items-center gap-1 px-4 pt-3.5">
         <CardTitle>Other divisions</CardTitle>
+        <Help>
+          Feed is costed at the average price of the feed each division received. Birds Brooding sends to Layers or
+          Broilers aren&apos;t counted as sales.
+        </Help>
       </div>
       <div className="mt-2">
         <Table pager={paged.pager}>
@@ -167,7 +171,7 @@ function DivisionCard({
               </TRow>
             ))}
             <TRow>
-              <Td className="font-semibold">Whole farm, {label}</Td>
+              <Td className="font-semibold">Whole farm</Td>
               <Td right>—</Td>
               <Td right>—</Td>
               <Td right>—</Td>
@@ -203,7 +207,7 @@ export default function FinanceSummary() {
     const growerBag = Number(prices.grower);
     if (!(layerBag > 0) || !(growerBag > 0)) return setMsg({ ok: false, text: "Enter both feed prices." });
     const r = await S.setFinanceMonth({ month, layerBag: Math.round(layerBag), growerBag: Math.round(growerBag) });
-    setMsg(r.ok ? { ok: true, text: "Saved ✓" } : { ok: false, text: r.error });
+    setMsg(r.ok ? { ok: true, text: "Prices saved." } : { ok: false, text: r.error });
     if (r.ok) setEdit(null);
   };
 
@@ -265,9 +269,12 @@ export default function FinanceSummary() {
   return (
     <>
       <PageHeader
-        eyebrow="Finance"
         title="Monthly summary"
-        sub="Each focus's sales less its feed, then the farm's other costs"
+        help={
+          s.cratesSold
+            ? `Egg sales are each focus's good crates at ${fmtN(s.cratePrice)}, the average price of the ${fmtK(s.cratesSold)} crates sold in ${label}.`
+            : `No crates sold in ${label}, so egg sales use the crate price of ${fmtN(s.cratePrice)}.`
+        }
         action={
           <button
             type="button"
@@ -286,7 +293,7 @@ export default function FinanceSummary() {
           <MonthSelect today={S.today} value={month} onChange={(m) => { setMonth(m); setMsg(null); }} />
         </label>
         <label>
-          <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Layers feed ₦/bag</div>
+          <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Layers feed per bag (₦)</div>
           <input
             type="number"
             disabled={!canEdit}
@@ -297,7 +304,7 @@ export default function FinanceSummary() {
           />
         </label>
         <label>
-          <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Growers feed ₦/bag</div>
+          <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Growers feed per bag (₦)</div>
           <input
             type="number"
             disabled={!canEdit}
@@ -320,15 +327,15 @@ export default function FinanceSummary() {
         {msg ? (
           <span className={`text-[13.5px] font-semibold ${msg.ok ? "text-[#016559]" : "text-[#c7264b]"}`}>{msg.text}</span>
         ) : !s.price.saved ? (
-          <span className="text-[13px] text-[#9a6a12]">No price saved for {label}: using the average cost of feed received.</span>
+          <span className="text-[13px] text-[#9a6a12]">No feed prices saved for {label}. Using the average cost of feed received.</span>
         ) : null}
       </Card>
 
       <div className="stagger mb-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Total sales" value={fmtN(s.totals.sales)} sub={label} color="#055a5b" />
-        <Kpi label="Cost of feed" value={fmtN(s.totals.feedCost)} sub={`at ${fmtN(s.price.layer)} a bag`} />
-        <Kpi label="Other costs" value={fmtN(s.totals.sharedCost)} sub="salary, running, other" color="#9a6a12" />
-        <Kpi label="Net" value={net(s.totals.net)} sub="after every cost" color={moneyColor(s.totals.net)} />
+        <Kpi label="Total sales" value={fmtN(s.totals.sales)} color="#055a5b" />
+        <Kpi label="Cost of feed" value={fmtN(s.totals.feedCost)} />
+        <Kpi label="Other costs" value={fmtN(s.totals.sharedCost)} color="#9a6a12" />
+        <Kpi label="Net" value={net(s.totals.net)} color={moneyColor(s.totals.net)} />
       </div>
 
       <Card className="overflow-hidden [&_td]:px-2.5 [&_th]:px-2.5">
@@ -352,14 +359,14 @@ export default function FinanceSummary() {
               <IncomeRow key={l.label} label={l.label} amount={l.amount} />
             ))}
             <TRow>
-              <Td className="font-semibold">Sub total</Td>
+              <Td className="font-semibold">Subtotal</Td>
               <Td right>{fmtK(s.laying.reduce((a, f) => a + f.birds, 0))}</Td>
               <Td right>—</Td>
               <Td right>{fmtK(Math.round(s.laying.reduce((a, f) => a + f.crates, 0)))}</Td>
               <Td right>{fmtN(s.laying.reduce((a, f) => a + f.eggSales, 0))}</Td>
               <Td right>
                 {fmtK(s.laying.reduce((a, f) => a + f.manure.made, 0) + s.reserve.made)}
-                <Sub>C/F {fmtK(s.laying.reduce((a, f) => a + f.manure.cf, 0) + s.reserve.cf)}</Sub>
+                <Sub>{fmtK(s.laying.reduce((a, f) => a + f.manure.cf, 0) + s.reserve.cf)} in store</Sub>
               </Td>
               <Td right>{fmtN(s.laying.reduce((a, f) => a + f.manure.sales, 0) + s.reserve.sales)}</Td>
               <Td right className="font-semibold">
@@ -379,7 +386,7 @@ export default function FinanceSummary() {
 
       <CostLines lines={s.farmCosts} title="Other costs">
         <TRow>
-          <Td className="font-semibold">Total cost, with feed</Td>
+          <Td className="font-semibold">Total cost including feed</Td>
           <Td right className="font-semibold">
             {fmtKobo(s.totals.costs)}
           </Td>
@@ -395,8 +402,9 @@ export default function FinanceSummary() {
       {s.growing.length ? (
         <>
           <Card className="mt-4 overflow-hidden [&_td]:px-2.5 [&_th]:px-2.5">
-            <div className="px-4 pt-3.5">
+            <div className="flex items-center gap-1 px-4 pt-3.5">
               <CardTitle>Growing birds</CardTitle>
+              <Help>A flock counts as growing until its laying date is set on Flocks.</Help>
             </div>
             <div className="mt-2">
               <Table pager={growerPage.pager}>
@@ -411,7 +419,7 @@ export default function FinanceSummary() {
           </Card>
           <CostLines lines={s.growerCosts} title="Costs of growing birds">
             <TRow>
-              <Td className="font-semibold">Total cost, with feed</Td>
+              <Td className="font-semibold">Total cost including feed</Td>
               <Td right className="font-semibold">
                 {fmtKobo(s.growers.costs)}
               </Td>
@@ -430,20 +438,11 @@ export default function FinanceSummary() {
 
       {s.unlinked.eggs || s.unlinked.bags ? (
         <p className="mt-3 rounded-xl bg-[#fcf2de] px-4 py-2.5 text-[13.5px] text-[#7a5410]">
-          Not linked to a flock in {label}, so not in the figures above: {fmtEggs(s.unlinked.eggs, per)} ·{" "}
-          {fmtK(Math.round(s.unlinked.bags * 10) / 10)} bags of feed.
+          {fmtEggs(s.unlinked.eggs, per)} and {fmtK(Math.round(s.unlinked.bags * 10) / 10)} bags of feed in {label}{" "}
+          aren&apos;t linked to a flock, so they&apos;re not in the figures above.
         </p>
       ) : null}
 
-      <Note>
-        {s.cratesSold
-          ? `${fmtK(s.cratesSold)} crates sold in ${label} for ${fmtN(s.actualEggSales)}, an average of ${fmtN(s.cratePrice)} a crate.`
-          : `No crates sold in ${label}, so eggs use the crate price of ${fmtN(s.cratePrice)}.`}{" "}
-        Other divisions&apos; feed is costed at the average price of the feed each received; birds Brooding sends to Layers or
-        Broilers move inside the farm, so they aren&apos;t sales. Each focus&apos;s egg sales are its good crates × that price, so the total differs from actual sales when crates
-        go into or come out of store. A focus counts as growing until its laying date is set on Batches. Costs against
-        a laying focus show under Other costs.
-      </Note>
     </>
   );
 }
