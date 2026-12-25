@@ -1,3 +1,4 @@
+import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
@@ -15,12 +16,20 @@ const under = (path: string, base: string) => path === base || path.startsWith(`
 
 export function proxy(request: NextRequest) {
   const portal = process.env.PORTAL_URL?.trim().replace(/\/$/, "");
-  if (!portal) return NextResponse.next();
-
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
   const { pathname, search } = request.nextUrl;
+  const onPortal = !!portal && host === new URL(portal).host;
 
-  if (host === new URL(portal).host) {
+  // Visitors who aren't signed in see the public landing page at "/"; staff
+  // go on to their dashboard. (Only a cookie check; the pages check the session.)
+  if (pathname === "/" && !onPortal && !getSessionCookie(request)) {
+    const to = request.nextUrl.clone();
+    to.pathname = "/welcome";
+    return NextResponse.rewrite(to);
+  }
+  if (!portal) return NextResponse.next();
+
+  if (onPortal) {
     if (SHARED.some((p) => under(pathname, p))) return NextResponse.next();
     // Old /portal links and the staff sign-in land on the portal's own paths.
     if (under(pathname, "/portal")) return NextResponse.redirect(`${portal}${pathname.slice(7) || "/"}${search}`, 308);
