@@ -291,7 +291,7 @@ export default function FishDailyEntry() {
                           </label>
                           <label className="flex flex-col gap-1 md:w-[132px] md:shrink-0">
                             <span className={`md:hidden ${label}`}>Feed (kg)</span>
-                            <input type="number" min={0} step="0.1" inputMode="decimal" aria-label={`${r.batch} Feed (kg)`} value={l.feedKg} onChange={(e) => set(r.batch, "feedKg", e.target.value)} placeholder="0" className={box} />
+                            <input type="number" min={0} step="any" inputMode="decimal" aria-label={`${r.batch} Feed (kg)`} value={l.feedKg} onChange={(e) => set(r.batch, "feedKg", e.target.value)} placeholder="0" className={box} />
                             {prev ? (
                               <span className="text-[12px] text-[#8d9893]">
                                 Yesterday {Math.round(prev.kg * 10) / 10}
@@ -308,7 +308,7 @@ export default function FishDailyEntry() {
                           </label>
                           <label className="flex flex-col gap-1 md:w-[96px] md:shrink-0">
                             <span className={`md:hidden ${label}`}>Found dead</span>
-                            <input type="number" min={0} inputMode="numeric" aria-label={`${r.batch} Found dead`} value={l.died} onChange={(e) => set(r.batch, "died", e.target.value)} placeholder="0" className={box} />
+                            <input type="number" step="any" min={0} inputMode="numeric" aria-label={`${r.batch} Found dead`} value={l.died} onChange={(e) => set(r.batch, "died", e.target.value)} placeholder="0" className={box} />
                           </label>
                         </div>
                       </div>

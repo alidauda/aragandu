@@ -269,7 +269,7 @@ function EggSettings() {
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <label className="block">
           <span className={label}>Price per crate (₦)</span>
-          <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} className={`${field} w-48`} />
+          <input type="number" step="any" value={price} onChange={(e) => setPrice(e.target.value)} className={`${field} w-48`} />
         </label>
         <button
           type="button"
@@ -311,7 +311,7 @@ function FeedBag() {
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <label className="block">
           <span className={label}>Kg in one bag of feed</span>
-          <input type="number" value={kg} onChange={(e) => setKg(e.target.value)} className={`${field} w-48`} />
+          <input type="number" step="any" value={kg} onChange={(e) => setKg(e.target.value)} className={`${field} w-48`} />
         </label>
         <button
           type="button"

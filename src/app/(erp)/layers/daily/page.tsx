@@ -13,11 +13,11 @@ const head = "px-2 pb-1.5 text-left text-[12.5px] font-semibold text-[#738080]";
 
 /** A line as typed: feed in bags, eggs in crates and loose pieces. */
 type Line = { crates: string; pieces: string; rejects: string; feedType: string; feedBags: string; died: string; culled: string; litres: string };
-const FIELDS: { key: keyof Line; label: string; step?: string; housed?: boolean }[] = [
+const FIELDS: { key: keyof Line; label: string; housed?: boolean }[] = [
   { key: "crates", label: "Crates", housed: true },
   { key: "pieces", label: "Pieces", housed: true },
   { key: "rejects", label: "Rejects", housed: true },
-  { key: "feedBags", label: "Feed intake (bags)", step: "0.5", housed: true },
+  { key: "feedBags", label: "Feed intake (bags)", housed: true },
   { key: "died", label: "Mortality" },
   { key: "culled", label: "Culls" },
   { key: "litres", label: "Water (litres)", housed: true },
@@ -197,7 +197,7 @@ export default function LayersDaily() {
                         <input
                           type="number"
                           min={0}
-                          step={f.step}
+                          step="any"
                           disabled={f.housed && !r.house}
                           aria-label={`${r.batch} ${r.house} ${f.label}`}
                           value={lines[r.key]?.[f.key] ?? ""}

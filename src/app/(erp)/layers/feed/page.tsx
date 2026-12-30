@@ -261,7 +261,7 @@ export default function LayersFeed() {
             <div className={fieldLabel}>Feed used (bags)</div>
             <input
               type="number"
-              step="0.5"
+              step="any"
               value={count}
               onChange={(e) => setCount(e.target.value)}
               placeholder="e.g. 10"

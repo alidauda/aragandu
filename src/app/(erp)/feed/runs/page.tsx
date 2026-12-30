@@ -194,14 +194,14 @@ export default function FeedRuns() {
                   ))}
                 </select>
                 <input
-                  type="number"
+                  type="number" step="any"
                   value={l.kg}
                   onChange={(e) => setLine(i, { kg: e.target.value })}
                   placeholder="kg"
                   className="font-data w-full min-w-0 rounded-lg border border-[#d6dfde] bg-white px-2 py-2 text-[13px] outline-none"
                 />
                 <input
-                  type="number"
+                  type="number" step="any"
                   value={l.price}
                   onChange={(e) => setLine(i, { price: e.target.value })}
                   placeholder="₦/kg"

@@ -201,7 +201,7 @@ export function UploadReceipt({
               <label className="block">
                 <div className="mb-1 text-[12.5px] font-semibold text-[#465657]">Amount (₦)</div>
                 <input
-                  type="number"
+                  type="number" step="any"
                   value={r.amount}
                   onChange={(e) => update(r.key, { amount: e.target.value })}
                   className={field}

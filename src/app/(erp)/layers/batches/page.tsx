@@ -53,7 +53,7 @@ function SplitEditor({
           <div key={h.code} className="flex items-center gap-3">
             <span className="w-24 shrink-0 text-[14px] font-semibold">{h.code}</span>
             <input
-              type="number"
+              type="number" step="any"
               min={0}
               value={split[h.code] ?? ""}
               onChange={(e) => onChange({ ...split, [h.code]: e.target.value })}

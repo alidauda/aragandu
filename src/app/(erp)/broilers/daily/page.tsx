@@ -15,13 +15,13 @@ const fieldInput =
 const head = "px-2 pb-1.5 text-left text-[12.5px] font-semibold text-[#738080]";
 
 type Line = { feedType: string; feedBags: string; litres: string; died: string; culled: string; weighBirds: string; weighKg: string };
-const FIELDS: { key: keyof Line; label: string; step?: string }[] = [
-  { key: "feedBags", label: "Feed (bags)", step: "0.5" },
+const FIELDS: { key: keyof Line; label: string }[] = [
+  { key: "feedBags", label: "Feed (bags)" },
   { key: "litres", label: "Water (litres)" },
   { key: "died", label: "Mortality" },
   { key: "culled", label: "Culls" },
   { key: "weighBirds", label: "Birds weighed" },
-  { key: "weighKg", label: "Their weight (kg)", step: "0.01" },
+  { key: "weighKg", label: "Their weight (kg)" },
 ];
 const blank: Line = { feedType: "", feedBags: "", litres: "", died: "", culled: "", weighBirds: "", weighKg: "" };
 const typeSelect = "w-full min-w-[120px] rounded-[10px] border border-[#d6dfde] bg-white px-2 py-2 text-[14px] outline-none focus:border-[#055a5b] disabled:bg-[#f4f6f5]";
@@ -154,7 +154,7 @@ export default function BroilersDaily() {
                           <input
                             type="number"
                             min={0}
-                            step={f.step}
+                            step="any"
                             aria-label={`${r.batch} ${f.label}`}
                             value={lines[r.batch]?.[f.key] ?? ""}
                             onChange={(e) => set(r.batch, f.key, e.target.value)}

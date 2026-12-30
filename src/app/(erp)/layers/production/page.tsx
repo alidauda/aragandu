@@ -127,7 +127,7 @@ export default function LayersProduction() {
           <div>
             <div className={fieldLabel}>Crates</div>
             <input
-              type="number"
+              type="number" step="any"
               value={crates}
               onChange={(e) => setCrates(e.target.value)}
               placeholder="e.g. 70"
@@ -137,7 +137,7 @@ export default function LayersProduction() {
           <div>
             <div className={fieldLabel}>Pieces</div>
             <input
-              type="number"
+              type="number" step="any"
               value={pieces}
               onChange={(e) => setPieces(e.target.value)}
               placeholder="0"
@@ -147,7 +147,7 @@ export default function LayersProduction() {
           <div>
             <div className={fieldLabel}>Cracked (pcs)</div>
             <input
-              type="number"
+              type="number" step="any"
               value={cracked}
               onChange={(e) => setCracked(e.target.value)}
               placeholder="0"
@@ -157,7 +157,7 @@ export default function LayersProduction() {
           <div>
             <div className={fieldLabel}>Rejects (pcs)</div>
             <input
-              type="number"
+              type="number" step="any"
               value={rejects}
               onChange={(e) => setRejects(e.target.value)}
               placeholder="0"
