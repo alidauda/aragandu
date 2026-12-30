@@ -122,6 +122,9 @@ export function TextField({
       <div className={labelCls}>{label}</div>
       <input
         type={type}
+        // Weights and money take decimals (1.5 kg); without "any" the browser only allows whole numbers.
+        step={type === "number" ? "any" : undefined}
+        inputMode={type === "number" ? "decimal" : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

@@ -100,7 +100,7 @@ export default function LayersWater() {
           <div>
             <div className={fieldLabel}>Litres</div>
             <input
-              type="number"
+              type="number" step="any"
               value={litres}
               onChange={(e) => setLitres(e.target.value)}
               placeholder="e.g. 1200"

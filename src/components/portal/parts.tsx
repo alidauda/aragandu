@@ -332,7 +332,7 @@ export function NewOrderButton({
               −
             </button>
             <input
-              type="number"
+              type="number" step="any"
               min={1}
               max={left}
               value={qty}

@@ -272,7 +272,7 @@ function EggSettings() {
               {own ? ` ${own} customer${own === 1 ? " has" : "s have"} their own price, set on Customers.` : ""}
             </Help>
           </span>
-          <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} className={`${field} w-48`} />
+          <input type="number" step="any" value={price} onChange={(e) => setPrice(e.target.value)} className={`${field} w-48`} />
         </label>
         <button
           type="button"
@@ -313,7 +313,7 @@ function FeedBag() {
             Kg in one bag of feed
             <Help>Layers record feed in bags. The weight is kept too, so feed cost per crate stays right.</Help>
           </span>
-          <input type="number" value={kg} onChange={(e) => setKg(e.target.value)} className={`${field} w-48`} />
+          <input type="number" step="any" value={kg} onChange={(e) => setKg(e.target.value)} className={`${field} w-48`} />
         </label>
         <button
           type="button"

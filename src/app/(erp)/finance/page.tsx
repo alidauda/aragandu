@@ -295,7 +295,7 @@ export default function FinanceSummary() {
         <label>
           <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Layers feed per bag (₦)</div>
           <input
-            type="number"
+            type="number" step="any"
             disabled={!canEdit}
             value={prices.layer}
             onChange={(e) => setEdit({ ...prices, layer: e.target.value })}
@@ -306,7 +306,7 @@ export default function FinanceSummary() {
         <label>
           <div className="mb-1.5 text-[13px] font-semibold text-[#5e6b66]">Growers feed per bag (₦)</div>
           <input
-            type="number"
+            type="number" step="any"
             disabled={!canEdit}
             value={prices.grower}
             onChange={(e) => setEdit({ ...prices, grower: e.target.value })}

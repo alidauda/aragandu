@@ -193,7 +193,7 @@ export default function LayersEggInventory() {
           <div>
             <div className={fieldLabel}>{kind === "in" ? "Good crates" : "Crates"}</div>
             <input
-              type="number"
+              type="number" step="any"
               min={0}
               value={crates}
               onChange={(e) => setCrates(e.target.value)}
@@ -207,7 +207,7 @@ export default function LayersEggInventory() {
               <div>
                 <div className={fieldLabel}>Cracked crates</div>
                 <input
-                  type="number"
+                  type="number" step="any"
                   min={0}
                   value={crackCrates}
                   onChange={(e) => setCrackCrates(e.target.value)}
@@ -219,7 +219,7 @@ export default function LayersEggInventory() {
               <div>
                 <div className={fieldLabel}>Cracked pieces</div>
                 <input
-                  type="number"
+                  type="number" step="any"
                   min={0}
                   value={crackPieces}
                   onChange={(e) => setCrackPieces(e.target.value)}
