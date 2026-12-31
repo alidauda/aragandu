@@ -1,4 +1,4 @@
-import { addDays, activeBirds } from "@farm/erp/derive";
+import { addDays, activeBirds, lineTotal } from "@farm/erp/derive";
 import type { ErpData } from "@farm/erp/types";
 
 import { unitView } from "./unit";
@@ -47,7 +47,7 @@ export function weightCurve(S: ErpData, batch: string) {
 export function moneySeries(S: ErpData, days: string[]) {
   return days.map((day) => ({
     day,
-    sales: sumBy(S.invoices, day, (v) => v.qty * v.price),
+    sales: sumBy(S.invoices, day, (v) => lineTotal(v)),
     collected: sumBy(S.payments.filter((p) => p.method !== "credit"), day, (p) => p.amount),
   }));
 }

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { toDbDate } from "@/lib/dates";
+import { lineTotal } from "@/lib/erp/derive";
 import { RuleError, type Tx } from "@/lib/rules";
 
 /**
@@ -82,7 +83,7 @@ async function lockInvoice(tx: Tx, invoiceId: number) {
   if (!rows[0]) throw new RuleError("That invoice no longer exists.");
   const paid =
     (await tx.payment.aggregate({ where: { invoiceId }, _sum: { amount: true } }))._sum.amount ?? 0;
-  const total = rows[0].qty * rows[0].price;
+  const total = lineTotal(rows[0]);
   const date = rows[0].date.toISOString().slice(0, 10);
   return { total, paid, balance: total - paid, customerId: rows[0].customerId, date };
 }

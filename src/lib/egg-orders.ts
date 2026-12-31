@@ -5,6 +5,7 @@ import { farmToday, toDbDate, weekStartOf } from "@/lib/dates";
 import { applyCredit, availableCredit, paidTowardsOrder } from "@/lib/money";
 import { allocationLeft, naira } from "@/lib/orders";
 import { RuleError, type Tx } from "@/lib/rules";
+import { lineTotal } from "@/lib/erp/derive";
 
 export { RuleError, type Tx };
 
@@ -114,7 +115,7 @@ export async function assertNoBlockingDebt(tx: Tx, customerId: number, weekStart
   });
   if (unpaid.length > 0) {
     const owed = unpaid.reduce(
-      (a, v) => a + v.qty * v.price - v.payments.reduce((p, x) => p + x.amount, 0),
+      (a, v) => a + lineTotal(v) - v.payments.reduce((p, x) => p + x.amount, 0),
       0
     );
     throw new RuleError(`On debt hold: ${naira.format(owed)} unpaid from previous weeks.`);

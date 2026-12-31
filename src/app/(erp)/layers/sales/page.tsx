@@ -8,7 +8,7 @@ import { receiptsOf, usePayments } from "@/components/erp/PaymentDrawer";
 import { BROILER_PRODUCTS, PULLET_PRODUCT, RUMINANT_PRODUCTS } from "@/lib/erp/broilers";
 import { FISH_PRODUCTS } from "@/lib/erp/fish";
 import { CRACKED, EGGS, HENS, MANURE } from "@/lib/erp/products";
-import { balance, crackedInStore, fmtD, fmtN, receivablesOf, stBadge } from "@/lib/erp/derive";
+import { balance, crackedInStore, fmtD, fmtN, receivablesOf, stBadge, lineTotal } from "@/lib/erp/derive";
 import {
   DayField,
   Drawer,
@@ -368,7 +368,7 @@ export default function LayersSales() {
                   </Td>
                   <Td right>{fmtN(v.price)}</Td>
                   <Td right className="font-semibold">
-                    {fmtN(v.qty * v.price)}
+                    {fmtN(lineTotal(v))}
                   </Td>
                   <Td right>
                     {v.status === "paid" ? (

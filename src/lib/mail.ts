@@ -7,6 +7,7 @@ import { appUrl, emailEnabled, esc, sendEmail } from "@/lib/email";
 import { buyerSiteLink, portalLink } from "@/lib/portal-host";
 import { invNo, naira, PAYMENT_METHOD } from "@/lib/orders";
 import { onlinePayments, paymentSettings, payToLine } from "@/lib/payment-mode";
+import { lineTotal } from "@/lib/erp/derive";
 
 /**
  * Every email the app sends to people, in one place and one look. Each
@@ -235,7 +236,7 @@ export async function mailOrderFulfilled(orderId: number, remainder = 0) {
   const o = await orderFor(orderId);
   if (!o?.invoice) return;
   const v = o.invoice;
-  const total = v.qty * v.price;
+  const total = lineTotal(v);
   const paid = v.payments.reduce((a, p) => a + p.amount, 0);
   const fromCredit = v.payments.filter((p) => p.method === "credit").reduce((a, p) => a + p.amount, 0);
   await send(await buyerEmails(o.customerId), {
@@ -289,7 +290,7 @@ export async function mailInvoice(invoiceId: number): Promise<Result> {
   if (!v?.customerId) return { ok: false, error: "Walk-in sales have no email to send to." };
   const to = await buyerEmails(v.customerId);
   if (to.length === 0) return { ok: false, error: `${v.name} has no portal login with an email.` };
-  const total = v.qty * v.price;
+  const total = lineTotal(v);
   const due = total - v.payments.reduce((a, p) => a + p.amount, 0);
   return send(to, {
     kind: "invoice",
@@ -315,7 +316,7 @@ export async function mailPaymentReceipt(p: {
 }) {
   const v = await prisma.invoice.findUnique({ where: { id: p.invoiceId }, include: { payments: true } });
   if (!v?.customerId) return;
-  const due = v.qty * v.price - v.payments.reduce((a, x) => a + x.amount, 0);
+  const due = lineTotal(v) - v.payments.reduce((a, x) => a + x.amount, 0);
   await send(await buyerEmails(v.customerId), {
     kind: "payment-receipt",
     subject: `Payment received — ${naira.format(p.amount + (p.credit ?? 0))}`,

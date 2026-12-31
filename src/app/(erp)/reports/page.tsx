@@ -4,8 +4,7 @@ import { useState } from "react";
 
 import { downloadCsv } from "@/lib/csv";
 import { monthName, recentMonths } from "@/lib/dates";
-import {
-  activeBirds,
+import { activeBirds,
   balance,
   feedCostPerCrate,
   fmtEggs,
@@ -13,8 +12,7 @@ import {
   fmtN,
   receivablesAging,
   runPositions,
-  writeOffShare,
-} from "@/lib/erp/derive";
+  writeOffShare, lineTotal } from "@/lib/erp/derive";
 import { useErp } from "@/lib/erp/store";
 import { roleLabels } from "@/lib/access";
 import { FullReportCard } from "@/components/report/FullReportCard";
@@ -66,7 +64,7 @@ export default function Reports() {
   // ── Sales & money
   const invoices = S.invoices.filter((v) => inMonth(v.date));
   const eggInvoices = invoices.filter((v) => v.product.startsWith("Eggs"));
-  const invoiced = invoices.reduce((a, v) => a + v.qty * v.price, 0);
+  const invoiced = invoices.reduce((a, v) => a + lineTotal(v), 0);
   const payments = S.payments.filter((p) => inMonth(p.date));
   const collected = payments.reduce((a, p) => a + p.amount, 0);
   const byMethod = (["transfer", "cash", "pos", "paystack", "credit"] as const).map((m) => ({
@@ -183,7 +181,7 @@ export default function Reports() {
               qty: v.qty,
               unit: v.unit ?? "crates",
               unit_price: v.price,
-              amount: v.qty * v.price,
+              amount: lineTotal(v),
               paid: v.paid,
               balance: balance(v),
               status: v.status,
@@ -193,8 +191,8 @@ export default function Reports() {
       >
         <div className="grid grid-cols-2 gap-3 text-[13px] lg:grid-cols-4">
           <div>Egg crates sold: <b>{fmtK(eggInvoices.reduce((a, v) => a + v.qty, 0))}</b></div>
-          <div>Egg sales: <b>{fmtN(eggInvoices.reduce((a, v) => a + v.qty * v.price, 0))}</b></div>
-          <div>Other sales: <b>{fmtN(invoiced - eggInvoices.reduce((a, v) => a + v.qty * v.price, 0))}</b></div>
+          <div>Egg sales: <b>{fmtN(eggInvoices.reduce((a, v) => a + lineTotal(v), 0))}</b></div>
+          <div>Other sales: <b>{fmtN(invoiced - eggInvoices.reduce((a, v) => a + lineTotal(v), 0))}</b></div>
           <div>Unpaid from this month: <b>{fmtN(invoices.filter((v) => v.status === "pending").reduce((a, v) => a + balance(v), 0))}</b></div>
         </div>
       </Section>

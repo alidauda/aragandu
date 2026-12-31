@@ -12,6 +12,7 @@ import { notifyNewOrder } from "@/lib/notify";
 import { onlinePayments } from "@/lib/payment-mode";
 import { PaystackError, startCheckout } from "@/lib/paystack";
 import { AuthError, requireCustomer } from "@/lib/session";
+import { lineTotal } from "@/lib/erp/derive";
 
 const orderId = z.number().int().positive();
 
@@ -208,7 +209,7 @@ export async function payInvoice(id: number) {
       select: { id: true, qty: true, price: true, status: true, payments: { select: { amount: true } } },
     });
     if (!inv) return { ok: false as const, error: "That invoice wasn't found." };
-    const balance = inv.qty * inv.price - inv.payments.reduce((a, p) => a + p.amount, 0);
+    const balance = lineTotal(inv) - inv.payments.reduce((a, p) => a + p.amount, 0);
     if (inv.status === "paid" || balance <= 0) return { ok: false as const, error: "This invoice is already paid." };
 
     const url = await startCheckout({

@@ -36,7 +36,7 @@ export const newestFirst = <T extends { date: string; id: number }>(rows: T[]) =
   [...rows].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 
 /** What's still owed on an invoice. */
-export const balance = (v: Pick<Invoice, "qty" | "price" | "paid">) => v.qty * v.price - v.paid;
+export const balance = (v: Pick<Invoice, "qty" | "price" | "paid">) => lineTotal(v) - v.paid;
 
 /** Receivables: the outstanding balance across unpaid invoices. */
 export const receivablesOf = (invoices: Invoice[]) =>
@@ -45,6 +45,10 @@ export const receivablesOf = (invoices: Invoice[]) =>
 export const fmtN = (n: number) => "₦" + Math.round(n).toLocaleString("en-US");
 export const fmtK = (n: number) =>
   n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+/** An invoice quantity: crates and birds are whole, kilograms keep their decimals (1.6). */
+export const fmtQty = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+/** An invoice line's money, quantity × price to the whole naira (a kg quantity can have decimals). */
+export const lineTotal = (v: { qty: number; price: number }) => Math.round(v.qty * v.price);
 /** Eggs as crates and pieces: 2,088 → "69 crates 18 pcs" (eggs per crate from Settings). */
 export const fmtEggs = (eggs: number, perCrate: number) => {
   const per = perCrate > 0 ? perCrate : 30;
@@ -210,7 +214,7 @@ export function customerAggregates(
     const owed = inv
       .filter((v) => v.status === "pending")
       .reduce((a, v) => a + balance(v), 0);
-    const lifetime = inv.reduce((a, v) => a + v.qty * v.price, 0);
+    const lifetime = inv.reduce((a, v) => a + lineTotal(v), 0);
     return { ...c, owed, lifetime, used: usage[c.id] || 0, hold: !!debt[c.id] };
   });
 }
@@ -304,7 +308,7 @@ export function receivablesAging(invoices: Invoice[], today: string) {
   const t = Date.parse(today);
   for (const v of invoices) {
     if (v.status !== "pending") continue;
-    const owed = v.qty * v.price - v.paid;
+    const owed = lineTotal(v) - v.paid;
     const age = (t - Date.parse(v.date)) / 86_400_000;
     if (age <= 7) buckets.current += owed;
     else if (age <= 30) buckets.d30 += owed;

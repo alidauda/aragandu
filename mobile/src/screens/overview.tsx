@@ -1,5 +1,5 @@
 import { canSee } from "@farm/access";
-import { blockingDebt, finishedPositions, fmtBags, fmtK, fmtN, ingredientPositions, receivablesOf, runPositions } from "@farm/erp/derive";
+import { blockingDebt, finishedPositions, fmtBags, fmtK, fmtN, ingredientPositions, lineTotal, receivablesOf, runPositions } from "@farm/erp/derive";
 import { divisionSummary, monthlySummary } from "@farm/erp/finance";
 import { fishFeedPosition, fishStats, fmtG, latestWater, waterIssues } from "@farm/erp/fish";
 import type { ErpData } from "@farm/erp/types";
@@ -26,7 +26,7 @@ export function moneyNow(S: ErpData) {
   const others = finance ? divisionSummary(S, month) : null;
   return {
     monthName: MONTHS[Number(month.slice(5, 7)) - 1],
-    sales: sum(S.invoices.filter((v) => inMonth(v.date)), (v) => v.qty * v.price),
+    sales: sum(S.invoices.filter((v) => inMonth(v.date)), (v) => lineTotal(v)),
     collected: sum(S.payments.filter((p) => inMonth(p.date) && p.method !== "credit"), (p) => p.amount),
     owed: receivablesOf(S.invoices),
     onHold: Object.keys(blockingDebt(S.invoices, S.weekStart)).length,

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { fmtKg } from "@/lib/erp/broilers";
-import { balance, fmtD, fmtK, fmtN, stBadge } from "@/lib/erp/derive";
+import { balance, fmtD, fmtK, fmtN, stBadge, lineTotal } from "@/lib/erp/derive";
 import { FISH_PRODUCTS, fishAlive, fishSpeciesOf, fishStats, fmtG } from "@/lib/erp/fish";
 import { useErp } from "@/lib/erp/store";
 import { receiptsOf, usePayments } from "@/components/erp/PaymentDrawer";
@@ -51,7 +51,6 @@ export default function FishSales() {
     if (!Number.isInteger(fish) || fish <= 0) return setError("Enter how many fish were sold.");
     if (fish > left(batch)) return setError(`${batch} only has ${fmtK(left(batch))} fish.`);
     if (!(kg > 0)) return setError("Enter their weight together, in kg.");
-    if (form.pricing === "kg" && !Number.isInteger(kg)) return setError("Weigh to the whole kg when selling by the kg.");
     if (!Number.isInteger(price) || price <= 0) return setError("Enter the price in whole naira.");
     const r = await S.sellFish({
       batch,
@@ -151,7 +150,7 @@ export default function FishSales() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <Kpi label="Sold this month" value={fmtN(monthInvoices.reduce((a, v) => a + v.qty * v.price, 0))} color="#055a5b" />
+        <Kpi label="Sold this month" value={fmtN(monthInvoices.reduce((a, v) => a + lineTotal(v), 0))} color="#055a5b" />
         <Kpi label="Average fish sold" value={soldFish ? fmtG((1000 * soldKg) / soldFish) : "—"} help="Average weight of a fish sold this month." />
         <Kpi label="Owed" value={fmtN(owed)} color={owed ? "#9a6a12" : undefined} />
       </div>
@@ -201,7 +200,7 @@ export default function FishSales() {
                     <div className="text-[11.5px] text-[#8d9893]">per {v.unit === "kg" ? "kg" : "fish"}</div>
                   </Td>
                   <Td right className="font-semibold">
-                    {fmtN(v.qty * v.price)}
+                    {fmtN(lineTotal(v))}
                     {v.status === "pending" && v.paid > 0 ? <div className="text-[11.5px] font-normal text-[#9a6a12]">{fmtN(balance(v))} due</div> : null}
                   </Td>
                   <Td>

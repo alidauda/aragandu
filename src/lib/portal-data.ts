@@ -9,6 +9,7 @@ import { getSettings } from "@/lib/erp/queries";
 import type { PortalCredit, PortalInvoice, PortalOrder, PortalPayment, PortalProof } from "@/lib/orders";
 import { onlinePayments, paymentSettings, type PayTo } from "@/lib/payment-mode";
 import { getSession } from "@/lib/session";
+import { lineTotal } from "@/lib/erp/derive";
 
 export type BuyerData = {
   name: string;
@@ -138,7 +139,7 @@ export const getBuyer = cache(async (): Promise<Buyer> => {
         product: v.product,
         qty: v.qty,
         unit: v.unit ?? "crates",
-        amount: v.qty * v.price,
+        amount: lineTotal(v),
         paid: v.payments.reduce((a, p) => a + p.amount, 0),
         status: v.status,
       })),

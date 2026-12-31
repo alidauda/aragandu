@@ -1,6 +1,5 @@
 import { canSee, isFarmWide, locationsOf, roleLabels, SCOPE_LABEL, type Area, type Grants } from "@/lib/access";
-import {
-  activeBirds,
+import { activeBirds,
   balance,
   eggStock,
   feedCostPerCrate,
@@ -17,8 +16,7 @@ import {
   locationPositions,
   receivablesAging,
   runPositions,
-  withdrawals,
-} from "@/lib/erp/derive";
+  withdrawals, lineTotal } from "@/lib/erp/derive";
 import { farmStamp } from "@/lib/dates";
 import { isDivisionBuyer } from "@/lib/erp/divisions";
 import type { ErpData } from "@/lib/erp/types";
@@ -72,7 +70,7 @@ export function buildFarmReport(o: {
     const inv = d.invoices.filter((v) => inP(v.date));
     const eggInv = inv.filter((v) => v.product === EGGS);
     const henInv = inv.filter((v) => v.product !== EGGS);
-    const invoiced = sum(inv, (v) => v.qty * v.price);
+    const invoiced = sum(inv, (v) => lineTotal(v));
     const unpaid = sum(inv.filter((v) => v.status === "pending"), balance);
     const buyers = [...new Set(inv.map((v) => v.name))].sort();
     const byBuyer = buyers.map((name) => {
@@ -82,7 +80,7 @@ export function buildFarmReport(o: {
         invoices: mine.length,
         crates: sum(mine.filter((v) => v.product === EGGS), (v) => v.qty),
         hens: sum(mine.filter((v) => v.product !== EGGS), (v) => v.qty),
-        amount: sum(mine, (v) => v.qty * v.price),
+        amount: sum(mine, (v) => lineTotal(v)),
         paid: sum(mine, (v) => v.paid),
         balance: sum(mine, balance),
       };
@@ -94,8 +92,8 @@ export function buildFarmReport(o: {
       note: "Invoices raised in the period (egg crates and spent hens), by invoice date.",
       stats: [
         { label: "Invoiced", value: fmtN(invoiced), sub: `${inv.length} invoices` },
-        { label: "Egg crates sold", value: fmtK(sum(eggInv, (v) => v.qty)), sub: fmtN(sum(eggInv, (v) => v.qty * v.price)) },
-        { label: "Spent hens sold", value: fmtK(sum(henInv, (v) => v.qty)), sub: fmtN(sum(henInv, (v) => v.qty * v.price)) },
+        { label: "Egg crates sold", value: fmtK(sum(eggInv, (v) => v.qty)), sub: fmtN(sum(eggInv, (v) => lineTotal(v))) },
+        { label: "Spent hens sold", value: fmtK(sum(henInv, (v) => v.qty)), sub: fmtN(sum(henInv, (v) => lineTotal(v))) },
         { label: "Still unpaid", value: fmtN(unpaid), sub: "of the period's invoices" },
       ],
       tables: [
@@ -145,7 +143,7 @@ export function buildFarmReport(o: {
               item: v.product,
               qty: v.qty,
               price: v.price,
-              amount: v.qty * v.price,
+              amount: lineTotal(v),
               paid: v.paid,
               balance: balance(v),
               status: v.status,

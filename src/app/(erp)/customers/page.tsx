@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { useErp } from "@/lib/erp/store";
-import { customerAggregates, fmtD, fmtK, fmtN, receivablesAging } from "@/lib/erp/derive";
+import { customerAggregates, fmtD, fmtK, fmtN, receivablesAging, lineTotal } from "@/lib/erp/derive";
 import { invNo } from "@/lib/orders";
 import {
   DayField,
@@ -725,7 +725,7 @@ export default function Customers() {
                       </span>
                     </span>
                     <span className="flex items-center gap-2">
-                      <span className="font-semibold">{fmtN(v.qty * v.price)}</span>
+                      <span className="font-semibold">{fmtN(lineTotal(v))}</span>
                       {v.status === "paid" ? null : <Badge label="Owing" bg="#fcf2de" fg="#9a6a12" />}
                     </span>
                   </div>

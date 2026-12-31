@@ -10,7 +10,7 @@
  */
 import { BROILER_PRODUCTS, PULLET_PRODUCT, RUMINANT_PRODUCTS } from "./broilers";
 import { FISH_PRODUCTS } from "./fish";
-import { ageOn, feedCostPerCrate, runPositions } from "./derive";
+import { ageOn, feedCostPerCrate, runPositions, lineTotal } from "./derive";
 import { isDivisionBuyer } from "./divisions";
 import type { ErpData } from "./types";
 
@@ -69,7 +69,7 @@ export const lastDay = (month: string) => {
   const [y, m] = month.split("-").map(Number);
   return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
 };
-const invoiceTotal = (v: { qty: number; price: number }) => v.qty * v.price;
+const invoiceTotal = (v: { qty: number; price: number }) => lineTotal(v);
 
 /** Manure bags: brought forward, made, sold and carried forward. */
 function manureOf(d: Books, batch: string | undefined, month: string) {

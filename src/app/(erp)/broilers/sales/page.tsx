@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { BROILER_PRODUCTS, broilersAlive, fmtKg, PARTS, partOf, partsInStore, PULLET_PRODUCT } from "@/lib/erp/broilers";
-import { balance, fmtD, fmtK, fmtN, stBadge } from "@/lib/erp/derive";
+import { balance, fmtD, fmtK, fmtN, stBadge, lineTotal } from "@/lib/erp/derive";
 import { useBirdUnit } from "@/components/erp/useUnit";
 import { receiptsOf, usePayments } from "@/components/erp/PaymentDrawer";
 import { ReceiptChip, StaffUpload } from "@/components/erp/Receipts";
@@ -55,7 +55,6 @@ export default function BroilerSales() {
     if (part) {
       if (!(kg > 0)) return setError("Enter the weight sold, in kg.");
       if (kg > inStore + 1e-9) return setError(`Only ${fmtKg(inStore, 1)} of ${part.label.toLowerCase()} in store.`);
-      if (form.pricing === "kg" && !Number.isInteger(kg)) return setError("Weigh to the whole kg when selling by the kg.");
       if (form.pricing === "bird" && (!Number.isInteger(birds) || birds <= 0)) return setError("Enter how many birds.");
       if (!Number.isInteger(price) || price <= 0) return setError("Enter the price in whole naira.");
       const r = await S.sellProcessed({
@@ -75,7 +74,6 @@ export default function BroilerSales() {
     if (!Number.isInteger(birds) || birds <= 0) return setError("Enter the birds sold.");
     if (birds > alive(batch)) return setError(`${batch} only has ${fmtK(alive(batch))} birds.`);
     if (!(kg > 0)) return setError("Enter their live weight together, in kg.");
-    if (form.pricing === "kg" && !Number.isInteger(kg)) return setError("Weigh to the whole kg when selling by the kg.");
     if (!Number.isInteger(price) || price <= 0) return setError("Enter the price in whole naira.");
     const r = await S.sellBroilers({
       batch,
@@ -220,7 +218,7 @@ export default function BroilerSales() {
       <div className="stagger mb-4 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         <Kpi
           label="Sold this month"
-          value={fmtN(monthInvoices.reduce((a, v) => a + v.qty * v.price, 0))}
+          value={fmtN(monthInvoices.reduce((a, v) => a + lineTotal(v), 0))}
           color="#055a5b"
         />
         <Kpi
@@ -275,7 +273,7 @@ export default function BroilerSales() {
                     <div className="text-[11.5px] text-[#8d9893]">per {v.unit === "kg" ? "kg" : "bird"}</div>
                   </Td>
                   <Td right className="font-semibold">
-                    {fmtN(v.qty * v.price)}
+                    {fmtN(lineTotal(v))}
                     {v.status === "pending" && v.paid > 0 ? <div className="text-[11.5px] font-normal text-[#9a6a12]">{fmtN(balance(v))} due</div> : null}
                   </Td>
                   <Td>

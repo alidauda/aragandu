@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/db";
 import { fromDbDate } from "@/lib/dates";
+import { lineTotal } from "@/lib/erp/derive";
 
 /** One invoice with its buyer and payments, shaped for the printable view. */
 export async function loadInvoice(id: number) {
@@ -13,7 +14,7 @@ export async function loadInvoice(id: number) {
     },
   });
   if (!v) return null;
-  const total = v.qty * v.price;
+  const total = lineTotal(v);
   const paid = v.payments.reduce((a, p) => a + p.amount, 0);
   return {
     id: v.id,

@@ -4,8 +4,7 @@ import Link from "next/link";
 import { AlertTriangle, ChevronRight, Download } from "lucide-react";
 
 import { useErp } from "@/lib/erp/store";
-import {
-  blockingDebt,
+import { blockingDebt,
   eggStock,
   feedByType,
   finishedPositions,
@@ -20,8 +19,7 @@ import {
   layersFeedPosition,
   millFeed,
   receivablesOf,
-  runPositions,
-} from "@/lib/erp/derive";
+  fmtQty, runPositions, lineTotal } from "@/lib/erp/derive";
 import { broilerFeedPosition, broilerStats, fmtKg } from "@/lib/erp/broilers";
 import { divisionSummary, monthlySummary } from "@/lib/erp/finance";
 import { fishFeedPosition, fishStats, latestWater, waterIssues } from "@/lib/erp/fish";
@@ -119,7 +117,7 @@ export default function CentralDashboard() {
 
   // ── Money
   const receivables = receivablesOf(S.invoices);
-  const salesMonth = sum(S.invoices.filter((v) => inMonth(v.date)), (v) => v.qty * v.price);
+  const salesMonth = sum(S.invoices.filter((v) => inMonth(v.date)), (v) => lineTotal(v));
   const collectedMonth = sum(S.payments.filter((p) => p.date >= monthStart && p.method !== "credit"), (p) => p.amount);
   const debt = blockingDebt(S.invoices, S.weekStart);
   const debtRows = Object.entries(debt).map(([cid, owed]) => ({
@@ -177,7 +175,7 @@ export default function CentralDashboard() {
   S.invoices.slice(0, 4).forEach((v) =>
     acts.push({
       d: v.date,
-      text: `${v.name} bought ${fmtK(v.qty)} ${v.product.toLowerCase()} for ${fmtN(v.qty * v.price)}`,
+      text: `${v.name} bought ${fmtQty(v.qty)} ${v.product.toLowerCase()} for ${fmtN(lineTotal(v))}`,
       tag: v.status === "paid" ? "Paid" : "Invoice",
       tone: v.status === "paid" ? "g" : "a",
     })
@@ -219,7 +217,7 @@ export default function CentralDashboard() {
 
   // ── Sales and money in, day by day this month.
   const days = Array.from({ length: Number(S.today.slice(8, 10)) }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`);
-  const daySales = days.map((d) => sum(S.invoices.filter((v) => v.date === d), (v) => v.qty * v.price));
+  const daySales = days.map((d) => sum(S.invoices.filter((v) => v.date === d), (v) => lineTotal(v)));
   const dayIn = days.map((d) => sum(S.payments.filter((p) => p.date === d && p.method !== "credit"), (p) => p.amount));
   const top = Math.max(1, ...daySales, ...dayIn);
 

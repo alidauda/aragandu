@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { useErp } from "@/lib/erp/store";
-import { balance, fmtD, fmtK, fmtN } from "@/lib/erp/derive";
+import { balance, fmtD, fmtK, fmtN, lineTotal } from "@/lib/erp/derive";
 import { invNo } from "@/lib/orders";
 import { CustomerTabs } from "@/components/erp/CustomerTabs";
 import { proofsFor, ReceiptChip, StaffUpload } from "@/components/erp/Receipts";
@@ -36,7 +36,7 @@ export default function WalkInBuyers() {
         name,
         purchases: mine.length,
         crates: mine.filter((v) => v.product === EGGS).reduce((a, v) => a + v.qty, 0),
-        total: mine.reduce((a, v) => a + v.qty * v.price, 0),
+        total: mine.reduce((a, v) => a + lineTotal(v), 0),
         unpaid: mine.reduce((a, v) => a + Math.max(0, balance(v)), 0),
         last: mine.reduce((a, v) => (v.date > a ? v.date : a), ""),
       };
@@ -215,7 +215,7 @@ export default function WalkInBuyers() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <Kpi label="Walk-in sales this month" value={fmtN(thisMonth.reduce((a, v) => a + v.qty * v.price, 0))} />
+        <Kpi label="Walk-in sales this month" value={fmtN(thisMonth.reduce((a, v) => a + lineTotal(v), 0))} />
         <Kpi
           label="Crates this month"
           value={fmtK(thisMonth.filter((v) => v.product === EGGS).reduce((a, v) => a + v.qty, 0))}
@@ -323,7 +323,7 @@ export default function WalkInBuyers() {
                 <Td className="font-semibold">{nameOf(v)}</Td>
                 <Td className="text-[#5e6b66]">{v.product}</Td>
                 <Td right>{v.qty}</Td>
-                <Td right>{fmtN(v.qty * v.price)}</Td>
+                <Td right>{fmtN(lineTotal(v))}</Td>
                 <Td>
                   {v.status === "paid" ? null : <Badge label="To confirm" bg="#fcf2de" fg="#9a6a12" />}
                   <ReceiptChip proofs={proofsFor(S.proofs, { invoiceId: v.id })} />

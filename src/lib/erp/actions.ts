@@ -81,6 +81,7 @@ import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "./finance";
 import { BROILER_PRODUCT, BROILER_PRODUCTS, EXPENSES_BY_UNIT, PARTS, partOf, PULLET_PRODUCT, RUMINANT_PRODUCTS, speciesOf, type Part } from "./broilers";
 import { CRACKED, HENS, MANURE } from "./products";
 import { FISH_PRODUCTS, fishSpeciesOf } from "./fish";
+import { lineTotal } from "./derive";
 
 /**
  * Every ERP write. Each one re-checks the staff session (actions are plain
@@ -96,6 +97,8 @@ export type ActionResult<T = undefined> =
 const id = z.number().int().positive();
 const whole = z.number().int().nonnegative();
 const qty = z.number().positive().finite();
+/** A weight sold by the kg: decimals are fine (1.6 kg), kept to two places. */
+const saleKg = qty.transform((n) => Math.round(n * 100) / 100).refine((n) => n > 0, "Enter the weight.");
 const level = z.number().nonnegative().finite();
 // Money is whole naira; a stray decimal from a form is rounded, not rejected.
 const naira = z.number().nonnegative().finite().transform(Math.round);
@@ -580,7 +583,7 @@ export const deletePayment = act(
         select: { qty: true, price: true, payments: { select: { amount: true } } },
       });
       const paid = inv.payments.reduce((x, y) => x + y.amount, 0);
-      if (paid < inv.qty * inv.price) {
+      if (paid < lineTotal(inv)) {
         await tx.invoice.update({ where: { id: p.invoiceId }, data: { status: "pending", paidAt: null } });
       }
     }).then(() => alertAdmins("A payment was removed", "An admin deleted a payment — see Activity.")),
@@ -969,7 +972,7 @@ export const removeCustomer = actReturning("removeCustomer", id, async (customer
       where: { customerId, status: "pending" },
       select: { qty: true, price: true, payments: { select: { amount: true } } },
     });
-    const due = owed.reduce((a, v) => a + v.qty * v.price - v.payments.reduce((x, p) => x + p.amount, 0), 0);
+    const due = owed.reduce((a, v) => a + lineTotal(v) - v.payments.reduce((x, p) => x + p.amount, 0), 0);
     note(`${c.name} archived (has history)${due > 0 ? ` · still owes ${money.format(due)}` : ""}`);
     return { deleted: false };
   })
@@ -3139,15 +3142,14 @@ export const sellBroilers = dated(
       batch: text,
       birds: whole.positive("Enter the birds sold."),
       /** Their live weight together. */
-      kg: qty,
+      kg: saleKg,
       pricing: z.enum(["bird", "kg"]),
       price: naira.refine((n) => n > 0, "Enter the price."),
       cust: id.nullable(),
       walkIn: optText,
       paid: z.object({ method, reference: optText }).optional(),
     })
-    .refine((v) => v.cust !== null || v.walkIn, "Enter the walk-in buyer's name.")
-    .refine((v) => v.pricing === "bird" || Number.isInteger(v.kg), "Weigh to the whole kg when selling by the kg."),
+    .refine((v) => v.cust !== null || v.walkIn, "Enter the walk-in buyer's name."),
   (v, { today, staffName, grants, note }) =>
     prisma
       .$transaction(async (tx) => {
@@ -3466,15 +3468,14 @@ export const sellFish = dated(
       batch: text,
       fish: whole.positive("Enter how many fish were sold."),
       /** Their weight together. */
-      kg: qty,
+      kg: saleKg,
       pricing: z.enum(["kg", "fish"]),
       price: naira.refine((n) => n > 0, "Enter the price."),
       cust: id.nullable(),
       walkIn: optText,
       paid: z.object({ method, reference: optText }).optional(),
     })
-    .refine((v) => v.cust !== null || v.walkIn, "Enter the walk-in buyer's name.")
-    .refine((v) => v.pricing === "fish" || Number.isInteger(v.kg), "Weigh to the whole kg when selling by the kg."),
+    .refine((v) => v.cust !== null || v.walkIn, "Enter the walk-in buyer's name."),
   (v, { today, staffName, grants, note }) =>
     prisma
       .$transaction(async (tx) => {
@@ -3675,7 +3676,7 @@ export const sellProcessed = dated(
   z
     .object({
       part: z.enum(["carcass", "headfeet", "gizzard"]),
-      kg: qty,
+      kg: saleKg,
       pieces: whole.default(0),
       pricing: z.enum(["kg", "piece"]),
       price: naira.refine((n) => n > 0, "Enter the price."),
@@ -3684,7 +3685,6 @@ export const sellProcessed = dated(
       paid: z.object({ method, reference: optText }).optional(),
     })
     .refine((v) => v.cust !== null || v.walkIn, "Enter the walk-in buyer's name.")
-    .refine((v) => v.pricing === "piece" || Number.isInteger(v.kg), "Weigh to the whole kg when selling by the kg.")
     .refine((v) => v.pricing === "kg" || (v.part === "carcass" && v.pieces > 0), "Enter how many birds, to sell carcass by the bird."),
   (v, { today, staffName, grants, note }) =>
     prisma

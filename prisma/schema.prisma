@@ -230,7 +230,8 @@ model Invoice {
   customer       Customer?        @relation(fields: [customerId], references: [id])
   name           String
   product        String
-  qty            Int
+  /// Crates, birds or animals are whole; kilograms can have decimals (1.6 kg).
+  qty            Float
   unit           String?
   price          Int
   status         InvoiceStatus    @default(pending)

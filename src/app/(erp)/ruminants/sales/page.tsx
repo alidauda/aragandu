@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { RUMINANT_PRODUCTS, SPECIES } from "@/lib/erp/broilers";
-import { balance, fmtD, fmtK, fmtN, stBadge } from "@/lib/erp/derive";
+import { balance, fmtD, fmtK, fmtN, stBadge, lineTotal } from "@/lib/erp/derive";
 import { useErp } from "@/lib/erp/store";
 import { AnimalPicker } from "@/components/erp/AnimalPicker";
 import { receiptsOf, usePayments } from "@/components/erp/PaymentDrawer";
@@ -114,7 +114,7 @@ export default function RuminantSales() {
       </Drawer>
 
       <div className="stagger mb-4 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <Kpi label="Sold this month" value={fmtN(monthRows.reduce((a, v) => a + v.qty * v.price, 0))} color="#055a5b" />
+        <Kpi label="Sold this month" value={fmtN(monthRows.reduce((a, v) => a + lineTotal(v), 0))} color="#055a5b" />
         <Kpi label="Animals sold to date" value={fmtK(rows.reduce((a, v) => a + v.qty, 0))} />
         <Kpi label="Owed" value={fmtN(owed)} color={owed ? "#9a6a12" : undefined} />
       </div>
@@ -154,7 +154,7 @@ export default function RuminantSales() {
                   </Td>
                   <Td right>{fmtN(v.price)}</Td>
                   <Td right className="font-semibold">
-                    {fmtN(v.qty * v.price)}
+                    {fmtN(lineTotal(v))}
                   </Td>
                   <Td>
                     {v.status === "pending" ? <Badge label={v.paid > 0 ? "part-paid" : v.cust === null ? "cash due" : "pending"} bg={b.bg} fg={b.fg} /> : null}

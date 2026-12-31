@@ -5,7 +5,7 @@ import { Pressable, View } from "react-native";
 
 import { canAct } from "@farm/access";
 import { saleAreaOf } from "@farm/erp/broilers";
-import { balance, fmtD, fmtK, fmtN } from "@farm/erp/derive";
+import { balance, fmtD, fmtN, fmtQty } from "@farm/erp/derive";
 import type { ErpData, Invoice } from "@farm/erp/types";
 
 import { Button } from "@/components/button";
@@ -132,7 +132,7 @@ export function Receipts({ S }: { S: ErpData }) {
             <Avatar name={sale.name} />
             <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
               <Text style={{ fontSize: font.body, fontWeight: "600", color: color.ink }}>{sale.name}</Text>
-              <Text style={{ fontSize: font.small, color: color.muted }}>{`${fmtK(sale.qty)} × ${sale.product} · ${fmtD(sale.date)}`}</Text>
+              <Text style={{ fontSize: font.small, color: color.muted }}>{`${fmtQty(sale.qty)} × ${sale.product} · ${fmtD(sale.date)}`}</Text>
             </View>
             <View style={{ alignItems: "flex-end", gap: 2 }}>
               <Text style={{ fontSize: 12, color: color.muted }}>Still owed</Text>
@@ -206,7 +206,7 @@ export function Receipts({ S }: { S: ErpData }) {
                   key={v.id}
                   lead={<Avatar name={v.name} />}
                   title={v.name}
-                  sub={`${fmtD(v.date)} · ${fmtK(v.qty)} × ${v.product}${sentFor(v.id) ? ` · ${sentFor(v.id)} receipt${sentFor(v.id) === 1 ? "" : "s"} sent` : ""}`}
+                  sub={`${fmtD(v.date)} · ${fmtQty(v.qty)} × ${v.product}${sentFor(v.id) ? ` · ${sentFor(v.id)} receipt${sentFor(v.id) === 1 ? "" : "s"} sent` : ""}`}
                   trail={<Text style={{ fontSize: font.label, fontWeight: "600", color: color.ink, fontVariant: ["tabular-nums"] }}>{fmtN(balance(v))}</Text>}
                   onPress={() => choose(v)}
                   chevron

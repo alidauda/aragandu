@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { balance, fmtD, fmtN } from "@/lib/erp/derive";
+import { balance, fmtD, fmtN, lineTotal } from "@/lib/erp/derive";
 import { useErp } from "@/lib/erp/store";
 import type { PaymentProof } from "@/lib/erp/types";
 import { confirmDialog } from "@/components/Dialogs";
@@ -87,8 +87,8 @@ export function usePayments() {
             sub={
               payInvoice
                 ? payInvoice.status === "paid"
-                  ? `${payInvoice.name} paid ${fmtN(payInvoice.qty * payInvoice.price)}`
-                  : `${payInvoice.name} owes ${fmtN(balance(payInvoice))} of ${fmtN(payInvoice.qty * payInvoice.price)}`
+                  ? `${payInvoice.name} paid ${fmtN(lineTotal(payInvoice))}`
+                  : `${payInvoice.name} owes ${fmtN(balance(payInvoice))} of ${fmtN(lineTotal(payInvoice))}`
                 : ""
             }
             onSubmit={() => void savePayment()}
